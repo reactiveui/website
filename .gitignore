@@ -458,13 +458,17 @@ test_results/
 # Claude Settings
 .claude/
 
+# Operating system files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
 # Project specific
 *.html
 *.htm
 .cache/
 .parcel-cache/
-.DS_Store
-Thumbs.db
 .wrangler/
 mkdocs.yml
 site/
