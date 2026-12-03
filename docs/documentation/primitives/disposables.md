@@ -20,27 +20,29 @@ using ReactiveUI.Primitives.Signals;
 
 A screen listens to clicks and key presses. When the screen closes, both subscriptions must stop.
 
-**1. Make a group.** A `MultipleDisposable` holds any number of disposables.
+/// steps
+1. **Make a group.** A `MultipleDisposable` holds any number of disposables.
 
-```csharp
-var subscriptions = new MultipleDisposable();
-```
+    ```csharp
+    var subscriptions = new MultipleDisposable();
+    ```
 
-**2. Add each subscription.**
+2. **Add each subscription.**
 
-```csharp
-subscriptions.Add(clicks.Subscribe(x => Console.WriteLine($"click {x}")));
-subscriptions.Add(keys.Subscribe(k => Console.WriteLine($"key {k}")));
-```
+    ```csharp
+    subscriptions.Add(clicks.Subscribe(x => Console.WriteLine($"click {x}")));
+    subscriptions.Add(keys.Subscribe(k => Console.WriteLine($"key {k}")));
+    ```
 
-**3. Dispose the group once.** Every subscription in it stops.
+3. **Dispose the group once.** Every subscription in it stops.
 
-```csharp
-clicks.OnNext(1);        // prints click 1
-subscriptions.Dispose();
-clicks.OnNext(2);        // prints nothing
-keys.OnNext('a');        // prints nothing
-```
+    ```csharp
+    clicks.OnNext(1);        // prints click 1
+    subscriptions.Dispose();
+    clicks.OnNext(2);        // prints nothing
+    keys.OnNext('a');        // prints nothing
+    ```
+///
 
 `DisposeWith` adds a subscription to a group on the same line that creates it. See
 [cleaning up subscriptions](utility.md#cleaning-up-subscriptions).

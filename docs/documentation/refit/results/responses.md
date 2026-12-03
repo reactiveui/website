@@ -15,28 +15,30 @@ This page shows which checks to make before using the value and how to release t
 
 ## Check a reply
 
-**1. Declare a wrapped return type.** Use `Task<ApiResponse<Person>>` or `Task<IApiResponse<Person>>`
-on your interface method. `Person` is the model from [your first request](../index.md#your-first-request).
+/// steps
+1. **Declare a wrapped return type.** Use `Task<ApiResponse<Person>>` or `Task<IApiResponse<Person>>`
+    on your interface method. `Person` is the model from [your first request](../index.md#your-first-request).
 
-**2. Configure generated JSON metadata.** Give the client a [JSON context](../serialization/json.md#register-a-context),
-or the settings you build from one.
-Register `Person`, the body type. Do not register `ApiResponse<Person>` as a JSON root.
-Refit creates that wrapper locally; the server sends only the body's JSON.
+2. **Configure generated JSON metadata.** Give the client a [JSON context](../serialization/json.md#register-a-context),
+    or the settings you build from one.
+    Register `Person`, the body type. Do not register `ApiResponse<Person>` as a JSON root.
+    Refit creates that wrapper locally; the server sends only the body's JSON.
 
-**3. Guard the result and dispose the wrapper.** The [return-type example](return-types.md#keep-status-and-error-details)
-shows the normal API call. The example below constructs the same kind of wrapper directly.
-This is useful when writing a client adapter or a test.
+3. **Guard the result and dispose the wrapper.** The [return-type example](return-types.md#keep-status-and-error-details)
+    shows the normal API call. The example below constructs the same kind of wrapper directly.
+    This is useful when writing a client adapter or a test.
 
-```csharp
-using HttpRequestMessage request = new(HttpMethod.Get, "https://api.example.com/people/1");
-using HttpResponseMessage message = new(HttpStatusCode.OK) { RequestMessage = request };
-using ApiResponse<Person> response = new(message, new(1, "Ada"), settings);
-// response.IsReceived == true, response.StatusCode == HttpStatusCode.OK
-if (response.IsSuccessfulWithContent)
-{
-    Console.WriteLine(response.Content.Name); // Ada
-}
-```
+    ```csharp
+    using HttpRequestMessage request = new(HttpMethod.Get, "https://api.example.com/people/1");
+    using HttpResponseMessage message = new(HttpStatusCode.OK) { RequestMessage = request };
+    using ApiResponse<Person> response = new(message, new(1, "Ada"), settings);
+    // response.IsReceived == true, response.StatusCode == HttpStatusCode.OK
+    if (response.IsSuccessfulWithContent)
+    {
+        Console.WriteLine(response.Content.Name); // Ada
+    }
+    ```
+///
 
 Both response-only constructors require a non-null `HttpResponseMessage` with `RequestMessage` set.
 A missing response raises `ArgumentNullException`. A missing associated request raises `ArgumentException`.

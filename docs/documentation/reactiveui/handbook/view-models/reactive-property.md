@@ -21,32 +21,34 @@ System.Reactive; both packages give you the same `ReactiveProperty<T>`.
 
 ## Create a property and watch it change
 
-**1. Create the property with an initial value.** The scheduler argument decides which thread delivers
-notifications; `RxSchedulers.MainThreadScheduler` here delivers them in the order they happened, which keeps this
-console output deterministic. The two `bool` arguments are covered later in this page.
+/// steps
+1. **Create the property with an initial value.** The scheduler argument decides which thread delivers
+    notifications; `RxSchedulers.MainThreadScheduler` here delivers them in the order they happened, which keeps this
+    console output deterministic. The two `bool` arguments are covered later in this page.
 
-**2. Subscribe a witness.** A witness is an `IObserver<T>`, the plain interface that receives a stream's values. The
-example project's `ConsoleWitness<T>` prints every value it receives.
+2. **Subscribe a witness.** A witness is an `IObserver<T>`, the plain interface that receives a stream's values. The
+    example project's `ConsoleWitness<T>` prints every value it receives.
 
-**3. Change the value, then dispose the subscription.** A subscription is an `IDisposable`; disposing it stops
-delivery, so the second change below reaches no one.
+3. **Change the value, then dispose the subscription.** A subscription is an `IDisposable`; disposing it stops
+    delivery, so the second change below reaches no one.
 
-```csharp
-ReactiveProperty<string> club = new("Chess Club", RxSchedulers.MainThreadScheduler, false, false);
-ConsoleWitness<string?> witness = new("ChosenClub");
+    ```csharp
+    ReactiveProperty<string> club = new("Chess Club", RxSchedulers.MainThreadScheduler, false, false);
+    ConsoleWitness<string?> witness = new("ChosenClub");
 
-IDisposable subscription = club.Subscribe(witness);
-club.Value = "Robotics Club";
-subscription.Dispose();
-club.Value = "Art Club";
+    IDisposable subscription = club.Subscribe(witness);
+    club.Value = "Robotics Club";
+    subscription.Dispose();
+    club.Value = "Art Club";
 
-club.Dispose();
-```
+    club.Dispose();
+    ```
 
-```text
-ChosenClub: Chess Club
-ChosenClub: Robotics Club
-```
+    ```text
+    ChosenClub: Chess Club
+    ChosenClub: Robotics Club
+    ```
+///
 
 Dispose the property itself when you are done with it. Disposing a `ReactiveProperty<T>` completes every stream it
 exposes and releases its resources.

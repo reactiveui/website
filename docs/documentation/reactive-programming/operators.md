@@ -37,26 +37,28 @@ public sealed class SearchViewModel : ReactiveObject
 }
 ```
 
-**1. Start from a property.** `WhenAnyValue` sends `SearchText` each time it changes.
+/// steps
+1. **Start from a property.** `WhenAnyValue` sends `SearchText` each time it changes.
 
-**2. Wait for a pause.** `Calm` sends a value only after 300 ms pass with no newer one.
+2. **Wait for a pause.** `Calm` sends a value only after 300 ms pass with no newer one.
 
-**3. Filter.** `Where` drops text shorter than two characters.
+3. **Filter.** `Where` drops text shorter than two characters.
 
-**4. Run the command.** `InvokeCommand` executes `Search` with each value, when the command can run.
+4. **Run the command.** `InvokeCommand` executes `Search` with each value, when the command can run.
 
-```csharp
-var search = new SearchViewModel();
+    ```csharp
+    var search = new SearchViewModel();
 
-search.SearchText = "rx";
-search.SearchText = "reactiveui";
-```
+    search.SearchText = "rx";
+    search.SearchText = "reactiveui";
+    ```
 
-Output, 300 ms later:
+    Output, 300 ms later:
 
-```text
-searching for reactiveui
-```
+    ```text
+    searching for reactiveui
+    ```
+///
 
 `rx` never reached the command: `reactiveui` replaced it within 300 ms.
 

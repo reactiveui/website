@@ -17,62 +17,64 @@ starts with a simple person model, then covers namespaces and settings for servi
 [`XmlContentSerializer`](https://github.com/reactiveui/refit/blob/main/src/Refit.Xml/XmlContentSerializer.cs) uses .NET's [`XmlSerializer`](https://learn.microsoft.com/en-us/dotnet/api/system.xml.serialization.xmlserializer), including runtime reflection and code generation.
 These examples do not establish trimming or Native AOT compatibility.
 
-**1. Use a model the XML serializer can construct.** The example has a public class with
-public setters and a parameterless constructor. `[XmlRoot]` names its root element.
-`[XmlElement]` names a property element. Its JSON attribute is also used by the companion
-[Newtonsoft.Json example](newtonsoft-json.md).
-The attributes require `System.Xml.Serialization` and `Newtonsoft.Json` imports.
+/// steps
+1. **Use a model the XML serializer can construct.** The example has a public class with
+    public setters and a parameterless constructor. `[XmlRoot]` names its root element.
+    `[XmlElement]` names a property element. Its JSON attribute is also used by the companion
+    [Newtonsoft.Json example](newtonsoft-json.md).
+    The attributes require `System.Xml.Serialization` and `Newtonsoft.Json` imports.
 
-```csharp
-[XmlRoot("person")]
-public sealed class WirePerson
-{
-    public int Id { get; set; }
+    ```csharp
+    [XmlRoot("person")]
+    public sealed class WirePerson
+    {
+        public int Id { get; set; }
 
-    [JsonProperty("display_name")]
-    [XmlElement("display_name")]
-    public string Name { get; set; } = string.Empty;
-}
-```
+        [JsonProperty("display_name")]
+        [XmlElement("display_name")]
+        public string Name { get; set; } = string.Empty;
+    }
+    ```
 
-**2. Supply the XML settings to Refit.** `XmlContentSerializer()` creates defaults.
-Its other constructor accepts a non-null `XmlContentSerializerSettings` instance.
-The reader/writer settings have four constructors: defaults, reader only, writer only,
-or both. Each retains the settings objects you supply.
+2. **Supply the XML settings to Refit.** `XmlContentSerializer()` creates defaults.
+    Its other constructor accepts a non-null `XmlContentSerializerSettings` instance.
+    The reader/writer settings have four constructors: defaults, reader only, writer only,
+    or both. Each retains the settings objects you supply.
 
-```csharp
-XmlReaderWriterSettings defaults = new();
-XmlReaderSettings reader = new() { IgnoreComments = true };
-XmlWriterSettings writer = new() { Encoding = Encoding.UTF8, Indent = true };
-XmlReaderWriterSettings withReader = new(reader);
-XmlReaderWriterSettings withWriter = new(writer);
-XmlReaderWriterSettings both = new(reader, writer);
-both.ReaderSettings = reader;
-both.WriterSettings = writer;
-XmlContentSerializerSettings xmlSettings = new()
-{
-    XmlDefaultNamespace = null,
-    XmlReaderWriterSettings = both,
-    XmlNamespaces = new([new(string.Empty, string.Empty)]),
-    XmlAttributeOverrides = new(),
-};
-XmlContentSerializer serializer = new(xmlSettings);
-RefitSettings settings = new(serializer);
-XmlContentSerializer defaultSerializer = new();
-```
+    ```csharp
+    XmlReaderWriterSettings defaults = new();
+    XmlReaderSettings reader = new() { IgnoreComments = true };
+    XmlWriterSettings writer = new() { Encoding = Encoding.UTF8, Indent = true };
+    XmlReaderWriterSettings withReader = new(reader);
+    XmlReaderWriterSettings withWriter = new(writer);
+    XmlReaderWriterSettings both = new(reader, writer);
+    both.ReaderSettings = reader;
+    both.WriterSettings = writer;
+    XmlContentSerializerSettings xmlSettings = new()
+    {
+        XmlDefaultNamespace = null,
+        XmlReaderWriterSettings = both,
+        XmlNamespaces = new([new(string.Empty, string.Empty)]),
+        XmlAttributeOverrides = new(),
+    };
+    XmlContentSerializer serializer = new(xmlSettings);
+    RefitSettings settings = new(serializer);
+    XmlContentSerializer defaultSerializer = new();
+    ```
 
-Add `using System.Xml;` and `using System.Text;` for the settings and encoding.
-Pass `settings` to a [client-creation method](../clients/creation.md).
+    Add `using System.Xml;` and `using System.Text;` for the settings and encoding.
+    Pass `settings` to a [client-creation method](../clients/creation.md).
 
-**3. Read the reply.** Refit's serializer writes the request content and reads the response
-content through these methods. The content declares `application/xml` and its writer's charset.
+3. **Read the reply.** Refit's serializer writes the request content and reads the response
+    content through these methods. The content declares `application/xml` and its writer's charset.
 
-```csharp
-using HttpContent content = serializer.ToHttpContent(new WirePerson { Id = 1, Name = "Ada" });
-Console.WriteLine(content.Headers.ContentType?.MediaType); // application/xml
-WirePerson? person = await serializer.FromHttpContentAsync<WirePerson>(content, cancellationToken);
-Console.WriteLine(person?.Name); // Ada
-```
+    ```csharp
+    using HttpContent content = serializer.ToHttpContent(new WirePerson { Id = 1, Name = "Ada" });
+    Console.WriteLine(content.Headers.ContentType?.MediaType); // application/xml
+    WirePerson? person = await serializer.FromHttpContentAsync<WirePerson>(content, cancellationToken);
+    Console.WriteLine(person?.Name); // Ada
+    ```
+///
 
 ## Buffered parsing and field names
 

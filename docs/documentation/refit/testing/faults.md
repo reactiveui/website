@@ -16,47 +16,49 @@ produces. Your app's own code decides whether to retry, show an error or stop wa
 
 How do you simulate network delay, random failures and error status codes for one handler?
 
-**1. Create a `NetworkBehavior` and set every value you rely on.** The defaults add a delay and a small
-chance of failure, so set them explicitly. See [defaults](#defaults-probabilities-and-the-seed).
+/// steps
+1. **Create a `NetworkBehavior` and set every value you rely on.** The defaults add a delay and a small
+    chance of failure, so set them explicitly. See [defaults](#defaults-probabilities-and-the-seed).
 
-**2. Attach it to the handler.** Pass it to `new StubHttp(behavior)`, or assign `http.Behavior`.
-Assign `null` to turn simulation off.
+2. **Attach it to the handler.** Pass it to `new StubHttp(behavior)`, or assign `http.Behavior`.
+    Assign `null` to turn simulation off.
 
-**3. Send the request and check the result.** Each request still needs a matching route.
-A simulated fault replaces the reply that route would have sent.
+3. **Send the request and check the result.** Each request still needs a matching route.
+    A simulated fault replaces the reply that route would have sent.
 
-The sample below first turns every reply into a `503 Service Unavailable`. It then raises `FailurePercent` to 1,
-so the next request throws a connection failure instead.
-Source: [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs).
+    The sample below first turns every reply into a `503 Service Unavailable`. It then raises `FailurePercent` to 1,
+    so the next request throws a connection failure instead.
+    Source: [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs).
 
-[//]: # "excerpt:Testing/Testing.cs#ShowFaultsAsync"
+    [//]: # "excerpt:Testing/Testing.cs#ShowFaultsAsync"
 
-```csharp
-NetworkBehavior behavior = new NetworkBehavior(7) // 7 is the random seed, so the random choices repeat on every run
-{
-    Delay = TimeSpan.Zero,
-    Variance = 0,
-    FailurePercent = 0,
-    ErrorPercent = 1,
-    ErrorStatusCode = HttpStatusCode.ServiceUnavailable,
-    FailureFactory = static () => new HttpRequestException("Test connection failure."),
-};
-using StubHttp http = new StubHttp(behavior) { { Route.Get("/fault"), Reply.Text("normal") } };
-using HttpClient httpClient = new HttpClient(http, disposeHandler: false);
-using HttpResponseMessage error = await httpClient.GetAsync(new Uri("https://api.example.com/fault")); // error.StatusCode == ServiceUnavailable, from ErrorPercent = 1
+    ```csharp
+    NetworkBehavior behavior = new NetworkBehavior(7) // 7 is the random seed, so the random choices repeat on every run
+    {
+        Delay = TimeSpan.Zero,
+        Variance = 0,
+        FailurePercent = 0,
+        ErrorPercent = 1,
+        ErrorStatusCode = HttpStatusCode.ServiceUnavailable,
+        FailureFactory = static () => new HttpRequestException("Test connection failure."),
+    };
+    using StubHttp http = new StubHttp(behavior) { { Route.Get("/fault"), Reply.Text("normal") } };
+    using HttpClient httpClient = new HttpClient(http, disposeHandler: false);
+    using HttpResponseMessage error = await httpClient.GetAsync(new Uri("https://api.example.com/fault")); // error.StatusCode == ServiceUnavailable, from ErrorPercent = 1
 
-behavior.FailurePercent = 1;
-http.Add(Route.Get("/failure"), Reply.Text("normal"));
-Task<HttpResponseMessage> failureCall = httpClient.GetAsync(new Uri("https://api.example.com/failure"));
-try
-{
-    using HttpResponseMessage response = await failureCall; // throws, because FailurePercent is now 1
-}
-catch (HttpRequestException cause)
-{
-    Console.WriteLine(cause.Message); // "Test connection failure."
-}
-```
+    behavior.FailurePercent = 1;
+    http.Add(Route.Get("/failure"), Reply.Text("normal"));
+    Task<HttpResponseMessage> failureCall = httpClient.GetAsync(new Uri("https://api.example.com/failure"));
+    try
+    {
+        using HttpResponseMessage response = await failureCall; // throws, because FailurePercent is now 1
+    }
+    catch (HttpRequestException cause)
+    {
+        Console.WriteLine(cause.Message); // "Test connection failure."
+    }
+    ```
+///
 
 The first request gets `503` because `ErrorPercent` is 1. The normal `"normal"` reply never runs.
 The second request throws the `HttpRequestException` that `FailureFactory` builds.

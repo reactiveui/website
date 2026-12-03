@@ -9,35 +9,37 @@ its own `CanExecute`.
 
 ## Bind a button to a command
 
-**1. Create the command.** The example view model's `Add` command wraps an async method with
-`ReactiveCommand.CreateFromTask`, gated on whether `NewTitle` holds any non-blank text.
+/// steps
+1. **Create the command.** The example view model's `Add` command wraps an async method with
+    `ReactiveCommand.CreateFromTask`, gated on whether `NewTitle` holds any non-blank text.
 
-**2. Bind the button to it with `BindCommand`.** The binding wires the button's click to `Execute()`. It also wires
-the button's enabled state to `CanExecute`, so a click while the command cannot run does nothing.
+2. **Bind the button to it with `BindCommand`.** The binding wires the button's click to `Execute()`. It also wires
+    the button's enabled state to `CanExecute`, so a click while the command cannot run does nothing.
 
-```csharp
-using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
-_ = await viewModel.Load.Execute();
-using TodoListView view = new() { ViewModel = viewModel };
-using IDisposable binding = view.BindCommand(viewModel, static x => x.Add, static v => v.AddButton);
+    ```csharp
+    using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
+    _ = await viewModel.Load.Execute();
+    using TodoListView view = new() { ViewModel = viewModel };
+    using IDisposable binding = view.BindCommand(viewModel, static x => x.Add, static v => v.AddButton);
 
-view.AddButton.PerformClick(); // NewTitle is blank: CanExecute is false, so the button is disabled and nothing happens.
-Console.WriteLine(viewModel.Items.Count);
+    view.AddButton.PerformClick(); // NewTitle is blank: CanExecute is false, so the button is disabled and nothing happens.
+    Console.WriteLine(viewModel.Items.Count);
 
-viewModel.NewTitle = "Submit Ada's grade";
-Task<TodoItem> added = viewModel.Add.FirstAsync().ToTask();
-view.AddButton.PerformClick();
-TodoItem item = await added;
+    viewModel.NewTitle = "Submit Ada's grade";
+    Task<TodoItem> added = viewModel.Add.FirstAsync().ToTask();
+    view.AddButton.PerformClick();
+    TodoItem item = await added;
 
-Console.WriteLine(item.Title);
-Console.WriteLine(viewModel.Items.Count);
-```
+    Console.WriteLine(item.Title);
+    Console.WriteLine(viewModel.Items.Count);
+    ```
 
-```text
-4
-Submit Ada's grade
-5
-```
+    ```text
+    4
+    Submit Ada's grade
+    5
+    ```
+///
 
 The first click, while `NewTitle` is blank, changes nothing: `Add`'s `CanExecute` reads `false`, so `BindCommand`
 leaves the button disabled and the click reaches nothing. Setting `NewTitle` makes `CanExecute` read `true`, so the

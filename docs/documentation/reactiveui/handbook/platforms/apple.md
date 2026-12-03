@@ -28,110 +28,112 @@ column and a `ViewModelViewHost` detail column that shows whichever book is sele
 
 ## Start ReactiveUI
 
-**1. Register the platform module.** `WithPlatformModule<PlatformRegistrations>()` on the
-[app builder](../rxappbuilder.md) registers `IPlatformOperations`, `ISuspensionDriver` and the platform's
-main-thread sequencer. Call it once, before any view appears: in `FinishedLaunching` on iOS, in
-`DidFinishLaunching` on macOS.
+/// steps
+1. **Register the platform module.** `WithPlatformModule<PlatformRegistrations>()` on the
+    [app builder](../rxappbuilder.md) registers `IPlatformOperations`, `ISuspensionDriver` and the platform's
+    main-thread sequencer. Call it once, before any view appears: in `FinishedLaunching` on iOS, in
+    `DidFinishLaunching` on macOS.
 
-```csharp
-ReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
-_ = builder.WithPlatformModule<PlatformRegistrations>().BuildApp();
-```
+    ```csharp
+    ReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
+    _ = builder.WithPlatformModule<PlatformRegistrations>().BuildApp();
+    ```
 
-Apple ships no `With<Platform>()` convenience method of its own; `PlatformRegistrations` is the same
-`IWantsToRegisterStuff` module every platform package supplies, and `WithPlatformModule<T>()` is the general way
-to load one.
+    Apple ships no `With<Platform>()` convenience method of its own; `PlatformRegistrations` is the same
+    `IWantsToRegisterStuff` module every platform package supplies, and `WithPlatformModule<T>()` is the general way
+    to load one.
 
-**2. Wire up automatic state suspension.** `AutoSuspendHelper<T>` needs the app delegate as its type parameter,
-so it can verify the delegate overrides every life-cycle method it depends on. Forward each override to the
-matching helper method.
+2. **Wire up automatic state suspension.** `AutoSuspendHelper<T>` needs the app delegate as its type parameter,
+    so it can verify the delegate overrides every life-cycle method it depends on. Forward each override to the
+    matching helper method.
 
-```csharp
-_autoSuspendHelper = new AutoSuspendHelper<AppDelegate>(this);
-_autoSuspendHelper.FinishedLaunching(application, launchOptions!);
-Console.WriteLine($"FinishedLaunching captured {_autoSuspendHelper.LaunchOptions?.Count ?? 0} launch option(s).");
-```
+    ```csharp
+    _autoSuspendHelper = new AutoSuspendHelper<AppDelegate>(this);
+    _autoSuspendHelper.FinishedLaunching(application, launchOptions!);
+    Console.WriteLine($"FinishedLaunching captured {_autoSuspendHelper.LaunchOptions?.Count ?? 0} launch option(s).");
+    ```
 
-```text
-FinishedLaunching captured 0 launch option(s).
-```
+    ```text
+    FinishedLaunching captured 0 launch option(s).
+    ```
 
-```csharp
-public override void OnActivated(UIApplication application) =>
-    _autoSuspendHelper?.OnActivated(application);
+    ```csharp
+    public override void OnActivated(UIApplication application) =>
+        _autoSuspendHelper?.OnActivated(application);
 
-public override void DidEnterBackground(UIApplication application) =>
-    _autoSuspendHelper?.DidEnterBackground(application);
-```
+    public override void DidEnterBackground(UIApplication application) =>
+        _autoSuspendHelper?.DidEnterBackground(application);
+    ```
 
-On macOS the helper watches a different set of notifications, because `NSApplicationDelegate` has no
-`FinishedLaunching`/`OnActivated`/`DidEnterBackground` trio. It forwards `DidFinishLaunching`, `DidBecomeActive`,
-`DidResignActive`, `DidHide` and `ApplicationShouldTerminate` instead:
+    On macOS the helper watches a different set of notifications, because `NSApplicationDelegate` has no
+    `FinishedLaunching`/`OnActivated`/`DidEnterBackground` trio. It forwards `DidFinishLaunching`, `DidBecomeActive`,
+    `DidResignActive`, `DidHide` and `ApplicationShouldTerminate` instead:
 
-```csharp
-_autoSuspendHelper = new AutoSuspendHelper<AppDelegate>(this);
-_autoSuspendHelper.DidFinishLaunching(notification);
-```
+    ```csharp
+    _autoSuspendHelper = new AutoSuspendHelper<AppDelegate>(this);
+    _autoSuspendHelper.DidFinishLaunching(notification);
+    ```
 
-```csharp
-public override void DidBecomeActive(NSNotification notification) =>
-    _autoSuspendHelper?.DidBecomeActive(notification);
+    ```csharp
+    public override void DidBecomeActive(NSNotification notification) =>
+        _autoSuspendHelper?.DidBecomeActive(notification);
 
-public override void DidResignActive(NSNotification notification) =>
-    _autoSuspendHelper?.DidResignActive(notification);
+    public override void DidResignActive(NSNotification notification) =>
+        _autoSuspendHelper?.DidResignActive(notification);
 
-public override void DidHide(NSNotification notification) =>
-    _autoSuspendHelper?.DidHide(notification);
+    public override void DidHide(NSNotification notification) =>
+        _autoSuspendHelper?.DidHide(notification);
 
-public override NSApplicationTerminateReply ApplicationShouldTerminate(NSApplication sender) =>
-    _autoSuspendHelper?.ApplicationShouldTerminate(sender) ?? NSApplicationTerminateReply.Now;
-```
+    public override NSApplicationTerminateReply ApplicationShouldTerminate(NSApplication sender) =>
+        _autoSuspendHelper?.ApplicationShouldTerminate(sender) ?? NSApplicationTerminateReply.Now;
+    ```
 
-`ApplicationShouldTerminate` returns `NSApplicationTerminateReply.Later` and only lets AppKit quit once
-`ShouldPersistState` subscribers finish, so a quit never races a save.
+    `ApplicationShouldTerminate` returns `NSApplicationTerminateReply.Later` and only lets AppKit quit once
+    `ShouldPersistState` subscribers finish, so a quit never races a save.
 
-The helper itself is `IDisposable`. Dispose it from the app delegate's own `Dispose(bool)` override, the same
-override `NSObject`/`UIApplicationDelegate` subclasses already carry:
+    The helper itself is `IDisposable`. Dispose it from the app delegate's own `Dispose(bool)` override, the same
+    override `NSObject`/`UIApplicationDelegate` subclasses already carry:
 
-```csharp
-protected override void Dispose(bool disposing)
-{
-    if (disposing)
+    ```csharp
+    protected override void Dispose(bool disposing)
     {
-        _autoSuspendHelper?.Dispose();
+        if (disposing)
+        {
+            _autoSuspendHelper?.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
+    ```
 
-    base.Dispose(disposing);
-}
-```
+3. **Point the suspension host at a driver.** `AppSupportJsonSuspensionDriver` saves and loads state under
+    `~/Library/Application Support/<bundle id>/<subdirectory>/state.dat`. Its parameterless constructor uses a
+    `Data` subdirectory; the one-argument constructor names your own.
 
-**3. Point the suspension host at a driver.** `AppSupportJsonSuspensionDriver` saves and loads state under
-`~/Library/Application Support/<bundle id>/<subdirectory>/state.dat`. Its parameterless constructor uses a
-`Data` subdirectory; the one-argument constructor names your own.
+    ```csharp
+    RxSuspension.SuspensionHost.CreateNewAppState = static () => new LibraryAppState();
 
-```csharp
-RxSuspension.SuspensionHost.CreateNewAppState = static () => new LibraryAppState();
+    AppSupportJsonSuspensionDriver driver = new("Library");
+    RxSuspension.SuspensionHost.SetupDefaultSuspendResume(driver);
 
-AppSupportJsonSuspensionDriver driver = new("Library");
-RxSuspension.SuspensionHost.SetupDefaultSuspendResume(driver);
+    _ = driver.SaveState(new LibraryAppState { LastViewedBook = "Pride and Prejudice" }, LibraryAppStateJsonContext.Default.LibraryAppState)
+        .Subscribe(static _ => Console.WriteLine("AppSupportJsonSuspensionDriver saved the app state."));
+    _ = driver.LoadState(LibraryAppStateJsonContext.Default.LibraryAppState)
+        .Subscribe(
+            static state => Console.WriteLine($"AppSupportJsonSuspensionDriver loaded state for {state?.LastViewedBook}."),
+            static error => Console.WriteLine($"AppSupportJsonSuspensionDriver had nothing to load yet: {error.Message}."));
+    _ = driver.InvalidateState().Subscribe(static _ => Console.WriteLine("AppSupportJsonSuspensionDriver invalidated the saved state."));
+    ```
 
-_ = driver.SaveState(new LibraryAppState { LastViewedBook = "Pride and Prejudice" }, LibraryAppStateJsonContext.Default.LibraryAppState)
-    .Subscribe(static _ => Console.WriteLine("AppSupportJsonSuspensionDriver saved the app state."));
-_ = driver.LoadState(LibraryAppStateJsonContext.Default.LibraryAppState)
-    .Subscribe(
-        static state => Console.WriteLine($"AppSupportJsonSuspensionDriver loaded state for {state?.LastViewedBook}."),
-        static error => Console.WriteLine($"AppSupportJsonSuspensionDriver had nothing to load yet: {error.Message}."));
-_ = driver.InvalidateState().Subscribe(static _ => Console.WriteLine("AppSupportJsonSuspensionDriver invalidated the saved state."));
-```
+    `SaveState<T>(T, JsonTypeInfo<T>)` and `LoadState<T>(JsonTypeInfo<T>)` take a source-generated
+    `JsonTypeInfo<T>`, so serializing never needs reflection. `LibraryAppStateJsonContext` is a one-line
+    `JsonSerializerContext` for `LibraryAppState`:
 
-`SaveState<T>(T, JsonTypeInfo<T>)` and `LoadState<T>(JsonTypeInfo<T>)` take a source-generated
-`JsonTypeInfo<T>`, so serializing never needs reflection. `LibraryAppStateJsonContext` is a one-line
-`JsonSerializerContext` for `LibraryAppState`:
-
-```csharp
-[JsonSerializable(typeof(LibraryAppState))]
-public sealed partial class LibraryAppStateJsonContext : JsonSerializerContext;
-```
+    ```csharp
+    [JsonSerializable(typeof(LibraryAppState))]
+    public sealed partial class LibraryAppStateJsonContext : JsonSerializerContext;
+    ```
+///
 
 `LoadState()` and `SaveState<T>(T)` are the same two operations without the type info, serializing through
 reflection instead. They carry `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`, so a page built for
@@ -561,156 +563,158 @@ with a reactive source that keeps rows in sync with a collection. `Members` and 
 `INotifyCollectionChanged`, a bound source adds and removes rows as the collection changes, with no extra code.
 These types exist only on UIKit (iOS, Mac Catalyst, tvOS); AppKit has no table or collection source.
 
-**1. Pair the collection with a cell and a header.** `TableSectionInformation<TSource, TCell>` names the collection,
-the cell type's reuse key, a row height, and an optional `Action<TCell>` that runs once a cell is dequeued.
-`TableSectionInformation<TSource>` is the base type its `Header`, `Footer`, `Collection`, `CellKeySelector`,
-`InitializeCellAction` and `SizeHint` live on, and the type `ReactiveTableViewSource<TSource>.Data` returns. A
-`TableSectionHeader` names a section from a `string`, or builds its own view from a `Func<UIView>` and a height:
+/// steps
+1. **Pair the collection with a cell and a header.** `TableSectionInformation<TSource, TCell>` names the collection,
+    the cell type's reuse key, a row height, and an optional `Action<TCell>` that runs once a cell is dequeued.
+    `TableSectionInformation<TSource>` is the base type its `Header`, `Footer`, `Collection`, `CellKeySelector`,
+    `InitializeCellAction` and `SizeHint` live on, and the type `ReactiveTableViewSource<TSource>.Data` returns. A
+    `TableSectionHeader` names a section from a `string`, or builds its own view from a `Func<UIView>` and a height:
 
-```csharp
-TableSectionInformation<Member, MemberCell> section = new(
-    ViewModel!.Members,
-    MemberCell.Key,
-    sizeHint: 56F,
-    static cell => Console.WriteLine($"Initializing a {cell.GetType().Name}."))
-{
-    Header = new TableSectionHeader("Members"),
-    Footer = new TableSectionHeader(
-        static () => new UILabel
-        {
-            Text = "Tap a member to see their card.",
-            TextAlignment = UITextAlignment.Center,
-            Font = UIFont.PreferredFootnote!,
-            TextColor = UIColor.SecondaryLabel,
-        },
-        24F),
-};
-IReadOnlyList<TableSectionInformation<Member, MemberCell>> sections = [section];
-```
-
-The family's constructors differ only in a fixed `NSString` reuse key versus a `Func<object?, NSString>` chosen per
-item, and whether the `Action<TCell>` is supplied; this table always shows one cell, so it never needs the per-item
-selector. `CollectionViewSectionInformation<TSource>` and `CollectionViewSectionInformation<TSource, TCell>` are the
-same two types for a `UICollectionView`.
-
-**2. Bind the sections to the table view.** `ReactiveTableViewSourceExtensions.BindTo` builds a
-`ReactiveTableViewSource<TSource>`, sets it as the table view's `Source`, and keeps `Data` current whenever the
-sections observable emits again. The overload that takes a list of sections does not register the cell class, so
-`ViewDidLoad` calls `TableView.RegisterClassForCellReuse(typeof(MemberCell), MemberCell.Key)` once itself, before the
-table ever asks for a cell:
-
-```csharp
-d(Signal.Emit(sections).BindTo(TableView, source =>
-{
-    Source = source;
-    return source.ElementSelected.Subscribe(static item => Console.WriteLine($"Selected member {((Member)item!).Name}."));
-}));
-```
-
-`initSource` runs once, right after the source is built and before `Data` is set; it is the place to keep a reference
-to the source and subscribe to `ElementSelected`, the stream of tapped rows. `InsertRowsAnimation`, `DeleteRowsAnimation`,
-`ReloadRowsAnimation`, `InsertSectionsAnimation`, `DeleteSectionsAnimation` and `ReloadSectionsAnimation` keep their
-default `UITableViewRowAnimation.Automatic` here, since this table's `Data` is set once and never changes again.
-`Source.Data[0]` then reads back the same
-`Header`, `SizeHint`, `Collection` and `InitializeCellAction` the constructor above set, this time through the
-one-argument `TableSectionInformation<TSource>` the `Data` list holds.
-
-**3. Write the cell.** `ReactiveTableViewCell<TViewModel>` is an `IViewFor<TViewModel>` `UITableViewCell`. UIKit
-dequeues one through the `(IntPtr)` constructor a class registration needs, never any other. `MemberCell` also shows
-the six classic `IReactiveObject` members every reactive Apple type carries: since `Member` is an immutable record
-rather than a `ReactiveObject`, the label follows `ViewModel` itself changing instead of a `OneWayBind` on one of its
-properties:
-
-```csharp
-        // The classic events fire for any property change; a cell can use them without going through Changed/Changing.
-        PropertyChanged += static (_, e) => Console.WriteLine($"MemberCell.{e.PropertyName} changed (classic event).");
-        PropertyChanging += static (_, e) => Console.WriteLine($"MemberCell.{e.PropertyName} changing (classic event).");
-
-        _ = this.WhenActivated(d =>
-        {
-            // Member is an immutable record, not a ReactiveObject, so the label follows ViewModel itself changing
-            // (which the cell base class does raise) rather than a OneWayBind on one of its properties.
-            d(this.WhenAnyValue(static v => v.ViewModel).Subscribe(member => NameLabel.Text = member?.Name));
-            d(Changing.Subscribe(static _ => Console.WriteLine("MemberCell changing.")));
-            d(Changed.Subscribe(static _ => Console.WriteLine("MemberCell changed.")));
-            d(ThrownExceptions.Subscribe(static error => Console.WriteLine($"MemberCell binding failed: {error.Message}")));
-            d(Activated.Subscribe(static _ => Console.WriteLine("MemberCell activated.")));
-            d(Deactivated.Subscribe(static _ => Console.WriteLine("MemberCell deactivated.")));
-        });
-```
-
-`PrepareForReuse` clears that binding target inside a `SuppressChangeNotifications()` scope, so the reset itself never
-looks like a change to anything observing the cell.
-
-**4. Host the same collection in a plain view.** `ReactiveTableView<TViewModel>` and `ReactiveCollectionView<TViewModel>`
-give a `UITableView`/`UICollectionView` an `IViewFor<TViewModel>` `ViewModel` property with no controller of its own.
-The members page uses one as a header above its table: a horizontal strip of chips, bound with the simpler overload
-that takes a collection directly and registers its own cell:
-
-```csharp
-public sealed class MemberChipStripView : ReactiveCollectionView<MembersViewModel>
-{
-    public MemberChipStripView(CGRect frame, UICollectionViewLayout layout)
-        : base(frame, layout)
+    ```csharp
+    TableSectionInformation<Member, MemberCell> section = new(
+        ViewModel!.Members,
+        MemberCell.Key,
+        sizeHint: 56F,
+        static cell => Console.WriteLine($"Initializing a {cell.GetType().Name}."))
     {
-        BackgroundColor = UIColor.SystemBackground;
+        Header = new TableSectionHeader("Members"),
+        Footer = new TableSectionHeader(
+            static () => new UILabel
+            {
+                Text = "Tap a member to see their card.",
+                TextAlignment = UITextAlignment.Center,
+                Font = UIFont.PreferredFootnote!,
+                TextColor = UIColor.SecondaryLabel,
+            },
+            24F),
+    };
+    IReadOnlyList<TableSectionInformation<Member, MemberCell>> sections = [section];
+    ```
 
-        _ = this.WhenActivated(d =>
-            d(Signal.Emit<INotifyCollectionChanged>(ViewModel!.Members).BindTo<Member, MemberChipCell>(this)));
+    The family's constructors differ only in a fixed `NSString` reuse key versus a `Func<object?, NSString>` chosen per
+    item, and whether the `Action<TCell>` is supplied; this table always shows one cell, so it never needs the per-item
+    selector. `CollectionViewSectionInformation<TSource>` and `CollectionViewSectionInformation<TSource, TCell>` are the
+    same two types for a `UICollectionView`.
+
+2. **Bind the sections to the table view.** `ReactiveTableViewSourceExtensions.BindTo` builds a
+    `ReactiveTableViewSource<TSource>`, sets it as the table view's `Source`, and keeps `Data` current whenever the
+    sections observable emits again. The overload that takes a list of sections does not register the cell class, so
+    `ViewDidLoad` calls `TableView.RegisterClassForCellReuse(typeof(MemberCell), MemberCell.Key)` once itself, before the
+    table ever asks for a cell:
+
+    ```csharp
+    d(Signal.Emit(sections).BindTo(TableView, source =>
+    {
+        Source = source;
+        return source.ElementSelected.Subscribe(static item => Console.WriteLine($"Selected member {((Member)item!).Name}."));
+    }));
+    ```
+
+    `initSource` runs once, right after the source is built and before `Data` is set; it is the place to keep a reference
+    to the source and subscribe to `ElementSelected`, the stream of tapped rows. `InsertRowsAnimation`, `DeleteRowsAnimation`,
+    `ReloadRowsAnimation`, `InsertSectionsAnimation`, `DeleteSectionsAnimation` and `ReloadSectionsAnimation` keep their
+    default `UITableViewRowAnimation.Automatic` here, since this table's `Data` is set once and never changes again.
+    `Source.Data[0]` then reads back the same
+    `Header`, `SizeHint`, `Collection` and `InitializeCellAction` the constructor above set, this time through the
+    one-argument `TableSectionInformation<TSource>` the `Data` list holds.
+
+3. **Write the cell.** `ReactiveTableViewCell<TViewModel>` is an `IViewFor<TViewModel>` `UITableViewCell`. UIKit
+    dequeues one through the `(IntPtr)` constructor a class registration needs, never any other. `MemberCell` also shows
+    the six classic `IReactiveObject` members every reactive Apple type carries: since `Member` is an immutable record
+    rather than a `ReactiveObject`, the label follows `ViewModel` itself changing instead of a `OneWayBind` on one of its
+    properties:
+
+    ```csharp
+            // The classic events fire for any property change; a cell can use them without going through Changed/Changing.
+            PropertyChanged += static (_, e) => Console.WriteLine($"MemberCell.{e.PropertyName} changed (classic event).");
+            PropertyChanging += static (_, e) => Console.WriteLine($"MemberCell.{e.PropertyName} changing (classic event).");
+
+            _ = this.WhenActivated(d =>
+            {
+                // Member is an immutable record, not a ReactiveObject, so the label follows ViewModel itself changing
+                // (which the cell base class does raise) rather than a OneWayBind on one of its properties.
+                d(this.WhenAnyValue(static v => v.ViewModel).Subscribe(member => NameLabel.Text = member?.Name));
+                d(Changing.Subscribe(static _ => Console.WriteLine("MemberCell changing.")));
+                d(Changed.Subscribe(static _ => Console.WriteLine("MemberCell changed.")));
+                d(ThrownExceptions.Subscribe(static error => Console.WriteLine($"MemberCell binding failed: {error.Message}")));
+                d(Activated.Subscribe(static _ => Console.WriteLine("MemberCell activated.")));
+                d(Deactivated.Subscribe(static _ => Console.WriteLine("MemberCell deactivated.")));
+            });
+    ```
+
+    `PrepareForReuse` clears that binding target inside a `SuppressChangeNotifications()` scope, so the reset itself never
+    looks like a change to anything observing the cell.
+
+4. **Host the same collection in a plain view.** `ReactiveTableView<TViewModel>` and `ReactiveCollectionView<TViewModel>`
+    give a `UITableView`/`UICollectionView` an `IViewFor<TViewModel>` `ViewModel` property with no controller of its own.
+    The members page uses one as a header above its table: a horizontal strip of chips, bound with the simpler overload
+    that takes a collection directly and registers its own cell:
+
+    ```csharp
+    public sealed class MemberChipStripView : ReactiveCollectionView<MembersViewModel>
+    {
+        public MemberChipStripView(CGRect frame, UICollectionViewLayout layout)
+            : base(frame, layout)
+        {
+            BackgroundColor = UIColor.SystemBackground;
+
+            _ = this.WhenActivated(d =>
+                d(Signal.Emit<INotifyCollectionChanged>(ViewModel!.Members).BindTo<Member, MemberChipCell>(this)));
+        }
     }
-}
-```
+    ```
 
-`BookListViewController` does the same with a `ReactiveTableView<BookCatalogViewModel>` further down its stack,
-listing the books currently on loan.
+    `BookListViewController` does the same with a `ReactiveTableView<BookCatalogViewModel>` further down its stack,
+    listing the books currently on loan.
 
-**5. Give a grid a section header.** `ReactiveCollectionViewController<TViewModel>` wraps `UICollectionView` the way
-`ReactiveTableViewController<TViewModel>` wraps `UITableView`, but its source, `ReactiveCollectionViewSource<TSource>`,
-has no header hook of its own, unlike the table source's `Header`/`Footer`. A grid that needs a header subclasses the
-source and overrides `GetViewForSupplementaryElement`, the UIKit method that returns a header or footer view, which
-`BindTo` would otherwise leave unimplemented. It returns a `ReactiveCollectionReusableView<TViewModel>`, which
-`BookShelfViewController` dequeues by class the same way it dequeues a cell. `ViewDidLoad` registers both the cell
-and the header, since the sections overload of `BindTo` registers neither, then builds the section and constructs the
-source directly instead of calling `BindTo`, since the header needs the subclass above:
+5. **Give a grid a section header.** `ReactiveCollectionViewController<TViewModel>` wraps `UICollectionView` the way
+    `ReactiveTableViewController<TViewModel>` wraps `UITableView`, but its source, `ReactiveCollectionViewSource<TSource>`,
+    has no header hook of its own, unlike the table source's `Header`/`Footer`. A grid that needs a header subclasses the
+    source and overrides `GetViewForSupplementaryElement`, the UIKit method that returns a header or footer view, which
+    `BindTo` would otherwise leave unimplemented. It returns a `ReactiveCollectionReusableView<TViewModel>`, which
+    `BookShelfViewController` dequeues by class the same way it dequeues a cell. `ViewDidLoad` registers both the cell
+    and the header, since the sections overload of `BindTo` registers neither, then builds the section and constructs the
+    source directly instead of calling `BindTo`, since the header needs the subclass above:
 
-```csharp
-public override UICollectionReusableView GetViewForSupplementaryElement(UICollectionView collectionView, NSString elementKind, NSIndexPath indexPath)
-{
-    ShelfHeaderView header = (ShelfHeaderView)collectionView.DequeueReusableSupplementaryView(UICollectionElementKindSection.Header, HeaderKey, indexPath);
-    header.ViewModel = _catalog;
-    return header;
-}
-```
+    ```csharp
+    public override UICollectionReusableView GetViewForSupplementaryElement(UICollectionView collectionView, NSString elementKind, NSIndexPath indexPath)
+    {
+        ShelfHeaderView header = (ShelfHeaderView)collectionView.DequeueReusableSupplementaryView(UICollectionElementKindSection.Header, HeaderKey, indexPath);
+        header.ViewModel = _catalog;
+        return header;
+    }
+    ```
 
-```csharp
-            CollectionViewSectionInformation<Book, BookCoverCell> section = new(
-                ViewModel!.Books,
-                static _ => CoverCellKey,
-                static cell => Console.WriteLine($"Initializing a {cell.GetType().Name}."));
-            IReadOnlyList<CollectionViewSectionInformation<Book, BookCoverCell>> sections = [section];
+    ```csharp
+                CollectionViewSectionInformation<Book, BookCoverCell> section = new(
+                    ViewModel!.Books,
+                    static _ => CoverCellKey,
+                    static cell => Console.WriteLine($"Initializing a {cell.GetType().Name}."));
+                IReadOnlyList<CollectionViewSectionInformation<Book, BookCoverCell>> sections = [section];
 
-            BookShelfCollectionViewSource source = new(CollectionView!, ViewModel);
-            source.Data = sections;
-            CollectionView!.Source = source;
-```
+                BookShelfCollectionViewSource source = new(CollectionView!, ViewModel);
+                source.Data = sections;
+                CollectionView!.Source = source;
+    ```
 
-`source.Data[0]` reads back through the one-argument `CollectionViewSectionInformation<TSource>`, the same way the
-table section does. A `ReactiveCollectionReusableView<TViewModel>` reacts to `ViewModel` directly rather than through
-`WhenActivated`, because UIKit sets it right after dequeuing the view and before adding it to the hierarchy:
+    `source.Data[0]` reads back through the one-argument `CollectionViewSectionInformation<TSource>`, the same way the
+    table section does. A `ReactiveCollectionReusableView<TViewModel>` reacts to `ViewModel` directly rather than through
+    `WhenActivated`, because UIKit sets it right after dequeuing the view and before adding it to the hierarchy:
 
-```csharp
-        _ = this.WhenAnyValue(static v => v.ViewModel)
-            .WhereNotNull()
-            .Subscribe(vm => CountLabel.Text = $"{vm.Books.Count} book(s)");
-```
+    ```csharp
+            _ = this.WhenAnyValue(static v => v.ViewModel)
+                .WhereNotNull()
+                .Subscribe(vm => CountLabel.Text = $"{vm.Books.Count} book(s)");
+    ```
 
-**6. Normalize a batch of index changes.** `Update`, `UpdateType` and `IndexNormalizer` are the infrastructure
-`ReactiveTableViewSource<TSource>` and `ReactiveCollectionViewSource<TSource>` use internally to turn a burst of adds
-and deletes on a collection into the ordered, de-duplicated batch UIKit's own batch-update APIs require. `Update` has
-no public constructor; only `Update.CreateAdd(int)`, `Update.CreateDelete(int)` and `Update.Create(UpdateType, int)`
-build one, and `IndexNormalizer.Normalize(IEnumerable<Update>)` is the one method that consumes them. Application code
-never calls it: a source's own `Data` setter and `INotifyCollectionChanged` handler already normalize every batch
-before applying it to the table or collection view.
+6. **Normalize a batch of index changes.** `Update`, `UpdateType` and `IndexNormalizer` are the infrastructure
+    `ReactiveTableViewSource<TSource>` and `ReactiveCollectionViewSource<TSource>` use internally to turn a burst of adds
+    and deletes on a collection into the ordered, de-duplicated batch UIKit's own batch-update APIs require. `Update` has
+    no public constructor; only `Update.CreateAdd(int)`, `Update.CreateDelete(int)` and `Update.Create(UpdateType, int)`
+    build one, and `IndexNormalizer.Normalize(IEnumerable<Update>)` is the one method that consumes them. Application code
+    never calls it: a source's own `Data` setter and `INotifyCollectionChanged` handler already normalize every batch
+    before applying it to the table or collection view.
+///
 
 ## At a glance
 

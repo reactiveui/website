@@ -109,40 +109,43 @@
   color: var(--rxui-blue);
 }
 
-/* ---- Landing-page hero banner (unchanged from the zensical version). ---- */
-.rxui-landing {
+/* ---- Landing-page hero banner: the components hero on the rxui blue gradient. ---- */
+.nd-hero.rxui-landing {
+  padding: 2rem 2rem 1rem;
+  border-radius: 1rem;
   background: linear-gradient(135deg, var(--rxui-blue-dark) 0%, var(--rxui-blue) 100%);
   color: #fff;
 }
 
-.rxui-hero h1 {
+.nd-hero.rxui-landing h1 {
   color: #fff;
 }
 
-.rxui-hero p.tagline {
+.nd-hero.rxui-landing > p:not(.nd-buttons) {
   opacity: 0.92;
 }
 
-.rxui-hero .md-button {
+.nd-hero.rxui-landing .nd-button {
   color: #fff;
   border-color: rgba(255, 255, 255, 0.7);
 }
 
-.rxui-hero .md-button--primary {
+.nd-hero.rxui-landing .nd-button--primary {
   background-color: #fff;
   color: var(--rxui-blue-dark);
   border-color: #fff;
 }
 
-.rxui-hero .md-button:hover {
+.nd-hero.rxui-landing .nd-button:hover {
   background-color: rgba(255, 255, 255, 0.15);
   color: #fff;
   border-color: #fff;
 }
 
-.rxui-hero .md-button--primary:hover {
+.nd-hero.rxui-landing .nd-button--primary:hover {
   background-color: rgba(255, 255, 255, 0.92);
   color: var(--rxui-blue-dark);
+  filter: none;
 }
 
 /* Code-sample tabs sit on the blue gradient — Material's default dark text would be unreadable. */
@@ -163,41 +166,13 @@
   background-color: #fff;
 }
 
-/* Tighten the feature grid — Material's default cards have generous padding that
-   compounds with six items. */
-.md-typeset .grid.cards p { font-size: 0.78rem; line-height: 1.5; }
-.md-typeset .grid.cards hr { margin: 0.4rem 0; }
+/* ---- Project cards: compact text and code so a short sample fits two columns. ---- */
+.md-typeset .nd-card p { font-size: 0.78rem; line-height: 1.5; }
 
-/* ---- Landing-page project cards: two columns wide enough for a short code sample, with each
-       project's logo from its GitHub repository beside the name. ---- */
-.md-typeset .grid.cards.rxui-projects > :is(ul, ol) {
-  grid-template-columns: 1fr;
-}
-
-@media screen and (min-width: 60em) {
-  .md-typeset .grid.cards.rxui-projects > :is(ul, ol) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.md-typeset .rxui-projects img.rxui-logo {
-  width: 1.6rem;
-  height: 1.6rem;
-  object-fit: contain;
-  vertical-align: middle;
-  margin-right: 0.4rem;
-}
-
-/* The logo and name link to the project's docs; keep the heading look and show the link on hover. */
-.md-typeset .rxui-projects a.rxui-project-link {
-  color: inherit;
-}
-
-.md-typeset .rxui-projects a.rxui-project-link:hover strong {
-  color: var(--rxui-blue);
-  text-decoration: underline;
-}
-
-.md-typeset .rxui-projects pre > code {
+.md-typeset .nd-card pre > code {
   font-size: 0.7rem;
+}
+
+.md-typeset .nd-card__link:hover {
+  color: var(--rxui-blue);
 }

@@ -36,77 +36,79 @@ gives you, for example `Assert.Equal` in xUnit or `ClassicAssert.AreEqual` in NU
 A test that builds a `GradeCalculatorViewModel` needs the app builder to have run first. It also needs its own
 run to start from a clean builder, rather than one left over from another test.
 
-**1. Derive a fixture from `AppBuilderTestBase`.** It gives a fixture the protected `RunAppBuilderTestAsync`
-helpers: the `Action` overload wraps a synchronous test body, and the `Func<Task>` overload wraps an asynchronous
-one. Call one from each of your own methods:
+/// steps
+1. **Derive a fixture from `AppBuilderTestBase`.** It gives a fixture the protected `RunAppBuilderTestAsync`
+    helpers: the `Action` overload wraps a synchronous test body, and the `Func<Task>` overload wraps an asynchronous
+    one. Call one from each of your own methods:
 
-```csharp
-private sealed class GradeCalculatorAppBuilderTests : AppBuilderTestBase
-{
-    /// <summary>Builds a student and prints its name and average inside a reset app-builder context.</summary>
-    /// <returns>A task that completes once the test body has run.</returns>
-    public Task BuildAStudentSynchronously() =>
-        RunAppBuilderTestAsync(static () =>
-        {
-            IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder().WithMainThreadScheduler(Sequencer.Immediate);
-            _ = builder.WithCoreServices().BuildApp();
+    ```csharp
+    private sealed class GradeCalculatorAppBuilderTests : AppBuilderTestBase
+    {
+        /// <summary>Builds a student and prints its name and average inside a reset app-builder context.</summary>
+        /// <returns>A task that completes once the test body has run.</returns>
+        public Task BuildAStudentSynchronously() =>
+            RunAppBuilderTestAsync(static () =>
+            {
+                IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder().WithMainThreadScheduler(Sequencer.Immediate);
+                _ = builder.WithCoreServices().BuildApp();
 
-            using GradeCalculatorViewModel viewModel = new StudentBuilder()
-                .WithName("Katherine Johnson")
-                .WithGrades([95, 89])
-                .Build();
+                using GradeCalculatorViewModel viewModel = new StudentBuilder()
+                    .WithName("Katherine Johnson")
+                    .WithGrades([95, 89])
+                    .Build();
 
-            Console.WriteLine(viewModel.StudentName);
-            Console.WriteLine(viewModel.Average);
-        });
+                Console.WriteLine(viewModel.StudentName);
+                Console.WriteLine(viewModel.Average);
+            });
 
-    /// <summary>Records a grade and prints it inside a reset app-builder context.</summary>
-    /// <returns>A task that completes once the test body has run.</returns>
-    public Task RecordAGradeAsynchronously() =>
-        RunAppBuilderTestAsync(static async () =>
-        {
-            IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder().WithMainThreadScheduler(Sequencer.Immediate);
-            _ = builder.WithCoreServices().BuildApp();
+        /// <summary>Records a grade and prints it inside a reset app-builder context.</summary>
+        /// <returns>A task that completes once the test body has run.</returns>
+        public Task RecordAGradeAsynchronously() =>
+            RunAppBuilderTestAsync(static async () =>
+            {
+                IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder().WithMainThreadScheduler(Sequencer.Immediate);
+                _ = builder.WithCoreServices().BuildApp();
 
-            using GradeCalculatorViewModel viewModel = new StudentBuilder().WithName("Rosalind Franklin").Build();
+                using GradeCalculatorViewModel viewModel = new StudentBuilder().WithName("Rosalind Franklin").Build();
 
-            GradeRecorded recorded = await viewModel.RecordGrade.Execute(84);
-            Console.WriteLine(recorded.StudentName);
-            Console.WriteLine(recorded.Grade);
-        });
-}
-```
+                GradeRecorded recorded = await viewModel.RecordGrade.Execute(84);
+                Console.WriteLine(recorded.StudentName);
+                Console.WriteLine(recorded.Grade);
+            });
+    }
+    ```
 
-**2. Run the fixture's synchronous method.** `RunAppBuilderTestAsync(Action)` wraps a synchronous test body:
+2. **Run the fixture's synchronous method.** `RunAppBuilderTestAsync(Action)` wraps a synchronous test body:
 
-```csharp
-GradeCalculatorAppBuilderTests fixture = new();
-Task test = fixture.BuildAStudentSynchronously();
+    ```csharp
+    GradeCalculatorAppBuilderTests fixture = new();
+    Task test = fixture.BuildAStudentSynchronously();
 
-return test;
+    return test;
 
-// Output:
-// Katherine Johnson
-// 92
-```
+    // Output:
+    // Katherine Johnson
+    // 92
+    ```
 
-In a real test project, `BuildAStudentSynchronously` would be the test method itself, marked with your test
-framework's attribute, for example `[Fact]`. The test runner awaits the task `RunAppBuilderTestAsync` returns, so
-the `[Fact]` method's body is exactly the lambda above with `Assert.Equal("Katherine Johnson",
-viewModel.StudentName)` and `Assert.Equal(92, viewModel.Average)` in place of the two `Console.WriteLine` calls.
+    In a real test project, `BuildAStudentSynchronously` would be the test method itself, marked with your test
+    framework's attribute, for example `[Fact]`. The test runner awaits the task `RunAppBuilderTestAsync` returns, so
+    the `[Fact]` method's body is exactly the lambda above with `Assert.Equal("Katherine Johnson",
+    viewModel.StudentName)` and `Assert.Equal(92, viewModel.Average)` in place of the two `Console.WriteLine` calls.
 
-Run the asynchronous method the same way. `RecordAGradeAsynchronously` awaits a command's result before printing it:
+    Run the asynchronous method the same way. `RecordAGradeAsynchronously` awaits a command's result before printing it:
 
-```csharp
-GradeCalculatorAppBuilderTests fixture = new();
-Task test = fixture.RecordAGradeAsynchronously();
+    ```csharp
+    GradeCalculatorAppBuilderTests fixture = new();
+    Task test = fixture.RecordAGradeAsynchronously();
 
-return test;
+    return test;
 
-// Output:
-// Rosalind Franklin
-// 84
-```
+    // Output:
+    // Rosalind Franklin
+    // 84
+    ```
+///
 
 Under the hood, both overloads call `RxTest.AppBuilderTestAsync`. It resets the app builder's state before the
 test body runs and again once it finishes, even if the test body throws, so the next app-builder test starts

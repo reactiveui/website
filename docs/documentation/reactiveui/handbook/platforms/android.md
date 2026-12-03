@@ -45,49 +45,51 @@ the core one of the same name, and it marks the AndroidX package at the call sit
 
 ## Start ReactiveUI for AndroidX
 
-**1. Register the platform module.** `WithAndroidX` on the [app builder](../rxappbuilder.md) registers
-`ReactiveUI.AndroidX.Registrations` and points ReactiveUI's main-thread sequencer at the app's `Looper` through
-`HandlerSequencer`. Call this once, in your `Application` subclass's `OnCreate`, before any activity runs.
+/// steps
+1. **Register the platform module.** `WithAndroidX` on the [app builder](../rxappbuilder.md) registers
+    `ReactiveUI.AndroidX.Registrations` and points ReactiveUI's main-thread sequencer at the app's `Looper` through
+    `HandlerSequencer`. Call this once, in your `Application` subclass's `OnCreate`, before any activity runs.
 
-```csharp
-IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
-_ = builder.WithAndroidX().BuildApp();
+    ```csharp
+    IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
+    _ = builder.WithAndroidX().BuildApp();
 
-TimetableLog.Info($"ReactiveUI is running on {AndroidXReactiveUIBuilderExtensions.AndroidXMainThreadScheduler.GetType().Name}.");
-```
+    TimetableLog.Info($"ReactiveUI is running on {AndroidXReactiveUIBuilderExtensions.AndroidXMainThreadScheduler.GetType().Name}.");
+    ```
 
-```text
-ReactiveUI is running on HandlerSequencer.
-```
+    ```text
+    ReactiveUI is running on HandlerSequencer.
+    ```
 
-`AndroidXReactiveUIBuilderExtensions.AndroidXMainThreadScheduler` is the sequencer both calls point
-`RxSchedulers.MainThreadScheduler` at. `WithAndroidXScheduler` sets only that sequencer, for a host that
-registers the rest of the platform module another way, such as a shared multi-platform composition root.
+    `AndroidXReactiveUIBuilderExtensions.AndroidXMainThreadScheduler` is the sequencer both calls point
+    `RxSchedulers.MainThreadScheduler` at. `WithAndroidXScheduler` sets only that sequencer, for a host that
+    registers the rest of the platform module another way, such as a shared multi-platform composition root.
 
-```csharp
-IReactiveUIBuilder schedulerOnlyBuilder = RxAppBuilder.CreateReactiveUIBuilder().WithAndroidXScheduler();
-TimetableLog.Info($"WithAndroidXScheduler configured a {schedulerOnlyBuilder.GetType().Name} to run on "
-    + $"{AndroidXReactiveUIBuilderExtensions.AndroidXMainThreadScheduler.GetType().Name}.");
-```
+    ```csharp
+    IReactiveUIBuilder schedulerOnlyBuilder = RxAppBuilder.CreateReactiveUIBuilder().WithAndroidXScheduler();
+    TimetableLog.Info($"WithAndroidXScheduler configured a {schedulerOnlyBuilder.GetType().Name} to run on "
+        + $"{AndroidXReactiveUIBuilderExtensions.AndroidXMainThreadScheduler.GetType().Name}.");
+    ```
 
-**2. Wire up automatic state suspension.** `AutoSuspendHelper` translates activity lifecycle callbacks into the
-signals [suspension](../data-persistence.md) needs, and `BundleSuspensionDriver` saves and loads state from the
-activity bundle those callbacks carry. [Save and restore state](#save-and-restore-state-across-process-death)
-covers both below.
+2. **Wire up automatic state suspension.** `AutoSuspendHelper` translates activity lifecycle callbacks into the
+    signals [suspension](../data-persistence.md) needs, and `BundleSuspensionDriver` saves and loads state from the
+    activity bundle those callbacks carry. [Save and restore state](#save-and-restore-state-across-process-death)
+    covers both below.
 
-```csharp
-_autoSuspendHelper = new AutoSuspendHelper(this);
-RxSuspension.SuspensionHost.CreateNewAppState = static () => new TimetableAppState();
+    ```csharp
+    _autoSuspendHelper = new AutoSuspendHelper(this);
+    RxSuspension.SuspensionHost.CreateNewAppState = static () => new TimetableAppState();
 
-BundleSuspensionDriver driver = new();
-RxSuspension.SuspensionHost.SetupDefaultSuspendResume(driver);
+    BundleSuspensionDriver driver = new();
+    RxSuspension.SuspensionHost.SetupDefaultSuspendResume(driver);
 
-TimetableLog.Info("TimetableApplication started; AutoSuspendHelper and BundleSuspensionDriver are wired up.");
-```
+    TimetableLog.Info("TimetableApplication started; AutoSuspendHelper and BundleSuspensionDriver are wired up.");
+    ```
 
-```text
-TimetableApplication started; AutoSuspendHelper and BundleSuspensionDriver are wired up.
-```
+    ```text
+    TimetableApplication started; AutoSuspendHelper and BundleSuspensionDriver are wired up.
+    ```
+///
 
 A reader who stops here can already start ReactiveUI. The rest of this page gives an activity a view model,
 wires its controls, and covers the platform's other Android-specific pieces.

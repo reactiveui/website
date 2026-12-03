@@ -21,66 +21,68 @@ using ReactiveUI.Primitives.Signals;
 You download a price list. One part of your screen shows the list. Another shows the total. Both need the same
 prices, and you only want to download them once.
 
-**1. Start with a cold stream.** This one prints a line each time it downloads, so you can count.
+/// steps
+1. **Start with a cold stream.** This one prints a line each time it downloads, so you can count.
 
-```csharp
-var downloads = 0;
+    ```csharp
+    var downloads = 0;
 
-IObservable<string> prices = Signal.Lazy(() =>
-{
-    downloads++;
-    Console.WriteLine($"download #{downloads}");
-    return Signal.FromEnumerable(["apple 1.20", "pear 0.90"]);
-});
-```
+    IObservable<string> prices = Signal.Lazy(() =>
+    {
+        downloads++;
+        Console.WriteLine($"download #{downloads}");
+        return Signal.FromEnumerable(["apple 1.20", "pear 0.90"]);
+    });
+    ```
 
-**2. See the problem.** Subscribe twice without sharing.
+2. **See the problem.** Subscribe twice without sharing.
 
-```csharp
-prices.Subscribe(p => Console.WriteLine($"list:  {p}"));
-prices.Subscribe(p => Console.WriteLine($"total: {p}"));
-```
+    ```csharp
+    prices.Subscribe(p => Console.WriteLine($"list:  {p}"));
+    prices.Subscribe(p => Console.WriteLine($"total: {p}"));
+    ```
 
-Output:
+    Output:
 
-```text
-download #1
-list:  apple 1.20
-list:  pear 0.90
-download #2
-total: apple 1.20
-total: pear 0.90
-```
+    ```text
+    download #1
+    list:  apple 1.20
+    list:  pear 0.90
+    download #2
+    total: apple 1.20
+    total: pear 0.90
+    ```
 
-Two subscribers, two downloads.
+    Two subscribers, two downloads.
 
-**3. Share it.** `ShareLive` wraps the stream in a `ConnectableSignal<T>`. Subscribers can join it, but nothing
-runs yet.
+3. **Share it.** `ShareLive` wraps the stream in a `ConnectableSignal<T>`. Subscribers can join it, but nothing
+    runs yet.
 
-```csharp
-ConnectableSignal<string> shared = prices.ShareLive();
+    ```csharp
+    ConnectableSignal<string> shared = prices.ShareLive();
 
-shared.Subscribe(p => Console.WriteLine($"list:  {p}"));
-shared.Subscribe(p => Console.WriteLine($"total: {p}"));
-Console.WriteLine("nothing yet");
-```
+    shared.Subscribe(p => Console.WriteLine($"list:  {p}"));
+    shared.Subscribe(p => Console.WriteLine($"total: {p}"));
+    Console.WriteLine("nothing yet");
+    ```
 
-**4. Connect.** `Connect` subscribes to the real stream once, and passes every value to everyone who has joined.
+4. **Connect.** `Connect` subscribes to the real stream once, and passes every value to everyone who has joined.
 
-```csharp
-shared.Connect();
-```
+    ```csharp
+    shared.Connect();
+    ```
 
-Output, for steps 3 and 4 together:
+    Output, for steps 3 and 4 together:
 
-```text
-nothing yet
-download #1
-list:  apple 1.20
-total: apple 1.20
-list:  pear 0.90
-total: pear 0.90
-```
+    ```text
+    nothing yet
+    download #1
+    list:  apple 1.20
+    total: apple 1.20
+    list:  pear 0.90
+    total: pear 0.90
+    ```
+///
 
 One download. Both subscribers got every price.
 

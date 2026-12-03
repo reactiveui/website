@@ -23,61 +23,63 @@ They ship in the `ReactiveUI.Primitives` package, so there is nothing extra to i
 You have a name box. You want to save the name when the user stops typing. You do not want to save the same name
 twice, and when a new save starts, the result of an older one no longer matters.
 
-**1. Make a stream of what the user types.** In an app this comes from the text box. Here a `Signal<T>` stands in
-for it. A **signal** is a stream you push values into with `OnNext`.
+/// steps
+1. **Make a stream of what the user types.** In an app this comes from the text box. Here a `Signal<T>` stands in
+    for it. A **signal** is a stream you push values into with `OnNext`.
 
-```csharp
-var nameBox = new Signal<string>();
-```
+    ```csharp
+    var nameBox = new Signal<string>();
+    ```
 
-**2. Wait for a pause, and skip repeats.** `ThrottleDistinct` waits until the stream has been quiet for the time
-you give. It then sends the newest value, unless that value equals the last one it sent.
+2. **Wait for a pause, and skip repeats.** `ThrottleDistinct` waits until the stream has been quiet for the time
+    you give. It then sends the newest value, unless that value equals the last one it sent.
 
-**3. Save, keeping only the newest result.** `SelectLatestAsync` runs an async method for each value. If a newer
-value arrives while an older save is still running, the older result is dropped.
+3. **Save, keeping only the newest result.** `SelectLatestAsync` runs an async method for each value. If a newer
+    value arrives while an older save is still running, the older result is dropped.
 
-```csharp
-IObservable<string> saved = nameBox
-    .ThrottleDistinct(TimeSpan.FromMilliseconds(300))
-    .SelectLatestAsync(static name => SaveAsync(name));
+    ```csharp
+    IObservable<string> saved = nameBox
+        .ThrottleDistinct(TimeSpan.FromMilliseconds(300))
+        .SelectLatestAsync(static name => SaveAsync(name));
 
-static async Task<string> SaveAsync(string name)
-{
-    await Task.Delay(100);
-    return $"saved {name}";
-}
-```
+    static async Task<string> SaveAsync(string name)
+    {
+        await Task.Delay(100);
+        return $"saved {name}";
+    }
+    ```
 
-The lambda is marked `static` because it captures nothing. See
-[best practices](../best-practices.md#mark-lambdas-static).
+    The lambda is marked `static` because it captures nothing. See
+    [best practices](../best-practices.md#mark-lambdas-static).
 
-**4. Subscribe, and keep the subscription so you can dispose it.**
+4. **Subscribe, and keep the subscription so you can dispose it.**
 
-```csharp
-using IDisposable subscription = saved.Subscribe(
-    static result => Console.WriteLine(result),
-    static error => Console.WriteLine($"failed: {error.Message}"));
-```
+    ```csharp
+    using IDisposable subscription = saved.Subscribe(
+        static result => Console.WriteLine(result),
+        static error => Console.WriteLine($"failed: {error.Message}"));
+    ```
 
-**5. Type.**
+5. **Type.**
 
-```csharp
-nameBox.OnNext("A");
-nameBox.OnNext("Ad");
-nameBox.OnNext("Ada");     // the user pauses here
-Thread.Sleep(600);
-nameBox.OnNext("Ada");     // the same name again
-Thread.Sleep(600);
-nameBox.OnNext("Grace");
-Thread.Sleep(600);
-```
+    ```csharp
+    nameBox.OnNext("A");
+    nameBox.OnNext("Ad");
+    nameBox.OnNext("Ada");     // the user pauses here
+    Thread.Sleep(600);
+    nameBox.OnNext("Ada");     // the same name again
+    Thread.Sleep(600);
+    nameBox.OnNext("Grace");
+    Thread.Sleep(600);
+    ```
 
-Output:
+    Output:
 
-```text
-saved Ada
-saved Grace
-```
+    ```text
+    saved Ada
+    saved Grace
+    ```
+///
 
 Three key presses became one save. Typing the same name again saved nothing.
 

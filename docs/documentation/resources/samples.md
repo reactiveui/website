@@ -23,7 +23,9 @@ You can find a number of samples over in our [sample repository](https://github.
 
 ## MAUI
 
-> Send in a pull-request linking to the source code of something you have built.
+!!! tip "Add yours"
+
+    Send in a pull-request linking to the source code of something you have built.
 
 ## iOS
 
@@ -42,12 +44,18 @@ You can find a number of samples over in our [sample repository](https://github.
 
 ## Android
 
-> Send in a pull-request linking to the source code of something you have built.
+!!! tip "Add yours"
+
+    Send in a pull-request linking to the source code of something you have built.
 
 ## macOS
 
-> Send in a pull-request linking to the source code of something you have built.
+!!! tip "Add yours"
+
+    Send in a pull-request linking to the source code of something you have built.
 
 ## Tizen
 
-> Send in a pull-request linking to the source code of something you have built.
+!!! tip "Add yours"
+
+    Send in a pull-request linking to the source code of something you have built.

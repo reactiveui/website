@@ -15,56 +15,58 @@ path from the arguments you pass, so the call can stay as simple as `GetAsync(id
 
 ## Build your first request
 
-**1. Describe the routes.** These examples return `Task<HttpRequestMessage>`.
-That return type asks Refit to build the request and hand it to you without sending it.
-`Person` is the reply and body type from [the first request](../index.md#your-first-request).
+/// steps
+1. **Describe the routes.** These examples return `Task<HttpRequestMessage>`.
+    That return type asks Refit to build the request and hand it to you without sending it.
+    `Person` is the reply and body type from [the first request](../index.md#your-first-request).
 
-```csharp
-[PathPrefix("/v1")]
-internal interface IRoutesApi
-{
-    [Get("/people/{id}")]
-    Task<HttpRequestMessage> GetAsync(int id);
+    ```csharp
+    [PathPrefix("/v1")]
+    internal interface IRoutesApi
+    {
+        [Get("/people/{id}")]
+        Task<HttpRequestMessage> GetAsync(int id);
 
-    [Post("/people")]
-    Task<HttpRequestMessage> PostAsync([Body] Person person);
+        [Post("/people")]
+        Task<HttpRequestMessage> PostAsync([Body] Person person);
 
-    [Put("/people/{id}")]
-    Task<HttpRequestMessage> PutAsync(int id, [Body] Person person);
+        [Put("/people/{id}")]
+        Task<HttpRequestMessage> PutAsync(int id, [Body] Person person);
 
-    [Patch("/people/{id}")]
-    Task<HttpRequestMessage> PatchAsync(int id, [Body] Person person);
+        [Patch("/people/{id}")]
+        Task<HttpRequestMessage> PatchAsync(int id, [Body] Person person);
 
-    [Delete("/people/{id}")]
-    Task<HttpRequestMessage> DeleteAsync(int id);
+        [Delete("/people/{id}")]
+        Task<HttpRequestMessage> DeleteAsync(int id);
 
-    [Head("/people/{id}")]
-    Task<HttpRequestMessage> HeadAsync(int id);
+        [Head("/people/{id}")]
+        Task<HttpRequestMessage> HeadAsync(int id);
 
-    [Options("/people")]
-    Task<HttpRequestMessage> OptionsAsync();
+        [Options("/people")]
+        Task<HttpRequestMessage> OptionsAsync();
 
-    [Get("/people/{id?}")]
-    Task<HttpRequestMessage> OptionalAsync(int? id);
+        [Get("/people/{id?}")]
+        Task<HttpRequestMessage> OptionalAsync(int? id);
 
-    [Get("/files/{**path}")]
-    Task<HttpRequestMessage> FileAsync(string path);
-}
-```
+        [Get("/files/{**path}")]
+        Task<HttpRequestMessage> FileAsync(string path);
+    }
+    ```
 
-**2. Create the client and inspect a request.** In this example `httpClient` has a base address
-of `https://people.example`. `[PathPrefix("/v1")]` adds `/v1` before each route in `IRoutesApi`.
+2. **Create the client and inspect a request.** In this example `httpClient` has a base address
+    of `https://people.example`. `[PathPrefix("/v1")]` adds `/v1` before each route in `IRoutesApi`.
 
-```csharp
-IRoutesApi api = RestService.ForGenerated<IRoutesApi>(httpClient, settings);
-using HttpRequestMessage request = await api.GetAsync(1);
-Console.WriteLine(request.Method); // GET
-Console.WriteLine(request.RequestUri); // /v1/people/1
-```
+    ```csharp
+    IRoutesApi api = RestService.ForGenerated<IRoutesApi>(httpClient, settings);
+    using HttpRequestMessage request = await api.GetAsync(1);
+    Console.WriteLine(request.Method); // GET
+    Console.WriteLine(request.RequestUri); // /v1/people/1
+    ```
 
-**3. Dispose the request.** The `using` declaration above releases the request and its body.
-If you send it yourself, you also own the reply and must dispose it when you finish reading it.
-The built request keeps a relative URL. `HttpClient` combines it with `BaseAddress` when it sends it.
+3. **Dispose the request.** The `using` declaration above releases the request and its body.
+    If you send it yourself, you also own the reply and must dispose it when you finish reading it.
+    The built request keeps a relative URL. `HttpClient` combines it with `BaseAddress` when it sends it.
+///
 
 The complete [request-building example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Routes/Routes.cs)
 checks placeholders, prefixes and complete URLs. The [attribute example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Routes/RouteAttributes.cs)

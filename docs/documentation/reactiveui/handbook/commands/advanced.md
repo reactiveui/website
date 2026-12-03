@@ -18,120 +18,122 @@ following a command property that gets replaced.
 `ReactiveCommand<TParam, TResult>` exposes two constructors to a subclass. The factory methods on `ReactiveCommand`
 call these same constructors, but give you no way to intercept each run. A subclass can.
 
-**1. Pass the constructors through and override `Execute`.** `RecordingCommand<TParam, TResult>` hands both of
-its constructors straight to the base class. Its `Execute` override adds the parameter to a list, then runs the
-command as usual.
+/// steps
+1. **Pass the constructors through and override `Execute`.** `RecordingCommand<TParam, TResult>` hands both of
+    its constructors straight to the base class. Its `Execute` override adds the parameter to a list, then runs the
+    command as usual.
 
-```csharp
-public sealed class RecordingCommand<TParam, TResult> : ReactiveCommand<TParam, TResult>
-{
-    private readonly List<TParam> _history = [];
-
-    public RecordingCommand(
-        Func<TParam, IObservable<TResult>> execute,
-        IObservable<bool>? canExecute,
-        ISequencer? outputScheduler)
-        : base(execute, canExecute, outputScheduler)
+    ```csharp
+    public sealed class RecordingCommand<TParam, TResult> : ReactiveCommand<TParam, TResult>
     {
+        private readonly List<TParam> _history = [];
+
+        public RecordingCommand(
+            Func<TParam, IObservable<TResult>> execute,
+            IObservable<bool>? canExecute,
+            ISequencer? outputScheduler)
+            : base(execute, canExecute, outputScheduler)
+        {
+        }
+
+        public RecordingCommand(
+            Func<TParam, IObservable<(IObservable<TResult> Result, Action Cancel)>> execute,
+            IObservable<bool>? canExecute,
+            ISequencer? outputScheduler)
+            : base(execute, canExecute, outputScheduler)
+        {
+        }
+
+        public IReadOnlyList<TParam> History => _history;
+
+        public override IObservable<TResult> Execute(TParam parameter)
+        {
+            _history.Add(parameter);
+            return base.Execute(parameter);
+        }
+    }
+    ```
+
+2. **Use it like any other command.** `borrow.History` lists every book id it has run with, something no
+    `ReactiveCommand.Create` factory tracks for you.
+
+    ```csharp
+    LibraryDesk desk = new();
+
+    using RecordingCommand<int, Book> borrow = new(
+        bookId => Signal.Emit(desk.Borrow(bookId)),
+        canExecute: null,
+        outputScheduler: Sequencer.Immediate);
+
+    Book first = await borrow.Execute(1);
+    Book second = await borrow.Execute(2);
+
+    Console.WriteLine(first.Title);
+    Console.WriteLine(second.Title);
+    Console.WriteLine(string.Join(", ", borrow.History));
+
+    // Output:
+    // Clean Code
+    // The Pragmatic Programmer
+    // 1, 2
+    ```
+
+    The second constructor is for execution logic that cancels through a callback instead of by unsubscribing. It
+    takes a `Func<TParam, IObservable<(IObservable<TResult> Result, Action Cancel)>>`. That is an observable of a
+    tuple holding the result observable and a `Cancel` action. `ReactiveCommand` calls `Cancel` when the execution is
+    disposed, instead of unsubscribing from `Result` directly. Use this when the work you are wrapping only knows how
+    to stop through a callback of its own, such as a printer driver.
+
+    ```csharp
+    bool printerToldToStop = false;
+    ScheduledSignal<string> printerOutput = new(Sequencer.Immediate);
+
+    using RecordingCommand<int, string> printReceipt = new(
+        bookId => Signal.Emit<(IObservable<string> Result, Action Cancel)>((printerOutput, () => printerToldToStop = true)),
+        canExecute: null,
+        outputScheduler: Sequencer.Immediate);
+
+    IDisposable execution = printReceipt.Execute(1).Subscribe(static _ => { });
+    execution.Dispose();
+
+    Console.WriteLine(printerToldToStop);
+    Console.WriteLine(string.Join(", ", printReceipt.History));
+
+    // Output:
+    // True
+    // 1
+    ```
+
+    Disposing `execution` calls `printerToldToStop`'s setter rather than unsubscribing from `printerOutput`, because
+    this constructor cancels through the `Cancel` callback the execute function supplied.
+
+    A failed execution's exception reaches `ThrownExceptions` even when nothing awaits `Execute`. A plain
+    subscription sees it too, because `ThrownExceptions` is a separate stream from the command's result.
+
+    ```csharp
+    LibraryDesk desk = new();
+    List<string> errors = [];
+
+    using ReactiveCommand<int, Book> borrow = ReactiveCommand.CreateFromObservable<int, Book>(
+        bookId => bookId == 99 ? Signal.Fail<Book>(new InvalidOperationException("No such book.")) : Signal.Emit(desk.Borrow(bookId)),
+        outputScheduler: Sequencer.Immediate);
+    using IDisposable subscription = borrow.ThrownExceptions.Subscribe(error => errors.Add(error.Message));
+
+    try
+    {
+        _ = await borrow.Execute(99);
+    }
+    catch (InvalidOperationException)
+    {
+        // The awaiting caller sees the error too; ThrownExceptions lets other parts of the view model react as well.
     }
 
-    public RecordingCommand(
-        Func<TParam, IObservable<(IObservable<TResult> Result, Action Cancel)>> execute,
-        IObservable<bool>? canExecute,
-        ISequencer? outputScheduler)
-        : base(execute, canExecute, outputScheduler)
-    {
-    }
+    Console.WriteLine(errors[0]);
 
-    public IReadOnlyList<TParam> History => _history;
-
-    public override IObservable<TResult> Execute(TParam parameter)
-    {
-        _history.Add(parameter);
-        return base.Execute(parameter);
-    }
-}
-```
-
-**2. Use it like any other command.** `borrow.History` lists every book id it has run with, something no
-`ReactiveCommand.Create` factory tracks for you.
-
-```csharp
-LibraryDesk desk = new();
-
-using RecordingCommand<int, Book> borrow = new(
-    bookId => Signal.Emit(desk.Borrow(bookId)),
-    canExecute: null,
-    outputScheduler: Sequencer.Immediate);
-
-Book first = await borrow.Execute(1);
-Book second = await borrow.Execute(2);
-
-Console.WriteLine(first.Title);
-Console.WriteLine(second.Title);
-Console.WriteLine(string.Join(", ", borrow.History));
-
-// Output:
-// Clean Code
-// The Pragmatic Programmer
-// 1, 2
-```
-
-The second constructor is for execution logic that cancels through a callback instead of by unsubscribing. It
-takes a `Func<TParam, IObservable<(IObservable<TResult> Result, Action Cancel)>>`. That is an observable of a
-tuple holding the result observable and a `Cancel` action. `ReactiveCommand` calls `Cancel` when the execution is
-disposed, instead of unsubscribing from `Result` directly. Use this when the work you are wrapping only knows how
-to stop through a callback of its own, such as a printer driver.
-
-```csharp
-bool printerToldToStop = false;
-ScheduledSignal<string> printerOutput = new(Sequencer.Immediate);
-
-using RecordingCommand<int, string> printReceipt = new(
-    bookId => Signal.Emit<(IObservable<string> Result, Action Cancel)>((printerOutput, () => printerToldToStop = true)),
-    canExecute: null,
-    outputScheduler: Sequencer.Immediate);
-
-IDisposable execution = printReceipt.Execute(1).Subscribe(static _ => { });
-execution.Dispose();
-
-Console.WriteLine(printerToldToStop);
-Console.WriteLine(string.Join(", ", printReceipt.History));
-
-// Output:
-// True
-// 1
-```
-
-Disposing `execution` calls `printerToldToStop`'s setter rather than unsubscribing from `printerOutput`, because
-this constructor cancels through the `Cancel` callback the execute function supplied.
-
-A failed execution's exception reaches `ThrownExceptions` even when nothing awaits `Execute`. A plain
-subscription sees it too, because `ThrownExceptions` is a separate stream from the command's result.
-
-```csharp
-LibraryDesk desk = new();
-List<string> errors = [];
-
-using ReactiveCommand<int, Book> borrow = ReactiveCommand.CreateFromObservable<int, Book>(
-    bookId => bookId == 99 ? Signal.Fail<Book>(new InvalidOperationException("No such book.")) : Signal.Emit(desk.Borrow(bookId)),
-    outputScheduler: Sequencer.Immediate);
-using IDisposable subscription = borrow.ThrownExceptions.Subscribe(error => errors.Add(error.Message));
-
-try
-{
-    _ = await borrow.Execute(99);
-}
-catch (InvalidOperationException)
-{
-    // The awaiting caller sees the error too; ThrownExceptions lets other parts of the view model react as well.
-}
-
-Console.WriteLine(errors[0]);
-
-// Output:
-// No such book.
-```
+    // Output:
+    // No such book.
+    ```
+///
 
 ## Derive from `CombinedReactiveCommand<TParam, TResult>`
 
@@ -379,141 +381,143 @@ flowchart LR
 `SwitchSubscribe` always follows whichever command the property currently holds. The previous command's stream
 stops mattering the moment a new one replaces it.
 
-**1. Subscribe once, follow every command the property holds.** `SwitchSubscribe(Action<TResult>)` subscribes to
-each command's results in turn.
+/// steps
+1. **Subscribe once, follow every command the property holds.** `SwitchSubscribe(Action<TResult>)` subscribes to
+    each command's results in turn.
 
-```csharp
-LibraryDesk desk = new();
-DeskConsoleViewModel console = new();
-List<string> firstTitles = [];
+    ```csharp
+    LibraryDesk desk = new();
+    DeskConsoleViewModel console = new();
+    List<string> firstTitles = [];
 
-using IDisposable subscription = console.WhenAnyValue(v => v.SearchCommand)
-    .SwitchSubscribe(matches => firstTitles.Add(matches[0].Title));
+    using IDisposable subscription = console.WhenAnyValue(v => v.SearchCommand)
+        .SwitchSubscribe(matches => firstTitles.Add(matches[0].Title));
 
-using ReactiveCommand<string, IReadOnlyList<Book>> byTitle = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
-console.SearchCommand = byTitle;
-_ = await byTitle.Execute("Fowler");
+    using ReactiveCommand<string, IReadOnlyList<Book>> byTitle = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
+    console.SearchCommand = byTitle;
+    _ = await byTitle.Execute("Fowler");
 
-using ReactiveCommand<string, IReadOnlyList<Book>> byAuthor = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
-console.SearchCommand = byAuthor;
-_ = await byAuthor.Execute("Gamma");
+    using ReactiveCommand<string, IReadOnlyList<Book>> byAuthor = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
+    console.SearchCommand = byAuthor;
+    _ = await byAuthor.Execute("Gamma");
 
-Console.WriteLine(string.Join(", ", firstTitles));
+    Console.WriteLine(string.Join(", ", firstTitles));
 
-// Output:
-// Refactoring, Design Patterns
-```
+    // Output:
+    // Refactoring, Design Patterns
+    ```
 
-Both `byTitle`'s and `byAuthor`'s results reach `firstTitles`, even though the subscription was made once, before
-either command was assigned to `SearchCommand`.
+    Both `byTitle`'s and `byAuthor`'s results reach `firstTitles`, even though the subscription was made once, before
+    either command was assigned to `SearchCommand`.
 
-**2. Add error and completion handlers where the command type can raise them.** An overload takes `onNext`,
-`onError` and `onCompleted`, the same three callbacks `Subscribe` takes.
+2. **Add error and completion handlers where the command type can raise them.** An overload takes `onNext`,
+    `onError` and `onCompleted`, the same three callbacks `Subscribe` takes.
 
-```csharp
-LibraryDesk desk = new();
-DeskConsoleViewModel console = new();
-List<string> titles = [];
-List<string> notes = [];
+    ```csharp
+    LibraryDesk desk = new();
+    DeskConsoleViewModel console = new();
+    List<string> titles = [];
+    List<string> notes = [];
 
-using IDisposable subscription = console.WhenAnyValue(v => v.SearchCommand).SwitchSubscribe(
-    matches => titles.Add(matches[0].Title),
-    error => notes.Add($"Search failed: {error.Message}"),
-    () => notes.Add("Command replaced"));
+    using IDisposable subscription = console.WhenAnyValue(v => v.SearchCommand).SwitchSubscribe(
+        matches => titles.Add(matches[0].Title),
+        error => notes.Add($"Search failed: {error.Message}"),
+        () => notes.Add("Command replaced"));
 
-using ReactiveCommand<string, IReadOnlyList<Book>> search = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
-console.SearchCommand = search;
-_ = await search.Execute("Martin");
+    using ReactiveCommand<string, IReadOnlyList<Book>> search = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
+    console.SearchCommand = search;
+    _ = await search.Execute("Martin");
 
-Console.WriteLine(string.Join(", ", titles));
+    Console.WriteLine(string.Join(", ", titles));
 
-// Output:
-// Clean Code
-```
+    // Output:
+    // Clean Code
+    ```
 
-`onCompleted` here runs only when the outer property observable itself completes, not each time one command's
-result stream completes. Swapping in a new command does not call it. A `ReactiveCommand`'s result stream, in
-fact, never completes on its own. So `onCompleted` is reachable only if the outer `WhenAnyValue` observable ends.
+    `onCompleted` here runs only when the outer property observable itself completes, not each time one command's
+    result stream completes. Swapping in a new command does not call it. A `ReactiveCommand`'s result stream, in
+    fact, never completes on its own. So `onCompleted` is reachable only if the outer `WhenAnyValue` observable ends.
 
-**3. Pick one of the command's own observables with a selector.** `SwitchSubscribe(selector, onNext)` projects
-each command to one of its own observables, `IsExecuting` here, before switching and subscribing. That lets you
-drive a busy indicator from whichever command is current.
+3. **Pick one of the command's own observables with a selector.** `SwitchSubscribe(selector, onNext)` projects
+    each command to one of its own observables, `IsExecuting` here, before switching and subscribing. That lets you
+    drive a busy indicator from whichever command is current.
 
-```csharp
-LibraryDesk desk = new();
-DeskConsoleViewModel console = new();
-List<bool> busyChanges = [];
+    ```csharp
+    LibraryDesk desk = new();
+    DeskConsoleViewModel console = new();
+    List<bool> busyChanges = [];
 
-using IDisposable subscription = console.WhenAnyValue(v => v.SearchCommand)
-    .SwitchSubscribe(static cmd => cmd.IsExecuting, busyChanges.Add);
+    using IDisposable subscription = console.WhenAnyValue(v => v.SearchCommand)
+        .SwitchSubscribe(static cmd => cmd.IsExecuting, busyChanges.Add);
 
-using ReactiveCommand<string, IReadOnlyList<Book>> search = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
-console.SearchCommand = search;
-_ = await search.Execute("Hunt");
+    using ReactiveCommand<string, IReadOnlyList<Book>> search = ReactiveCommand.Create<string, IReadOnlyList<Book>>(desk.Search, Sequencer.Immediate);
+    console.SearchCommand = search;
+    _ = await search.Execute("Hunt");
 
-Console.WriteLine(string.Join(", ", busyChanges));
+    Console.WriteLine(string.Join(", ", busyChanges));
 
-// Output:
-// False, True, False
-```
+    // Output:
+    // False, True, False
+    ```
 
-The selector overload also takes error and completion handlers, for a command type that can raise them, in the
-same three-callback shape as step 2.
+    The selector overload also takes error and completion handlers, for a command type that can raise them, in the
+    same three-callback shape as step 2.
 
-`SwitchSubscribe` is not limited to command properties. Any property typed as an `IObservable<T>` can be
-swapped and followed the same way. `DeskConsoleViewModel.Progress` is one example: a running match count that
-gets replaced each time a new search starts.
+    `SwitchSubscribe` is not limited to command properties. Any property typed as an `IObservable<T>` can be
+    swapped and followed the same way. `DeskConsoleViewModel.Progress` is one example: a running match count that
+    gets replaced each time a new search starts.
 
-```csharp
-DeskConsoleViewModel console = new();
-List<int> matchCounts = [];
+    ```csharp
+    DeskConsoleViewModel console = new();
+    List<int> matchCounts = [];
 
-using IDisposable subscription = console.WhenAnyValue(v => v.Progress).SwitchSubscribe(matchCounts.Add);
+    using IDisposable subscription = console.WhenAnyValue(v => v.Progress).SwitchSubscribe(matchCounts.Add);
 
-ScheduledSignal<int> firstSearch = new(Sequencer.Immediate);
-console.Progress = firstSearch;
-firstSearch.OnNext(1);
-firstSearch.OnNext(2);
+    ScheduledSignal<int> firstSearch = new(Sequencer.Immediate);
+    console.Progress = firstSearch;
+    firstSearch.OnNext(1);
+    firstSearch.OnNext(2);
 
-ScheduledSignal<int> secondSearch = new(Sequencer.Immediate);
-console.Progress = secondSearch;
-firstSearch.OnNext(3);
-secondSearch.OnNext(5);
+    ScheduledSignal<int> secondSearch = new(Sequencer.Immediate);
+    console.Progress = secondSearch;
+    firstSearch.OnNext(3);
+    secondSearch.OnNext(5);
 
-Console.WriteLine(string.Join(", ", matchCounts));
+    Console.WriteLine(string.Join(", ", matchCounts));
 
-// Output:
-// 1, 2, 5
-```
+    // Output:
+    // 1, 2, 5
+    ```
 
-Once `console.Progress` is reassigned to `secondSearch`, further values from `firstSearch` (`3`) are dropped.
-Only `secondSearch`'s values (`5`) reach `matchCounts`.
+    Once `console.Progress` is reassigned to `secondSearch`, further values from `firstSearch` (`3`) are dropped.
+    Only `secondSearch`'s values (`5`) reach `matchCounts`.
 
-A selector overload also works on a plain `IObservable<T>` property, when the value you want is not the property
-itself but something it exposes. `ActiveSession` holds a `SearchSession` record whose `MatchCount` is the stream
-that matters:
+    A selector overload also works on a plain `IObservable<T>` property, when the value you want is not the property
+    itself but something it exposes. `ActiveSession` holds a `SearchSession` record whose `MatchCount` is the stream
+    that matters:
 
-```csharp
-DeskConsoleViewModel console = new();
-List<int> matchCounts = [];
+    ```csharp
+    DeskConsoleViewModel console = new();
+    List<int> matchCounts = [];
 
-using IDisposable subscription = console.WhenAnyValue(v => v.ActiveSession)
-    .SwitchSubscribe(static session => session.MatchCount, matchCounts.Add);
+    using IDisposable subscription = console.WhenAnyValue(v => v.ActiveSession)
+        .SwitchSubscribe(static session => session.MatchCount, matchCounts.Add);
 
-ScheduledSignal<int> firstCount = new(Sequencer.Immediate);
-console.ActiveSession = new SearchSession(firstCount);
-firstCount.OnNext(1);
+    ScheduledSignal<int> firstCount = new(Sequencer.Immediate);
+    console.ActiveSession = new SearchSession(firstCount);
+    firstCount.OnNext(1);
 
-ScheduledSignal<int> secondCount = new(Sequencer.Immediate);
-console.ActiveSession = new SearchSession(secondCount);
-firstCount.OnNext(9);
-secondCount.OnNext(4);
+    ScheduledSignal<int> secondCount = new(Sequencer.Immediate);
+    console.ActiveSession = new SearchSession(secondCount);
+    firstCount.OnNext(9);
+    secondCount.OnNext(4);
 
-Console.WriteLine(string.Join(", ", matchCounts));
+    Console.WriteLine(string.Join(", ", matchCounts));
 
-// Output:
-// 1, 4
-```
+    // Output:
+    // 1, 4
+    ```
+///
 
 ## `SwitchSelect`: the observable form
 

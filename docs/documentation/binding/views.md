@@ -19,58 +19,60 @@ the locator and its errors, contracts, the generated lookup, hand-written mappin
 
 ## Find the view for a view model
 
-**1. Implement `IViewFor<T>`.** A view declares the type of view model it shows. `IViewFor<T>` has one
-member, a typed `ViewModel` property. Its base interface, `IViewFor`, has the same property typed as `object`.
-Implement the base one explicitly and forward it to the typed one.
+/// steps
+1. **Implement `IViewFor<T>`.** A view declares the type of view model it shows. `IViewFor<T>` has one
+    member, a typed `ViewModel` property. Its base interface, `IViewFor`, has the same property typed as `object`.
+    Implement the base one explicitly and forward it to the typed one.
 
-```csharp
-public sealed class AccountListView : ObservableObject, IViewFor<IAccountList>
-{
-    public IAccountList? ViewModel
+    ```csharp
+    public sealed class AccountListView : ObservableObject, IViewFor<IAccountList>
     {
-        get;
-        set => SetProperty(ref field, value);
+        public IAccountList? ViewModel
+        {
+            get;
+            set => SetProperty(ref field, value);
+        }
+
+        public Label CountLabel { get; } = new();
+
+        object? IViewFor.ViewModel
+        {
+            get => ViewModel;
+            set => ViewModel = (IAccountList?)value;
+        }
     }
+    ```
 
-    public Label CountLabel { get; } = new();
+    `ObservableObject` is a helper class from the examples that raises `PropertyChanged`. A view should raise a
+    change when its `ViewModel` changes, because bindings follow that property.
+    This view names an interface, `IAccountList`, as its view model type. That choice matters in the next step.
 
-    object? IViewFor.ViewModel
-    {
-        get => ViewModel;
-        set => ViewModel = (IAccountList?)value;
-    }
-}
-```
+2. **Resolve a view.** Create a `DefaultViewLocator` and pass it a view model. `ResolveView` returns the view with
+    its `ViewModel` set to the object you passed.
 
-`ObservableObject` is a helper class from the examples that raises `PropertyChanged`. A view should raise a
-change when its `ViewModel` changes, because bindings follow that property.
-This view names an interface, `IAccountList`, as its view model type. That choice matters in the next step.
+    ```csharp
+    AccountListViewModel current = new([CreateAccount(EverydayId, EverydayName)]);
+    ClosedAccountListViewModel closed = new([]);
+    DefaultViewLocator locator = new();
 
-**2. Resolve a view.** Create a `DefaultViewLocator` and pass it a view model. `ResolveView` returns the view with
-its `ViewModel` set to the object you passed.
+    IViewFor? currentView = locator.ResolveView(current);
+    IViewFor? closedView = locator.ResolveView(closed);
 
-```csharp
-AccountListViewModel current = new([CreateAccount(EverydayId, EverydayName)]);
-ClosedAccountListViewModel closed = new([]);
-DefaultViewLocator locator = new();
+    Console.WriteLine(currentView?.GetType().Name);
+    Console.WriteLine(closedView?.GetType().Name);
+    Console.WriteLine(ReferenceEquals(closedView?.ViewModel, closed));
+    ```
 
-IViewFor? currentView = locator.ResolveView(current);
-IViewFor? closedView = locator.ResolveView(closed);
+    ```text
+    AccountListView
+    AccountListView
+    True
+    ```
 
-Console.WriteLine(currentView?.GetType().Name);
-Console.WriteLine(closedView?.GetType().Name);
-Console.WriteLine(ReferenceEquals(closedView?.ViewModel, closed));
-```
-
-```text
-AccountListView
-AccountListView
-True
-```
-
-**3. Read the result.** Both view models implement `IAccountList`, so one view serves both. You wrote no
-registration code. The generator saw `AccountListView` and added it to the lookup. `ResolveView` returns
-`null` when no view matches, so check for it.
+3. **Read the result.** Both view models implement `IAccountList`, so one view serves both. You wrote no
+    registration code. The generator saw `AccountListView` and added it to the lookup. `ResolveView` returns
+    `null` when no view matches, so check for it.
+///
 
 ## Give a view its view model
 

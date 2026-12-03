@@ -20,40 +20,42 @@ pass or nothing to report.
 
 ## Create and run a command
 
-**1. Create the command.** `ReactiveCommand.Create` builds a command from a synchronous method. The command below
-clears a filter box and gives back the empty string.
+/// steps
+1. **Create the command.** `ReactiveCommand.Create` builds a command from a synchronous method. The command below
+    clears a filter box and gives back the empty string.
 
-```csharp
-using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
-viewModel.FilterText = "bill";
-using ReactiveCommand<RxVoid, string>? clearFilter = ReactiveCommand.Create(() => viewModel.FilterText = string.Empty);
+    ```csharp
+    using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
+    viewModel.FilterText = "bill";
+    using ReactiveCommand<RxVoid, string>? clearFilter = ReactiveCommand.Create(() => viewModel.FilterText = string.Empty);
 
-_ = await clearFilter.Execute();
+    _ = await clearFilter.Execute();
 
-Console.WriteLine($"[{viewModel.FilterText}]");
-```
+    Console.WriteLine($"[{viewModel.FilterText}]");
+    ```
 
-```text
-[]
-```
+    ```text
+    []
+    ```
 
-**2. Create an asynchronous command the same way.** `ReactiveCommand.CreateFromTask` wraps a method that returns a
-`Task`, so you can use `async`/`await` inside it. Calling `Execute()` on either kind of command returns a stream that
-delivers the result.
+2. **Create an asynchronous command the same way.** `ReactiveCommand.CreateFromTask` wraps a method that returns a
+    `Task`, so you can use `async`/`await` inside it. Calling `Execute()` on either kind of command returns a stream that
+    delivers the result.
 
-```csharp
-using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
+    ```csharp
+    using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
 
-IReadOnlyList<TodoItem> rows = await viewModel.Load.Execute();
+    IReadOnlyList<TodoItem> rows = await viewModel.Load.Execute();
 
-Console.WriteLine(rows.Count);
-Console.WriteLine(viewModel.RemainingCount);
-```
+    Console.WriteLine(rows.Count);
+    Console.WriteLine(viewModel.RemainingCount);
+    ```
 
-```text
-4
-3
-```
+    ```text
+    4
+    3
+    ```
+///
 
 A reader who stops here can already create and run a command. The rest of this page covers the other ways to build
 one, how a view binds to a command, and how a command reports its state.

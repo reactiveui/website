@@ -20,40 +20,42 @@ A one-shot route answers one request and is then consumed. Verification looks on
 
 How do you wait for a route to be called, and fail loudly when one never is?
 
-**1. Build the complete route table before sending.** Reusable and fallback routes do not have to be called.
+/// steps
+1. **Build the complete route table before sending.** Reusable and fallback routes do not have to be called.
 
-**2. Start asynchronous verification when a request may arrive later.** `VerifyAllCalledAsync()`
-waits for up to one second. `VerifyAllCalledAsync(timeout)` waits for up to your `TimeSpan`.
-A zero timeout checks at once. Neither overload accepts a cancellation token.
+2. **Start asynchronous verification when a request may arrive later.** `VerifyAllCalledAsync()`
+    waits for up to one second. `VerifyAllCalledAsync(timeout)` waits for up to your `TimeSpan`.
+    A zero timeout checks at once. Neither overload accepts a cancellation token.
 
-**3. Send the request and await both tasks.** The verification task completes once every one-shot route is consumed.
-It fails with `InvalidOperationException` when the timeout passes first.
-The error message lists each missing method and template.
+3. **Send the request and await both tasks.** The verification task completes once every one-shot route is consumed.
+    It fails with `InvalidOperationException` when the timeout passes first.
+    The error message lists each missing method and template.
 
-The sample below starts verification before the send. It then shows a second handler whose route nobody calls.
-Source: [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs).
+    The sample below starts verification before the send. It then shows a second handler whose route nobody calls.
+    Source: [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs).
 
-[//]: # "excerpt:Testing/Testing.cs#ShowVerificationAsync"
+    [//]: # "excerpt:Testing/Testing.cs#ShowVerificationAsync"
 
-```csharp
-using StubHttp http = new StubHttp { { Route.Get("/expected"), Reply.Text("received") } };
-using HttpClient httpClient = new HttpClient(http, disposeHandler: false);
-Task waiting = http.VerifyAllCalledAsync(TimeSpan.FromSeconds(1));
-bool notYetCalled = waiting.IsCompleted; // false: nothing has called /expected yet
-using HttpResponseMessage response = await httpClient.GetAsync(new Uri("https://api.example.com/expected"));
-await waiting; // now completes, because the route above was called
+    ```csharp
+    using StubHttp http = new StubHttp { { Route.Get("/expected"), Reply.Text("received") } };
+    using HttpClient httpClient = new HttpClient(http, disposeHandler: false);
+    Task waiting = http.VerifyAllCalledAsync(TimeSpan.FromSeconds(1));
+    bool notYetCalled = waiting.IsCompleted; // false: nothing has called /expected yet
+    using HttpResponseMessage response = await httpClient.GetAsync(new Uri("https://api.example.com/expected"));
+    await waiting; // now completes, because the route above was called
 
-using StubHttp unmet = new StubHttp { { Route.Get("/unmet"), Reply.Status(HttpStatusCode.OK) } };
-Task unmetVerification = unmet.VerifyAllCalledAsync(TimeSpan.Zero);
-try
-{
-    await unmetVerification; // throws: nothing ever called /unmet
-}
-catch (InvalidOperationException error)
-{
-    Console.WriteLine(error.Message); // "1 expected request(s) were not made:\n  - GET /unmet"
-}
-```
+    using StubHttp unmet = new StubHttp { { Route.Get("/unmet"), Reply.Status(HttpStatusCode.OK) } };
+    Task unmetVerification = unmet.VerifyAllCalledAsync(TimeSpan.Zero);
+    try
+    {
+        await unmetVerification; // throws: nothing ever called /unmet
+    }
+    catch (InvalidOperationException error)
+    {
+        Console.WriteLine(error.Message); // "1 expected request(s) were not made:\n  - GET /unmet"
+    }
+    ```
+///
 
 `waiting.IsCompleted` is `false` before the send, because nothing has called `/expected` yet.
 `await waiting` completes after the call. On the second handler, the zero timeout checks at once and throws.

@@ -15,26 +15,28 @@ own code chooses to put them in a header, URL or body.
 
 ## Attach and read context
 
-**1. Mark a method argument.** The `BuildAsync` method on [the header interface](headers.md#build-a-request-with-headers)
-uses `Property("tenant")` for an explicit key. `Property` on `page` uses the parameter name as its key.
-The request takes both values from the method call.
+/// steps
+1. **Mark a method argument.** The `BuildAsync` method on [the header interface](headers.md#build-a-request-with-headers)
+    uses `Property("tenant")` for an explicit key. `Property` on `page` uses the parameter name as its key.
+    The request takes both values from the method call.
 
-**2. Build the request.** The complete [request-context example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Headers/RequestContext.cs)
-builds a request for `customer-a` with page `1`.
+2. **Build the request.** The complete [request-context example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Headers/RequestContext.cs)
+    builds a request for `customer-a` with page `1`.
 
-**3. Read its options.** On modern .NET, use `HttpRequestMessage.Options` with a matching key and value type.
-The example also reads Refit's method name and route template.
+3. **Read its options.** On modern .NET, use `HttpRequestMessage.Options` with a matching key and value type.
+    The example also reads Refit's method name and route template.
 
-```csharp
-request.Options.TryGetValue(new("tenant"), out string? tenant);
-request.Options.TryGetValue(new("page"), out int page);
-request.Options.TryGetValue(new(HttpRequestMessageOptions.MethodName), out string? method);
-request.Options.TryGetValue(new(HttpRequestMessageOptions.RelativePathTemplate), out string? route);
-Console.WriteLine(tenant); // customer-a
-Console.WriteLine(page); // 1
-Console.WriteLine(method); // BuildAsync
-Console.WriteLine(route); // /headers
-```
+    ```csharp
+    request.Options.TryGetValue(new("tenant"), out string? tenant);
+    request.Options.TryGetValue(new("page"), out int page);
+    request.Options.TryGetValue(new(HttpRequestMessageOptions.MethodName), out string? method);
+    request.Options.TryGetValue(new(HttpRequestMessageOptions.RelativePathTemplate), out string? route);
+    Console.WriteLine(tenant); // customer-a
+    Console.WriteLine(page); // 1
+    Console.WriteLine(method); // BuildAsync
+    Console.WriteLine(route); // /headers
+    ```
+///
 
 Use the same option reads inside your handler's `SendAsync` method.
 On older .NET targets, use `HttpRequestMessage.Properties` to read the keys.

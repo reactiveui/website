@@ -349,62 +349,64 @@ type. Building that type while the app runs needs code the compiler never genera
 The example's reading-challenge plug-in supplies `ReadingChallengeView`. `[ExcludeFromViewRegistration]` keeps it out
 of the generated lookup, the way a view from a library built without the generator is.
 
-**1. Host it with `ViewModelControlHostUnsafe`.** The default host finds nothing; the twin finds the view:
+/// steps
+1. **Host it with `ViewModelControlHostUnsafe`.** The default host finds nothing; the twin finds the view:
 
-```csharp
-AppLocator.CurrentMutable.Register<IViewFor<ReadingChallengeViewModel>>(static () => new ReadingChallengeView());
-ReadingChallengeViewModel challenge = new(new LibraryShellViewModel(), "Summer reading: 10 books");
+    ```csharp
+    AppLocator.CurrentMutable.Register<IViewFor<ReadingChallengeViewModel>>(static () => new ReadingChallengeView());
+    ReadingChallengeViewModel challenge = new(new LibraryShellViewModel(), "Summer reading: 10 books");
 
-using ViewModelControlHost host = new();
-using ViewModelControlHostUnsafe unsafeHost = new();
-host.ViewModel = challenge;
-unsafeHost.ViewModel = challenge;
+    using ViewModelControlHost host = new();
+    using ViewModelControlHostUnsafe unsafeHost = new();
+    host.ViewModel = challenge;
+    unsafeHost.ViewModel = challenge;
 
-Console.WriteLine(host.CurrentView?.GetType().Name ?? "(no view)");
-Console.WriteLine(unsafeHost.CurrentView?.GetType().Name ?? "(no view)");
+    Console.WriteLine(host.CurrentView?.GetType().Name ?? "(no view)");
+    Console.WriteLine(unsafeHost.CurrentView?.GetType().Name ?? "(no view)");
 
-unsafeHost.CurrentView?.Dispose();
+    unsafeHost.CurrentView?.Dispose();
 
-// Output:
-// (no view)
-// ReadingChallengeView
-```
+    // Output:
+    // (no view)
+    // ReadingChallengeView
+    ```
 
-**2. Route to it with `RoutedControlHostUnsafe`.** The router here uses `Sequencer.Immediate`, so the navigation
-finishes before the next line runs. [Routing](../routing.md) covers the router's sequencer.
+2. **Route to it with `RoutedControlHostUnsafe`.** The router here uses `Sequencer.Immediate`, so the navigation
+    finishes before the next line runs. [Routing](../routing.md) covers the router's sequencer.
 
-```csharp
-AppLocator.CurrentMutable.Register<IViewFor<ReadingChallengeViewModel>>(static () => new ReadingChallengeView());
-RoutingState router = new(Sequencer.Immediate);
+    ```csharp
+    AppLocator.CurrentMutable.Register<IViewFor<ReadingChallengeViewModel>>(static () => new ReadingChallengeView());
+    RoutingState router = new(Sequencer.Immediate);
 
-using RoutedControlHostUnsafe host = new() { Router = router };
-using IDisposable navigation = router.Navigate.Execute(new ReadingChallengeViewModel(new LibraryShellViewModel(), "Winter reading: 5 books")).Subscribe();
+    using RoutedControlHostUnsafe host = new() { Router = router };
+    using IDisposable navigation = router.Navigate.Execute(new ReadingChallengeViewModel(new LibraryShellViewModel(), "Winter reading: 5 books")).Subscribe();
 
-Console.WriteLine(host.Controls[0].GetType().Name);
+    Console.WriteLine(host.Controls[0].GetType().Name);
 
-// Output:
-// ReadingChallengeView
-```
+    // Output:
+    // ReadingChallengeView
+    ```
 
-**3. Or keep the default host and bridge the registration.** `MapFromServiceLocator` adds a `Map` entry whose view
-comes from the service locator. The default host finds it in its second step, and the app stays safe to compile
-ahead of time. `TView` is the type the view is registered under. Prefer this to the twins.
+3. **Or keep the default host and bridge the registration.** `MapFromServiceLocator` adds a `Map` entry whose view
+    comes from the service locator. The default host finds it in its second step, and the app stays safe to compile
+    ahead of time. `TView` is the type the view is registered under. Prefer this to the twins.
 
-```csharp
-AppLocator.CurrentMutable.Register<IViewFor<ReadingChallengeViewModel>>(static () => new ReadingChallengeView());
-DefaultViewLocator locator = new();
-_ = locator.CreateMappingBuilder().MapFromServiceLocator<ReadingChallengeViewModel, IViewFor<ReadingChallengeViewModel>>();
+    ```csharp
+    AppLocator.CurrentMutable.Register<IViewFor<ReadingChallengeViewModel>>(static () => new ReadingChallengeView());
+    DefaultViewLocator locator = new();
+    _ = locator.CreateMappingBuilder().MapFromServiceLocator<ReadingChallengeViewModel, IViewFor<ReadingChallengeViewModel>>();
 
-using ViewModelControlHost host = new() { ViewLocator = locator };
-host.ViewModel = new ReadingChallengeViewModel(new LibraryShellViewModel(), "Summer reading: 10 books");
+    using ViewModelControlHost host = new() { ViewLocator = locator };
+    host.ViewModel = new ReadingChallengeViewModel(new LibraryShellViewModel(), "Summer reading: 10 books");
 
-Console.WriteLine(host.CurrentView?.GetType().Name ?? "(no view)");
+    Console.WriteLine(host.CurrentView?.GetType().Name ?? "(no view)");
 
-host.CurrentView?.Dispose();
+    host.CurrentView?.Dispose();
 
-// Output:
-// ReadingChallengeView
-```
+    // Output:
+    // ReadingChallengeView
+    ```
+///
 
 The example uses a view locator of its own. In your own app, make the same call inside
 `ConfigureViewLocator(static locator => ...)` on the builder, so every host uses it. When the service locator holds

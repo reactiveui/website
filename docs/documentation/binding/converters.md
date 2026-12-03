@@ -21,55 +21,57 @@ The examples set the current culture to the invariant culture, so their output i
 
 ## Convert one value
 
-**1. Choose the converter for the type pair.** Converter names follow one pattern: `StringToIntegerTypeConverter` converts from `string` to `int`, and `IntegerToStringTypeConverter` converts back. A converter holds no state. Create one with `new`.
+/// steps
+1. **Choose the converter for the type pair.** Converter names follow one pattern: `StringToIntegerTypeConverter` converts from `string` to `int`, and `IntegerToStringTypeConverter` converts back. A converter holds no state. Create one with `new`.
 
-**2. Call `TryConvert`.** Pass the value, the conversion hint and an `out` variable for the result. The call returns `true` when the conversion worked. It returns `false` when it did not, and the `out` variable then holds the default of the target type. A converter reports a bad value through the return value and does not throw. Pass `null` as the hint when you have none. The excerpt below converts one good text and one bad text, so you see both results.
+2. **Call `TryConvert`.** Pass the value, the conversion hint and an `out` variable for the result. The call returns `true` when the conversion worked. It returns `false` when it did not, and the `out` variable then holds the default of the target type. A converter reports a bad value through the return value and does not throw. Pass `null` as the hint when you have none. The excerpt below converts one good text and one bad text, so you see both results.
 
-```csharp
-StringToIntegerTypeConverter converter = new StringToIntegerTypeConverter();
+    ```csharp
+    StringToIntegerTypeConverter converter = new StringToIntegerTypeConverter();
 
-// Success case: valid issue number
-bool success = converter.TryConvert("42", conversionHint: null, out var issueNumber);
-Console.WriteLine(success);
-Console.WriteLine(issueNumber);
+    // Success case: valid issue number
+    bool success = converter.TryConvert("42", conversionHint: null, out var issueNumber);
+    Console.WriteLine(success);
+    Console.WriteLine(issueNumber);
 
-// Failure case: non-numeric input
-bool failure = converter.TryConvert(InvalidNumberText, conversionHint: null, out var failResult);
-Console.WriteLine(failure);
-Console.WriteLine(failResult);
-```
+    // Failure case: non-numeric input
+    bool failure = converter.TryConvert(InvalidNumberText, conversionHint: null, out var failResult);
+    Console.WriteLine(failure);
+    Console.WriteLine(failResult);
+    ```
 
-The text `not-a-number` fails. The result is `0`, the default `int`.
+    The text `not-a-number` fails. The result is `0`, the default `int`.
 
-```text
-True
-42
-False
-0
-```
+    ```text
+    True
+    42
+    False
+    0
+    ```
 
-**3. Convert back for display.** A converter for the opposite direction turns the `int` into text for a label. Converting a number to text always succeeds. The excerpt formats an issue number and a zero, so you see the text a label would show.
+3. **Convert back for display.** A converter for the opposite direction turns the `int` into text for a label. Converting a number to text always succeeds. The excerpt formats an issue number and a zero, so you see the text a label would show.
 
-```csharp
-IntegerToStringTypeConverter converter = new IntegerToStringTypeConverter();
+    ```csharp
+    IntegerToStringTypeConverter converter = new IntegerToStringTypeConverter();
 
-// Success case: display issue number
-bool success = converter.TryConvert(IssueNumber, conversionHint: null, out var issueText);
-Console.WriteLine(success);
-Console.WriteLine(issueText);
+    // Success case: display issue number
+    bool success = converter.TryConvert(IssueNumber, conversionHint: null, out var issueText);
+    Console.WriteLine(success);
+    Console.WriteLine(issueText);
 
-// Success case: no issues
-_ = converter.TryConvert(0, conversionHint: null, out var noIssuesText);
-Console.WriteLine(noIssuesText);
-```
+    // Success case: no issues
+    _ = converter.TryConvert(0, conversionHint: null, out var noIssuesText);
+    Console.WriteLine(noIssuesText);
+    ```
 
-```text
-True
-42
-0
-```
+    ```text
+    True
+    42
+    0
+    ```
 
-**4. Let the binding find the converter.** When the two properties of a binding have different types, the binding converts through the converter service. It looks for the converter of that exact pair of types. You write no converter code. A binding can also take conversion functions in place of a converter object, one function for each direction of a two-way binding. [Bindings](bindings.md) shows the binding calls and both ways to convert.
+4. **Let the binding find the converter.** When the two properties of a binding have different types, the binding converts through the converter service. It looks for the converter of that exact pair of types. You write no converter code. A binding can also take conversion functions in place of a converter object, one function for each direction of a two-way binding. [Bindings](bindings.md) shows the binding calls and both ways to convert.
+///
 
 ## The converter contract
 

@@ -4,9 +4,11 @@ Title: ReactiveCompositeCollections
 Order: 4
 ---
 
-> **Obsolete / historical:** preserved for context. `ReactiveCompositeCollections` is a third-party project, not
-> part of ReactiveUI. Modern ReactiveUI projects should use [DynamicData](../../collections.md) for composing
-> observable collections.
+!!! warning "Obsolete / historical"
+
+    Preserved for context. `ReactiveCompositeCollections` is a third-party project, not
+    part of ReactiveUI. Modern ReactiveUI projects should use [DynamicData](../../collections.md) for composing
+    observable collections.
 
 `ReactiveCompositeCollections`, by Brad Phelan, added an `ICompositeCollection<T>`. It supported `Select`,
 `SelectMany` and `Where`, the way `IEnumerable<T>` and `IObservable<T>` do. That let a screen compose and filter

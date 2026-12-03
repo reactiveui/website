@@ -18,40 +18,42 @@ a student, typing a grade, and going back.
 
 ## Configure ReactiveUI for WPF
 
-**1. Call `WithWpf` on the app builder.** [`RxAppBuilder`](../rxappbuilder.md) creates the builder; `WithWpf`
-registers the WPF view hosts, the activation fetcher and the dispatcher-backed main-thread sequencer, then
-`BuildApp` applies everything. Do this once, in your `Application`'s startup.
+/// steps
+1. **Call `WithWpf` on the app builder.** [`RxAppBuilder`](../rxappbuilder.md) creates the builder; `WithWpf`
+    registers the WPF view hosts, the activation fetcher and the dispatcher-backed main-thread sequencer, then
+    `BuildApp` applies everything. Do this once, in your `Application`'s startup.
 
-```csharp
-_ = RxAppBuilder.CreateReactiveUIBuilder().WithWpf().BuildApp();
-```
+    ```csharp
+    _ = RxAppBuilder.CreateReactiveUIBuilder().WithWpf().BuildApp();
+    ```
 
-**2. Wire up automatic state saving.** `AutoSuspendHelper` watches the WPF `Application` for you: it forwards
-`Startup`, `Activated`, `Deactivated` and `Exit` into ReactiveUI's suspension host. `IdleTimeout` is how long the
-app waits, after losing focus, before it asks you to save. See [Data Persistence](../data-persistence.md) for the
-suspension host itself.
+2. **Wire up automatic state saving.** `AutoSuspendHelper` watches the WPF `Application` for you: it forwards
+    `Startup`, `Activated`, `Deactivated` and `Exit` into ReactiveUI's suspension host. `IdleTimeout` is how long the
+    app waits, after losing focus, before it asks you to save. See [Data Persistence](../data-persistence.md) for the
+    suspension host itself.
 
-```csharp
-AutoSuspendHelper autoSuspendHelper = new(this) { IdleTimeout = IdleTimeout };
-Console.WriteLine($"Auto-suspend idle timeout: {autoSuspendHelper.IdleTimeout}");
-RxSuspension.SuspensionHost.CreateNewAppState = static () => new GradeBookState();
-_persistSubscription = RxSuspension.SuspensionHost.ShouldPersistState.Subscribe(static token =>
-{
-    Console.WriteLine("Saving grade book state...");
-    token.Dispose();
-});
-```
+    ```csharp
+    AutoSuspendHelper autoSuspendHelper = new(this) { IdleTimeout = IdleTimeout };
+    Console.WriteLine($"Auto-suspend idle timeout: {autoSuspendHelper.IdleTimeout}");
+    RxSuspension.SuspensionHost.CreateNewAppState = static () => new GradeBookState();
+    _persistSubscription = RxSuspension.SuspensionHost.ShouldPersistState.Subscribe(static token =>
+    {
+        Console.WriteLine("Saving grade book state...");
+        token.Dispose();
+    });
+    ```
 
-```text
-Auto-suspend idle timeout: 00:00:20
-```
+    ```text
+    Auto-suspend idle timeout: 00:00:20
+    ```
 
-**3. Show the main window.** Everything below builds on this window and the pages it navigates to.
+3. **Show the main window.** Everything below builds on this window and the pages it navigates to.
 
-```csharp
-MainWindow = new MainWindow();
-MainWindow.Show();
-```
+    ```csharp
+    MainWindow = new MainWindow();
+    MainWindow.Show();
+    ```
+///
 
 ## Show the current page in a window
 
@@ -317,82 +319,84 @@ registration of the same `IViewFor<TViewModel>` type,
 [the contracted overload](../../../binding/views.md#reach-two-contracted-views-registered-in-the-service-locator)
 tells them apart.
 
-**1. Register the view with the service locator.** The school office's `OfficeNoticeView` stands in for a view from
-the office's shared library. `[ExcludeFromViewRegistration]` keeps it out of the generated lookup, and startup
-registers it with Splat only:
+/// steps
+1. **Register the view with the service locator.** The school office's `OfficeNoticeView` stands in for a view from
+    the office's shared library. `[ExcludeFromViewRegistration]` keeps it out of the generated lookup, and startup
+    registers it with Splat only:
 
-```csharp
-// The school office's library registers its view with the service locator only, so the window's notice
-// board shows it through the Unsafe twins.
-AppLocator.CurrentMutable.Register<IViewFor<OfficeNoticeViewModel>>(static () => new OfficeNoticeView());
-```
+    ```csharp
+    // The school office's library registers its view with the service locator only, so the window's notice
+    // board shows it through the Unsafe twins.
+    AppLocator.CurrentMutable.Register<IViewFor<OfficeNoticeViewModel>>(static () => new OfficeNoticeView());
+    ```
 
-**2. Host it with the Unsafe twins.** `RoutedViewHostUnsafe` and `ViewModelViewHostUnsafe` derive from the default
-hosts, so they take the same `Router` and `ViewModel` properties. The window's XAML above declares both. The
-code-behind gives the routed twin a router of its own and shows the latest notice in the other:
+2. **Host it with the Unsafe twins.** `RoutedViewHostUnsafe` and `ViewModelViewHostUnsafe` derive from the default
+    hosts, so they take the same `Router` and `ViewModel` properties. The window's XAML above declares both. The
+    code-behind gives the routed twin a router of its own and shows the latest notice in the other:
 
-```csharp
-// OfficeNoticeView is registered only with the service locator, so the notice board uses the Unsafe twins.
-NoticeBoard noticeBoard = new();
-NoticeBoardHost.Router = noticeBoard.Router;
-LatestNoticeHost.ViewModel = new OfficeNoticeViewModel(noticeBoard, "Reports are due on Friday.");
-```
+    ```csharp
+    // OfficeNoticeView is registered only with the service locator, so the notice board uses the Unsafe twins.
+    NoticeBoard noticeBoard = new();
+    NoticeBoardHost.Router = noticeBoard.Router;
+    LatestNoticeHost.ViewModel = new OfficeNoticeViewModel(noticeBoard, "Reports are due on Friday.");
+    ```
 
-Inside `WhenActivated`, the window pins a notice to the board:
+    Inside `WhenActivated`, the window pins a notice to the board:
 
-```csharp
-d(noticeBoard.Router.Navigate.Execute(new OfficeNoticeViewModel(noticeBoard, "Parent evening is on Tuesday."))
-    .Subscribe());
-```
+    ```csharp
+    d(noticeBoard.Router.Navigate.Execute(new OfficeNoticeViewModel(noticeBoard, "Parent evening is on Tuesday."))
+        .Subscribe());
+    ```
 
-The `--smoke` run prints what each twin shows:
+    The `--smoke` run prints what each twin shows:
 
-```text
-RoutedViewHostUnsafe shows: OfficeNoticeView (Parent evening is on Tuesday.)
-ViewModelViewHostUnsafe shows: OfficeNoticeView (Reports are due on Friday.)
-```
+    ```text
+    RoutedViewHostUnsafe shows: OfficeNoticeView (Parent evening is on Tuesday.)
+    ViewModelViewHostUnsafe shows: OfficeNoticeView (Reports are due on Friday.)
+    ```
 
-**3. Register `AutoDataTemplateBindingHookUnsafe` for lists of those views.** Add it next to the safe hook that
-`WithWpf` registers. It replaces only the template the safe hook assigned, so the registration order does not
-matter. The example registers it on a resolver of its own, so the grade book keeps the safe template:
+3. **Register `AutoDataTemplateBindingHookUnsafe` for lists of those views.** Add it next to the safe hook that
+    `WithWpf` registers. It replaces only the template the safe hook assigned, so the registration order does not
+    matter. The example registers it on a resolver of its own, so the grade book keeps the safe template:
 
-```csharp
-using ModernDependencyResolver resolver = new();
-_ = resolver.CreateReactiveUIBuilder()
-    .WithWpf()
-    .WithRegistration(static registrar => registrar.RegisterConstant<IPropertyBindingHook>(new AutoDataTemplateBindingHookUnsafe()));
+    ```csharp
+    using ModernDependencyResolver resolver = new();
+    _ = resolver.CreateReactiveUIBuilder()
+        .WithWpf()
+        .WithRegistration(static registrar => registrar.RegisterConstant<IPropertyBindingHook>(new AutoDataTemplateBindingHookUnsafe()));
 
-foreach (IPropertyBindingHook hook in resolver.GetServices<IPropertyBindingHook>())
-{
-    Console.WriteLine($"Binding hook: {hook.GetType().Name}");
-}
-```
+    foreach (IPropertyBindingHook hook in resolver.GetServices<IPropertyBindingHook>())
+    {
+        Console.WriteLine($"Binding hook: {hook.GetType().Name}");
+    }
+    ```
 
-```text
-Binding hook: AutoDataTemplateBindingHook
-Binding hook: AutoDataTemplateBindingHookUnsafe
-```
+    ```text
+    Binding hook: AutoDataTemplateBindingHook
+    Binding hook: AutoDataTemplateBindingHookUnsafe
+    ```
 
-In your own app, add the same `WithRegistration` call to the `RxAppBuilder.CreateReactiveUIBuilder()` chain, before
-`BuildApp()`.
+    In your own app, add the same `WithRegistration` call to the `RxAppBuilder.CreateReactiveUIBuilder()` chain, before
+    `BuildApp()`.
 
-Each hook's `DefaultItemTemplate` is the `DataTemplate` it assigns; an app can inspect or reuse it directly instead
-of registering the hook.
+    Each hook's `DefaultItemTemplate` is the `DataTemplate` it assigns; an app can inspect or reuse it directly instead
+    of registering the hook.
 
-```csharp
-DataTemplate template = AutoDataTemplateBindingHook.DefaultItemTemplate.Value;
-DependencyObject root = template.LoadContent();
-Console.WriteLine($"Default item template hosts each item in a: {root.GetType().Name}");
+    ```csharp
+    DataTemplate template = AutoDataTemplateBindingHook.DefaultItemTemplate.Value;
+    DependencyObject root = template.LoadContent();
+    Console.WriteLine($"Default item template hosts each item in a: {root.GetType().Name}");
 
-DataTemplate unsafeTemplate = AutoDataTemplateBindingHookUnsafe.DefaultItemTemplate.Value;
-DependencyObject unsafeRoot = unsafeTemplate.LoadContent();
-Console.WriteLine($"Unsafe default item template hosts each item in a: {unsafeRoot.GetType().Name}");
-```
+    DataTemplate unsafeTemplate = AutoDataTemplateBindingHookUnsafe.DefaultItemTemplate.Value;
+    DependencyObject unsafeRoot = unsafeTemplate.LoadContent();
+    Console.WriteLine($"Unsafe default item template hosts each item in a: {unsafeRoot.GetType().Name}");
+    ```
 
-```text
-Default item template hosts each item in a: ViewModelViewHost
-Unsafe default item template hosts each item in a: ViewModelViewHostUnsafe
-```
+    ```text
+    Default item template hosts each item in a: ViewModelViewHost
+    Unsafe default item template hosts each item in a: ViewModelViewHostUnsafe
+    ```
+///
 
 ## Every transition, and a view that isn't an `IViewFor`
 

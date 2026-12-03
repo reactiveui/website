@@ -12,48 +12,50 @@ typed `IObservable<T>`. Subscribing attaches the handler, and disposing the subs
 
 ## Your first generated event
 
-**1. Add the package.** It generates code only, so mark it `PrivateAssets="all"`:
+/// steps
+1. **Add the package.** It generates code only, so mark it `PrivateAssets="all"`:
 
-```xml
-<PackageReference Include="ReactiveUI.Primitives.ObservableEvents" Version="*" PrivateAssets="all" />
-```
+    ```xml
+    <PackageReference Include="ReactiveUI.Primitives.ObservableEvents" Version="*" PrivateAssets="all" />
+    ```
 
-**2. Call `Events()`** on the object that declares the event. The generator writes a wrapper with one property per
-public event:
+2. **Call `Events()`** on the object that declares the event. The generator writes a wrapper with one property per
+    public event:
 
-```csharp
-using ReactiveUI.Primitives.ObservableEvents;
+    ```csharp
+    using ReactiveUI.Primitives.ObservableEvents;
 
-public sealed class ChangedEventArgs(int length) : EventArgs
-{
-    public int Length { get; } = length;
-}
+    public sealed class ChangedEventArgs(int length) : EventArgs
+    {
+        public int Length { get; } = length;
+    }
 
-public sealed class Editor
-{
-    public event EventHandler<ChangedEventArgs>? Changed;
+    public sealed class Editor
+    {
+        public event EventHandler<ChangedEventArgs>? Changed;
 
-    public void Type(int length) => Changed?.Invoke(this, new ChangedEventArgs(length));
-}
-```
+        public void Type(int length) => Changed?.Invoke(this, new ChangedEventArgs(length));
+    }
+    ```
 
-```csharp
-var editor = new Editor();
+    ```csharp
+    var editor = new Editor();
 
-using IDisposable subscription = editor.Events().Changed
-    .Subscribe(args => Console.WriteLine($"changed: {args.Length}"));
+    using IDisposable subscription = editor.Events().Changed
+        .Subscribe(args => Console.WriteLine($"changed: {args.Length}"));
 
-editor.Type(42);
-```
+    editor.Type(42);
+    ```
 
-Output:
+    Output:
 
-```text
-changed: 42
-```
+    ```text
+    changed: 42
+    ```
 
-**3. Dispose the subscription** when you no longer need it. In a view, subscribe inside `WhenActivated` and add each
-subscription to its disposables with `DisposeWith`. See [WhenActivated](../../reactiveui/handbook/when-activated.md).
+3. **Dispose the subscription** when you no longer need it. In a view, subscribe inside `WhenActivated` and add each
+    subscription to its disposables with `DisposeWith`. See [WhenActivated](../../reactiveui/handbook/when-activated.md).
+///
 
 The generator works out which stream library your project uses, and writes code for the first it finds:
 

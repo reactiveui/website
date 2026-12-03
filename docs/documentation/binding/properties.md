@@ -13,20 +13,22 @@ raises your type's own change notification each time a new one arrives.
 
 ## Back a property with a stream
 
-**1. Get a stream.** [Observing](observing.md) covers `WhenChanged` and the other ways to get one.
+/// steps
+1. **Get a stream.** [Observing](observing.md) covers `WhenChanged` and the other ways to get one.
 
-**2. Call `ToProperty`.** Pass the object that declares the property and a lambda that names it, of the form
-`x => x.Property`. Keep the returned helper in a field.
+2. **Call `ToProperty`.** Pass the object that declares the property and a lambda that names it, of the form
+    `x => x.Property`. Keep the returned helper in a field.
 
-**3. Read the helper's `Value`.** The property getter returns it.
+3. **Read the helper's `Value`.** The property getter returns it.
 
-```csharp
-_titleHelper = item.WhenChanged(static x => x.Title).ToProperty(this, static x => x.Title);
-```
+    ```csharp
+    _titleHelper = item.WhenChanged(static x => x.Title).ToProperty(this, static x => x.Title);
+    ```
 
-```csharp
-public string Title => _titleHelper.Value;
-```
+    ```csharp
+    public string Title => _titleHelper.Value;
+    ```
+///
 
 ## When to use a backed property
 

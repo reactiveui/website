@@ -16,58 +16,60 @@ This page uses the overloads that take an `IObservable<object?>` telling `WhenAc
 
 ## Give a view model an activation block
 
-**1. Implement `IActivatableViewModel`.** The interface has one member, `Activator`, of type `ViewModelActivator`. Create the activator once, typically as a property initializer.
+/// steps
+1. **Implement `IActivatableViewModel`.** The interface has one member, `Activator`, of type `ViewModelActivator`. Create the activator once, typically as a property initializer.
 
-**2. Call `WhenActivated` in the constructor.** `ScoreBoardViewModel` uses the disposables-container style: the block receives a container and adds each disposable to it. Here it starts a live score feed and subscribes to its scores.
+2. **Call `WhenActivated` in the constructor.** `ScoreBoardViewModel` uses the disposables-container style: the block receives a container and adds each disposable to it. Here it starts a live score feed and subscribes to its scores.
 
-```csharp
-public ScoreBoardViewModel(LiveScoreFeed feed)
-{
-    _feed = feed;
-
-    // The disposables container style: add each disposable to the container the activator hands the block.
-    this.WhenActivated(disposables =>
+    ```csharp
+    public ScoreBoardViewModel(LiveScoreFeed feed)
     {
-        _feed.Start();
-        disposables.Add(new ActionDisposable(_feed.Stop));
-        disposables.Add(_feed.Scores.Subscribe(score => CurrentScore = score));
-    });
-}
+        _feed = feed;
 
-/// <inheritdoc/>
-public ViewModelActivator Activator { get; } = new();
-```
+        // The disposables container style: add each disposable to the container the activator hands the block.
+        this.WhenActivated(disposables =>
+        {
+            _feed.Start();
+            disposables.Add(new ActionDisposable(_feed.Stop));
+            disposables.Add(_feed.Scores.Subscribe(score => CurrentScore = score));
+        });
+    }
 
-**3. Activate it.** A view normally does this for you, but a unit test — or the example below — can call `Activate` directly. It returns an `IDisposable` that deactivates the view model when disposed.
+    /// <inheritdoc/>
+    public ViewModelActivator Activator { get; } = new();
+    ```
 
-```csharp
-using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
-Console.WriteLine(viewModel.Items.Count);
+3. **Activate it.** A view normally does this for you, but a unit test — or the example below — can call `Activate` directly. It returns an `IDisposable` that deactivates the view model when disposed.
 
-using (viewModel.Activator.Activate())
-{
+    ```csharp
+    using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
     Console.WriteLine(viewModel.Items.Count);
-}
 
-// Output:
-// 0
-// 4
-```
+    using (viewModel.Activator.Activate())
+    {
+        Console.WriteLine(viewModel.Items.Count);
+    }
 
-The list is empty before activation and loaded once `Activate` runs the constructor's `WhenActivated` block. Leaving the `using` block disposes the `IDisposable` that `Activate` returned, which deactivates the view model and disposes everything the block created.
+    // Output:
+    // 0
+    // 4
+    ```
 
-Code that only knows a screen through `IActivatableViewModel` can activate it the same way, without knowing its concrete view model type. A navigation host that keeps a stack of screens works this way: it reads `Activator` through the interface.
+    The list is empty before activation and loaded once `Activate` runs the constructor's `WhenActivated` block. Leaving the `using` block disposes the `IDisposable` that `Activate` returned, which deactivates the view model and disposes everything the block created.
 
-```csharp
-using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
-List<IActivatableViewModel> screenStack = [viewModel];
+    Code that only knows a screen through `IActivatableViewModel` can activate it the same way, without knowing its concrete view model type. A navigation host that keeps a stack of screens works this way: it reads `Activator` through the interface.
 
-using IDisposable activation = screenStack[0].Activator.Activate();
-Console.WriteLine(viewModel.Items.Count);
+    ```csharp
+    using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
+    List<IActivatableViewModel> screenStack = [viewModel];
 
-// Output:
-// 4
-```
+    using IDisposable activation = screenStack[0].Activator.Activate();
+    Console.WriteLine(viewModel.Items.Count);
+
+    // Output:
+    // 4
+    ```
+///
 
 ## Give a view an activation block
 

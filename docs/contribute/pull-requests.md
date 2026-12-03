@@ -11,32 +11,33 @@ Order: 3
 
 ## Forking and cloning
 
-Most contributors will work from a fork. There are two ways to get started:
+Most contributors will work from a fork. There are three ways to get started:
 
-### Option A: GitHub CLI (recommended)
+=== "GitHub CLI (recommended)"
 
-The `gh` CLI handles fork creation, cloning, and remote setup in one step:
+    The `gh` CLI handles fork creation, cloning, and remote setup in one step:
 
-```shell
-gh repo fork reactiveui/<repo-name> --clone
-cd <repo-name>
-```
+    ```shell
+    gh repo fork reactiveui/<repo-name> --clone
+    cd <repo-name>
+    ```
 
-This creates your fork on GitHub, clones it locally, and sets up `origin` (your fork) and `upstream` (reactiveui) remotes automatically.
+    This creates your fork on GitHub, clones it locally, and sets up `origin` (your fork) and `upstream` (reactiveui) remotes automatically.
 
-### Option B: Web UI + command line
+=== "Web UI + command line"
 
-1. Click **Fork** on the repo's GitHub page
-2. Clone your fork:
-   ```shell
-   git clone --recursive https://github.com/<your-username>/<repo-name>.git
-   cd <repo-name>
-   git remote add upstream https://github.com/reactiveui/<repo-name>.git
-   ```
+    1. Click **Fork** on the repo's GitHub page
+    2. Clone your fork:
 
-### Option C: GitHub.dev or Codespaces
+        ```shell
+        git clone --recursive https://github.com/<your-username>/<repo-name>.git
+        cd <repo-name>
+        git remote add upstream https://github.com/reactiveui/<repo-name>.git
+        ```
 
-For documentation or small code changes, press `.` on any repo page to open it in [github.dev](https://docs.github.com/en/codespaces/the-githubdev-web-based-editor), or use [GitHub Codespaces](https://docs.github.com/en/codespaces) for a full cloud dev environment with build support.
+=== "GitHub.dev or Codespaces"
+
+    For documentation or small code changes, press ++period++ on any repo page to open it in [github.dev](https://docs.github.com/en/codespaces/the-githubdev-web-based-editor), or use [GitHub Codespaces](https://docs.github.com/en/codespaces) for a full cloud dev environment with build support.
 
 !!! info
 
@@ -53,26 +54,32 @@ Or use the **Sync fork** button on your fork's GitHub page — see [GitHub's syn
 
 ## Making changes
 
+/// steps
 1. Create a branch from `main`:
-   ```shell
-   git checkout -b my-fix-branch main
-   ```
+
+    ```shell
+    git checkout -b my-fix-branch main
+    ```
 
 2. Make your changes:
-   - Follow the [code style guide](software-style-guide/code-style.md)
-   - Include tests for new behaviour or bug fixes
-   - Ensure the build and all tests pass locally (`dotnet build && dotnet test` from `src/`)
+    - Follow the [code style guide](software-style-guide/code-style.md)
+    - Include tests for new behaviour or bug fixes
+    - Ensure the build and all tests pass locally (`dotnet build && dotnet test` from `src/`)
 
 3. Commit using [conventional commits](software-style-guide/commit-message-convention.md):
-   ```
-   fix: correct nullable handling in WhenAnyValue
-   ```
+
+    ```
+    fix: correct nullable handling in WhenAnyValue
+    ```
 
 4. Push to your fork and open a PR:
-   ```shell
-   git push origin my-fix-branch
-   ```
-   Then open a PR against `reactiveui/<repo-name>:main` — GitHub will prompt you when you visit your fork.
+
+    ```shell
+    git push origin my-fix-branch
+    ```
+
+    Then open a PR against `reactiveui/<repo-name>:main`. GitHub prompts you when you visit your fork.
+///
 
 ## What happens next
 

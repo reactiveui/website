@@ -22,25 +22,27 @@ The context overloads exist on .NET 10 and later.
 
 ## Register and resolve a generated client
 
-**1. Choose the context.** Use the [shared context](../serialization/json.md) that registers `Person`.
-Refit reads and writes JSON with the context's own options, and it never falls back to reflection.
+/// steps
+1. **Choose the context.** Use the [shared context](../serialization/json.md) that registers `Person`.
+    Refit reads and writes JSON with the context's own options, and it never falls back to reflection.
 
-**2. Register the client.** Import `Microsoft.Extensions.DependencyInjection`.
-Set the service's base address on the returned builder.
+2. **Register the client.** Import `Microsoft.Extensions.DependencyInjection`.
+    Set the service's base address on the returned builder.
 
-**3. Resolve the interface and call it.** This console example owns and disposes its service provider.
-An application host owns the provider for a hosted app.
-The runnable sample also plugs in a local handler, so it runs without a web server.
+3. **Resolve the interface and call it.** This console example owns and disposes its service provider.
+    An application host owns the provider for a hosted app.
+    The runnable sample also plugs in a local handler, so it runs without a web server.
 
-```csharp
-ServiceCollection services = new();
-services.AddRefitGeneratedClient<IClientApi>(SampleJsonContext.Default)
-    .ConfigureHttpClient(static client => client.BaseAddress = new Uri("https://api.example.com"));
+    ```csharp
+    ServiceCollection services = new();
+    services.AddRefitGeneratedClient<IClientApi>(SampleJsonContext.Default)
+        .ConfigureHttpClient(static client => client.BaseAddress = new Uri("https://api.example.com"));
 
-await using ServiceProvider provider = services.BuildServiceProvider();
-IClientApi api = provider.GetRequiredService<IClientApi>();
-Person person = await api.ReadAsync(); // person.Name == "Ada"
-```
+    await using ServiceProvider provider = services.BuildServiceProvider();
+    IClientApi api = provider.GetRequiredService<IClientApi>();
+    Person person = await api.ReadAsync(); // person.Name == "Ada"
+    ```
+///
 
 The API implementation is transient: each resolution can create a new implementation.
 The factory manages the HTTP handler's lifetime.

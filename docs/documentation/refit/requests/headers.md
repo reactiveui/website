@@ -14,44 +14,46 @@ method call. This page shows both approaches, including how to obtain an authori
 
 ## Build a request with headers
 
-**1. Put shared headers on the interface.** `Headers` takes strings such as `Accept: application/json`.
-A method can change or remove a header from the interface.
-Here, `Headers("X-Remove")` removes that header because the string has no value after a colon.
+/// steps
+1. **Put shared headers on the interface.** `Headers` takes strings such as `Accept: application/json`.
+    A method can change or remove a header from the interface.
+    Here, `Headers("X-Remove")` removes that header because the string has no value after a colon.
 
-```csharp
-[Headers("Accept: application/json", "X-App: Delivery", "X-Remove: old")]
-internal interface IHeaderApi
-{
-    [Get("/headers")]
-    [Headers("X-Remove")]
-    Task<HttpRequestMessage> BuildAsync(
-        [Header("X-App")] string app,
-        [HeaderCollection] IDictionary<string, string> headers,
-        [Authorize] string token,
-        [Property("tenant")] string tenant,
-        [Property] int page);
+    ```csharp
+    [Headers("Accept: application/json", "X-App: Delivery", "X-Remove: old")]
+    internal interface IHeaderApi
+    {
+        [Get("/headers")]
+        [Headers("X-Remove")]
+        Task<HttpRequestMessage> BuildAsync(
+            [Header("X-App")] string app,
+            [HeaderCollection] IDictionary<string, string> headers,
+            [Authorize] string token,
+            [Property("tenant")] string tenant,
+            [Property] int page);
 
-    [Get("/header-person")]
-    [Headers("Authorization: Bearer")]
-    Task<Person> ReadAsync(CancellationToken cancellationToken);
-}
-```
+        [Get("/header-person")]
+        [Headers("Authorization: Bearer")]
+        Task<Person> ReadAsync(CancellationToken cancellationToken);
+    }
+    ```
 
-**2. Use parameters for values that change.** `Header` gives one parameter a header name.
-`HeaderCollection` sends the entries in a dictionary as headers.
-`Authorize` writes the `Authorization` header with the default `Bearer` scheme.
+2. **Use parameters for values that change.** `Header` gives one parameter a header name.
+    `HeaderCollection` sends the entries in a dictionary as headers.
+    `Authorize` writes the `Authorization` header with the default `Bearer` scheme.
 
-**3. Build the request and inspect the headers.** `api` is a generated `IHeaderApi` created from `httpClient`.
-In your app, get the access token from your authentication service.
+3. **Build the request and inspect the headers.** `api` is a generated `IHeaderApi` created from `httpClient`.
+    In your app, get the access token from your authentication service.
 
-```csharp
-string accessToken = "ada-access-token";
-using HttpRequestMessage request = await api.BuildAsync("Driver", new Dictionary<string, string> { ["X-Region"] = "north" }, accessToken, "customer-a", 1);
-Console.WriteLine(string.Join(",", request.Headers.GetValues("X-App"))); // Driver
-Console.WriteLine(string.Join(",", request.Headers.GetValues("X-Region"))); // north
-Console.WriteLine(request.Headers.Authorization); // Bearer ada-access-token
-Console.WriteLine(request.Headers.Contains("X-Remove")); // False
-```
+    ```csharp
+    string accessToken = "ada-access-token";
+    using HttpRequestMessage request = await api.BuildAsync("Driver", new Dictionary<string, string> { ["X-Region"] = "north" }, accessToken, "customer-a", 1);
+    Console.WriteLine(string.Join(",", request.Headers.GetValues("X-App"))); // Driver
+    Console.WriteLine(string.Join(",", request.Headers.GetValues("X-Region"))); // north
+    Console.WriteLine(request.Headers.Authorization); // Bearer ada-access-token
+    Console.WriteLine(request.Headers.Contains("X-Remove")); // False
+    ```
+///
 
 Run the complete [header example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Headers/Headers.cs)
 to check overrides, removal, token lookup and validation.

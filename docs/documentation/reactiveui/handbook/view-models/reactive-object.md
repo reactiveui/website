@@ -12,34 +12,36 @@ A [view model](index.md) holds values a view displays, and the view needs to kno
 
 ## Write a property that raises change notifications
 
-**1. Derive from `ReactiveObject`.** `Student`, the example type on this page, is a plain class with no other base.
+/// steps
+1. **Derive from `ReactiveObject`.** `Student`, the example type on this page, is a plain class with no other base.
 
-**2. Give the property a setter that calls `RaiseAndSetIfChanged`.** It sets the backing field and raises `PropertyChanging` and `PropertyChanged` around the change. It only does this when the new value is different from the old one. `field` refers to the property's own compiler-generated backing field.
+2. **Give the property a setter that calls `RaiseAndSetIfChanged`.** It sets the backing field and raises `PropertyChanging` and `PropertyChanged` around the change. It only does this when the new value is different from the old one. `field` refers to the property's own compiler-generated backing field.
 
-```csharp
-public string Name
-{
-    get;
-    set => this.RaiseAndSetIfChanged(ref field, value);
-} = string.Empty;
-```
+    ```csharp
+    public string Name
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = string.Empty;
+    ```
 
-**3. Subscribe, then change the property.** The example below subscribes to the classic `PropertyChanged` event and edits two properties, one of them twice with the same value.
+3. **Subscribe, then change the property.** The example below subscribes to the classic `PropertyChanged` event and edits two properties, one of them twice with the same value.
 
-```csharp
-Student student = new();
-List<string> changedProperties = [];
-student.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName ?? string.Empty);
+    ```csharp
+    Student student = new();
+    List<string> changedProperties = [];
+    student.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName ?? string.Empty);
 
-student.Name = "Ada Lovelace";
-student.Course = "Mathematics";
-student.Course = "Mathematics";
+    student.Name = "Ada Lovelace";
+    student.Course = "Mathematics";
+    student.Course = "Mathematics";
 
-Console.WriteLine(string.Join(", ", changedProperties));
+    Console.WriteLine(string.Join(", ", changedProperties));
 
-// Output:
-// Name, Course
-```
+    // Output:
+    // Name, Course
+    ```
+///
 
 The second assignment to `Course` sets the same value the property already holds, so `RaiseAndSetIfChanged` raises nothing for it. Only two notifications reach the subscriber.
 

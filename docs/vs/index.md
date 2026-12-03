@@ -34,7 +34,9 @@ This section compares ReactiveUI against two things that often come up:
 | [MvvmCross](mvvmcross.md) | Limited (Mvx.Messenger) | View-model-first | Built-in Mvx IoC | `MvxCommand` / `MvxAsyncCommand` | No | Maintenance mode |
 | [Caliburn.Micro](caliburn-micro.md) | None built in | Conductors / Screens / Coroutines | Bootstrapper-driven | `ICommand` via convention or `Task` methods | No | Yes |
 
-> The table is meant to surface differences, not declare a winner. Real projects often mix-and-match — e.g. Prism for region navigation and ReactiveUI for reactive property composition; CommunityToolkit.Mvvm for code-gen and ReactiveUI's `WhenAnyValue` only where you need it.
+!!! note
+
+    The table is meant to surface differences, not declare a winner. Real projects often mix-and-match — e.g. Prism for region navigation and ReactiveUI for reactive property composition; CommunityToolkit.Mvvm for code-gen and ReactiveUI's `WhenAnyValue` only where you need it.
 
 ## ReactiveUI alongside platform stacks
 

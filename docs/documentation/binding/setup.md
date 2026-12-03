@@ -18,106 +18,108 @@ Later sections cover the System.Reactive package's names, Native AOT, two build 
 
 ## Get started
 
-**1. Add the package.** One reference brings the runtime library, the source generator and the analyzer.
-A *source generator* is a compiler add-on that writes C# code while your project builds. The generator writes
-one method for every binding call in your code, and the analyzer reports the calls it cannot handle.
+/// steps
+1. **Add the package.** One reference brings the runtime library, the source generator and the analyzer.
+    A *source generator* is a compiler add-on that writes C# code while your project builds. The generator writes
+    one method for every binding call in your code, and the analyzer reports the calls it cannot handle.
 
-```bash
-dotnet add package ReactiveUI.Binding
-```
+    ```bash
+    dotnet add package ReactiveUI.Binding
+    ```
 
-**2. Import the namespace.** A global using in the project file makes the library available in every file.
-You can write `using ReactiveUI.Binding;` at the top of each file instead. Import `ReactiveUI.Binding`, not
-`ReactiveUI`; the [analyzer section](#keep-dispatch-in-reach) shows why.
+2. **Import the namespace.** A global using in the project file makes the library available in every file.
+    You can write `using ReactiveUI.Binding;` at the top of each file instead. Import `ReactiveUI.Binding`, not
+    `ReactiveUI`; the [analyzer section](#keep-dispatch-in-reach) shows why.
 
-```xml
-<ItemGroup>
-  <Using Include="ReactiveUI.Binding" />
-</ItemGroup>
-```
+    ```xml
+    <ItemGroup>
+      <Using Include="ReactiveUI.Binding" />
+    </ItemGroup>
+    ```
 
-**3. Write a call.** The snippet below watches the title of a to-do item and prints it each time it changes. The lambda
-`x => x.Title` is the *property path*: the properties the call follows, from the object to the value. `WhenChanged`
-delivers the current value first and then every new one, and the `using` block disposes the subscription when you are done.
+3. **Write a call.** The snippet below watches the title of a to-do item and prints it each time it changes. The lambda
+    `x => x.Title` is the *property path*: the properties the call follows, from the object to the value. `WhenChanged`
+    delivers the current value first and then every new one, and the `using` block disposes the subscription when you are done.
 
-```csharp
-TodoItem item = new TodoItem { Title = "Renew car registration" };
+    ```csharp
+    TodoItem item = new TodoItem { Title = "Renew car registration" };
 
-using (item.WhenChanged(x => x.Title).Subscribe(Console.WriteLine))
-{
-    item.Title = RenamedTitle;
-}
-```
+    using (item.WhenChanged(x => x.Title).Subscribe(Console.WriteLine))
+    {
+        item.Title = RenamedTitle;
+    }
+    ```
 
-```text
-Renew car registration
-Renew car registration online
-```
+    ```text
+    Renew car registration
+    Renew car registration online
+    ```
 
-[Observing properties](observing.md) covers `WhenChanged` and its relatives. [Binding](bindings.md) covers the calls that
-write to a control.
+    [Observing properties](observing.md) covers `WhenChanged` and its relatives. [Binding](bindings.md) covers the calls that
+    write to a control.
 
-**4. Build the builder at startup.** The snippet below registers every kind of service this page covers in one chain.
-Do this once, when the program starts, because a converting binding reads the converters that `BuildApp()` publishes.
-The chain starts with `RxBindingBuilder.CreateReactiveUIBindingBuilder()` and ends with `BuildApp()`. Each `With` method adds one
-piece of configuration and returns the builder, so the calls chain.
+4. **Build the builder at startup.** The snippet below registers every kind of service this page covers in one chain.
+    Do this once, when the program starts, because a converting binding reads the converters that `BuildApp()` publishes.
+    The chain starts with `RxBindingBuilder.CreateReactiveUIBindingBuilder()` and ends with `BuildApp()`. Each `With` method adds one
+    piece of configuration and returns the builder, so the calls chain.
 
-```csharp
-IReactiveUIBindingBuilder builder = RxBindingBuilder.CreateReactiveUIBindingBuilder();
+    ```csharp
+    IReactiveUIBindingBuilder builder = RxBindingBuilder.CreateReactiveUIBindingBuilder();
 
-return builder
-    .WithCoreServices()
-    .WithMaui()
-    .WithPlatformModule(new TodoModule())
-    .WithConverter(new TagListToStringConverter())
-    .WithFallbackConverter(new EnumNameFallbackConverter())
-    .WithSetMethodConverter(new TagListSetMethodConverter())
-    .WithCommandBinder(binder)
-    .WithRegistration(resolver => resolver.RegisterLazySingleton<ICreatesObservableForProperty>(() => provider))
-    .ConfigureViewLocator(static mappings => mappings.Map<TodoListViewModel, TodoView>())
-    .BuildApp();
-```
+    return builder
+        .WithCoreServices()
+        .WithMaui()
+        .WithPlatformModule(new TodoModule())
+        .WithConverter(new TagListToStringConverter())
+        .WithFallbackConverter(new EnumNameFallbackConverter())
+        .WithSetMethodConverter(new TagListSetMethodConverter())
+        .WithCommandBinder(binder)
+        .WithRegistration(resolver => resolver.RegisterLazySingleton<ICreatesObservableForProperty>(() => provider))
+        .ConfigureViewLocator(static mappings => mappings.Map<TodoListViewModel, TodoView>())
+        .BuildApp();
+    ```
 
-The next sections take these calls one at a time. `BuildApp()` finishes the work. It does three things:
+    The next sections take these calls one at a time. `BuildApp()` finishes the work. It does three things:
 
-- It builds the configured services.
-- It publishes the converters to `BindingConverters.Current`, the store that every binding reads. That store is empty until `BuildApp` runs.
-- It marks the library as started, which is what `EnsureInitialized` checks.
+    - It builds the configured services.
+    - It publishes the converters to `BindingConverters.Current`, the store that every binding reads. That store is empty until `BuildApp` runs.
+    - It marks the library as started, which is what `EnsureInitialized` checks.
 
-`BuildApp()` returns an `IReactiveUIBindingInstance`. Its `Current` property is the resolver that reads the configured services.
-Keep the instance if later code reads services from it, as the sections below do.
+    `BuildApp()` returns an `IReactiveUIBindingInstance`. Its `Current` property is the resolver that reads the configured services.
+    Keep the instance if later code reads services from it, as the sections below do.
 
-**5. Check that the library has started.** `RxBindingBuilder.EnsureInitialized()` throws an `InvalidOperationException` when
-`BuildApp` has not run. The snippet below calls it too early and catches the exception, so you can see the guard work.
-No binding call runs this check for you, so use it at the top of startup code that must not run early.
+5. **Check that the library has started.** `RxBindingBuilder.EnsureInitialized()` throws an `InvalidOperationException` when
+    `BuildApp` has not run. The snippet below calls it too early and catches the exception, so you can see the guard work.
+    No binding call runs this check for you, so use it at the top of startup code that must not run early.
 
-```csharp
-try
-{
+    ```csharp
+    try
+    {
+        RxBindingBuilder.EnsureInitialized();
+    }
+    catch (InvalidOperationException)
+    {
+        Console.WriteLine("Call BuildApp first");
+    }
+    ```
+
+    ```text
+    Call BuildApp first
+    ```
+
+    After `BuildApp`, the same call returns and does nothing. The snippet below makes the call after the build and checks
+    that the built application holds a resolver, which shows startup finished.
+
+    ```csharp
     RxBindingBuilder.EnsureInitialized();
-}
-catch (InvalidOperationException)
-{
-    Console.WriteLine("Call BuildApp first");
-}
-```
 
-```text
-Call BuildApp first
-```
+    Console.WriteLine(app.Current is not null);
+    ```
 
-After `BuildApp`, the same call returns and does nothing. The snippet below makes the call after the build and checks
-that the built application holds a resolver, which shows startup finished.
-
-```csharp
-RxBindingBuilder.EnsureInitialized();
-
-Console.WriteLine(app.Current is not null);
-```
-
-```text
-True
-```
+    ```text
+    True
+    ```
+///
 
 ## Create the builder
 

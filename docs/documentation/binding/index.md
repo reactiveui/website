@@ -48,117 +48,119 @@ The walkthrough below uses a to-do screen. `TodoListViewModel` loads items from 
 are left to do. `TodoView` holds the controls, among them a `RemainingLabel` that should show that count.
 A real UI framework builds the controls from markup. The example view creates them in code.
 
-**1. Load a view model.** The code below creates the view model with an in-memory store and loads its items.
-A binding needs data to show, so this gives the later steps four to-do items to work with.
+/// steps
+1. **Load a view model.** The code below creates the view model with an in-memory store and loads its items.
+    A binding needs data to show, so this gives the later steps four to-do items to work with.
 
-```csharp
-TodoListViewModel viewModel = new TodoListViewModel(InMemoryTodoStore.CreateSeeded());
+    ```csharp
+    TodoListViewModel viewModel = new TodoListViewModel(InMemoryTodoStore.CreateSeeded());
 
-await viewModel.LoadAsync();
+    await viewModel.LoadAsync();
 
-Console.WriteLine(viewModel.Items.Count);
-```
+    Console.WriteLine(viewModel.Items.Count);
+    ```
 
-```text
-4
-```
+    ```text
+    4
+    ```
 
-**2. Observe a property.** `WhenChanged` takes a lambda that names a property and returns a stream of that property's values.
-The stream is an `IObservable<T>`. Nothing happens until you **subscribe**. A subscription starts the listening and
-tells the stream what to do with each value.
+2. **Observe a property.** `WhenChanged` takes a lambda that names a property and returns a stream of that property's values.
+    The stream is an `IObservable<T>`. Nothing happens until you **subscribe**. A subscription starts the listening and
+    tells the stream what to do with each value.
 
-The code below watches the title of the first item and prints every title the stream delivers.
-It then renames the item, so you can see the stream report the change without any polling.
+    The code below watches the title of the first item and prints every title the stream delivers.
+    It then renames the item, so you can see the stream report the change without any polling.
 
-```csharp
-TodoListViewModel viewModel = new TodoListViewModel(InMemoryTodoStore.CreateSeeded());
-await viewModel.LoadAsync();
-TodoItem registration = viewModel.Items[0];
+    ```csharp
+    TodoListViewModel viewModel = new TodoListViewModel(InMemoryTodoStore.CreateSeeded());
+    await viewModel.LoadAsync();
+    TodoItem registration = viewModel.Items[0];
 
-using (registration.WhenChanged(static x => x.Title).Subscribe(Console.WriteLine))
-{
-    registration.Title = RenamedTitle;
-}
-```
+    using (registration.WhenChanged(static x => x.Title).Subscribe(Console.WriteLine))
+    {
+        registration.Title = RenamedTitle;
+    }
+    ```
 
-The first value is the current title. Later values arrive each time the title changes.
-The example prints the current title, then the new one.
+    The first value is the current title. Later values arrive each time the title changes.
+    The example prints the current title, then the new one.
 
-```text
-Renew car registration
-Renew car registration online
-```
+    ```text
+    Renew car registration
+    Renew car registration online
+    ```
 
-The lambda is `static x => x.Title`. Mark a lambda `static` when it uses nothing from the method around it.
-The generator reads the lambda's text at build time, so the lambda has to be written inline at the call.
-The `Subscribe` overload that takes a delegate comes from `ReactiveUI.Primitives`, which the example imports with a `using`.
+    The lambda is `static x => x.Title`. Mark a lambda `static` when it uses nothing from the method around it.
+    The generator reads the lambda's text at build time, so the lambda has to be written inline at the call.
+    The `Subscribe` overload that takes a delegate comes from `ReactiveUI.Primitives`, which the example imports with a `using`.
 
-`Subscribe` returns an `IDisposable`. Disposing it ends the subscription. The `using` statement disposes it at the closing brace,
-so the subscription is gone when the block ends. Dispose every subscription you create.
-A subscription you keep alive holds the object it listens to in memory.
+    `Subscribe` returns an `IDisposable`. Disposing it ends the subscription. The `using` statement disposes it at the closing brace,
+    so the subscription is gone when the block ends. Dispose every subscription you create.
+    A subscription you keep alive holds the object it listens to in memory.
 
-The [Observing](observing.md) page covers watching one to sixteen properties at once, paths that cross several objects,
-and the before-change form, `WhenChanging`.
+    The [Observing](observing.md) page covers watching one to sixteen properties at once, paths that cross several objects,
+    and the before-change form, `WhenChanging`.
 
-**3. Bind a property to a control.** `BindOneWay` copies a view model property to a view property and keeps the copy up to date.
-The code below shows the number of unfinished items in a label, then finishes an item.
-You never write the update yourself: the label follows the view model.
+3. **Bind a property to a control.** `BindOneWay` copies a view model property to a view property and keeps the copy up to date.
+    The code below shows the number of unfinished items in a label, then finishes an item.
+    You never write the update yourself: the label follows the view model.
 
-```csharp
-TodoListViewModel viewModel = new TodoListViewModel(InMemoryTodoStore.CreateSeeded());
-TodoView view = new TodoView();
-await viewModel.LoadAsync();
+    ```csharp
+    TodoListViewModel viewModel = new TodoListViewModel(InMemoryTodoStore.CreateSeeded());
+    TodoView view = new TodoView();
+    await viewModel.LoadAsync();
 
-using (viewModel.BindOneWay(view, static x => x.RemainingCount, static v => v.RemainingLabel.Text, static count => count.ToString(CultureInfo.InvariantCulture)))
-{
-    Console.WriteLine(view.RemainingLabel.Text);
+    using (viewModel.BindOneWay(view, static x => x.RemainingCount, static v => v.RemainingLabel.Text, static count => count.ToString(CultureInfo.InvariantCulture)))
+    {
+        Console.WriteLine(view.RemainingLabel.Text);
+
+        viewModel.SelectedItem = viewModel.Items[0];
+        await viewModel.CompleteAsync();
+
+        Console.WriteLine(view.RemainingLabel.Text);
+    }
+    ```
+
+    The label shows the count the moment the binding is created. It shows a new count each time an item is finished.
+    The example selects the first item and finishes it, so the count falls from three to two.
+
+    ```text
+    3
+    2
+    ```
+
+    The call takes the view model, which is the source, and the view, which is the target.
+    Two lambdas name the properties. `RemainingCount` is an `int` and the label's `Text` is a `string`, so
+    the last argument converts one to the other. The example adds `using System.Globalization;` for `CultureInfo`.
+
+    The target lambda, `static v => v.RemainingLabel.Text`, is a path. A **property path** is a chain of properties,
+    here `RemainingLabel` and then `Text`. A binding follows each link of the chain. If a link on the way changes,
+    the binding moves to the new object.
+
+    The binding also picks the thread it writes on. A UI framework lets only one thread change a control.
+    `BindOneWay` writes to the target on the thread that owns it. [Threading and platforms](threading/index.md) shows how.
+
+4. **Stop the binding.** `BindOneWay` returns an `IDisposable`, the same as `Subscribe`.
+    Dispose it to stop the binding.
+    The code below creates a binding, disposes it at once, and then finishes an item.
+    It shows that a disposed binding stops writing to the view, so a screen that closes leaves nothing behind.
+
+    ```csharp
+    IDisposable binding = viewModel.BindOneWay(view, static x => x.RemainingCount, static v => v.RemainingLabel.Text, static count => count.ToString(CultureInfo.InvariantCulture));
+    binding.Dispose();
 
     viewModel.SelectedItem = viewModel.Items[0];
     await viewModel.CompleteAsync();
 
     Console.WriteLine(view.RemainingLabel.Text);
-}
-```
+    ```
 
-The label shows the count the moment the binding is created. It shows a new count each time an item is finished.
-The example selects the first item and finishes it, so the count falls from three to two.
+    The label keeps the text it had when the binding was disposed. Finishing an item no longer changes it.
 
-```text
-3
-2
-```
-
-The call takes the view model, which is the source, and the view, which is the target.
-Two lambdas name the properties. `RemainingCount` is an `int` and the label's `Text` is a `string`, so
-the last argument converts one to the other. The example adds `using System.Globalization;` for `CultureInfo`.
-
-The target lambda, `static v => v.RemainingLabel.Text`, is a path. A **property path** is a chain of properties,
-here `RemainingLabel` and then `Text`. A binding follows each link of the chain. If a link on the way changes,
-the binding moves to the new object.
-
-The binding also picks the thread it writes on. A UI framework lets only one thread change a control.
-`BindOneWay` writes to the target on the thread that owns it. [Threading and platforms](threading/index.md) shows how.
-
-**4. Stop the binding.** `BindOneWay` returns an `IDisposable`, the same as `Subscribe`.
-Dispose it to stop the binding.
-The code below creates a binding, disposes it at once, and then finishes an item.
-It shows that a disposed binding stops writing to the view, so a screen that closes leaves nothing behind.
-
-```csharp
-IDisposable binding = viewModel.BindOneWay(view, static x => x.RemainingCount, static v => v.RemainingLabel.Text, static count => count.ToString(CultureInfo.InvariantCulture));
-binding.Dispose();
-
-viewModel.SelectedItem = viewModel.Items[0];
-await viewModel.CompleteAsync();
-
-Console.WriteLine(view.RemainingLabel.Text);
-```
-
-The label keeps the text it had when the binding was disposed. Finishing an item no longer changes it.
-
-```text
-3
-```
+    ```text
+    3
+    ```
+///
 
 ## What happens at build time
 

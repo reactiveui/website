@@ -7,10 +7,12 @@ This page covers the day-to-day processes for ReactiveUI maintainers.
 
 ## Merging pull requests
 
+/// steps
 1. Ensure CI is green and at least one maintainer has approved.
 2. Rename the PR title to follow [commit conventions](software-style-guide/commit-message-convention.md) — this becomes the squash-merge commit message.
 3. **Squash and merge** into `main`.
 4. Thank the contributor. If it is their first contribution, welcome them.
+///
 
 ## Issue triage
 
@@ -24,15 +26,19 @@ Releases are automated through a GitHub Actions pipeline defined in [actions-com
 
 ### Before you release
 
+/// steps
 1. Ensure `main` is in a releasable state — CI green, no known regressions.
 2. Bump the version in `version.json` at the repo root. This file controls [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning), which calculates the full semver version from the base version plus git history. For example, changing `"version": "23.1"` to `"version": "23.2"` sets up the next minor release.
 3. Commit and push the version bump to `main`.
+///
 
 ### Trigger the release
 
+/// steps
 1. Go to the repo's **Actions** tab on GitHub.
 2. Select the **Release** workflow from the left sidebar.
 3. Click **Run workflow** and confirm.
+///
 
 That is it. The pipeline handles everything else:
 

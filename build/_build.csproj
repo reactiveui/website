@@ -27,8 +27,6 @@
         <PackageReference Include="NuStreamDocs.Emoji" />
         <PackageReference Include="NuStreamDocs.Feed" />
         <PackageReference Include="NuStreamDocs.Highlight" />
-        <PackageReference Include="NuStreamDocs.Icons.FontAwesome" />
-        <PackageReference Include="NuStreamDocs.Icons.Material" />
         <PackageReference Include="NuStreamDocs.Icons.MaterialDesign" />
         <PackageReference Include="NuStreamDocs.Keys" />
         <PackageReference Include="NuStreamDocs.Lightbox" />
@@ -54,6 +52,12 @@
         <PackageReference Include="NuStreamDocs.Images" />
         <PackageReference Include="NuStreamDocs.Llms" />
         <PackageReference Include="NuStreamDocs.Social" />
+        <PackageReference Include="NuStreamDocs.Videos" />
+        <PackageReference Include="NuStreamDocs.Components" />
+        <PackageReference Include="NuStreamDocs.Feedback" />
+        <PackageReference Include="NuStreamDocs.Optimize" />
+        <PackageReference Include="NuStreamDocs.ExternalLinks" />
+        <PackageReference Include="NuStreamDocs.TableSort" />
     </ItemGroup>
 
     <!-- Local-iteration: ProjectReference into the NuStreamDocs checkout so unpublished
@@ -73,8 +77,6 @@
         <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Emoji\NuStreamDocs.Emoji.csproj" />
         <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Feed\NuStreamDocs.Feed.csproj" />
         <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Highlight\NuStreamDocs.Highlight.csproj" />
-        <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Icons.FontAwesome\NuStreamDocs.Icons.FontAwesome.csproj" />
-        <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Icons.Material\NuStreamDocs.Icons.Material.csproj" />
         <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Icons.MaterialDesign\NuStreamDocs.Icons.MaterialDesign.csproj" />
         <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Keys\NuStreamDocs.Keys.csproj" />
         <ProjectReference Include="$(NuStreamDocsSrc)\NuStreamDocs.Lightbox\NuStreamDocs.Lightbox.csproj" />

@@ -14,53 +14,55 @@ The runnable example checks how many requests the handler sends and which respon
 
 ## Make a retrying client
 
-**1. Describe a read.** This method returns the HTTP response itself, so it needs no JSON
-configuration. Dispose the response after reading it.
+/// steps
+1. **Describe a read.** This method returns the HTTP response itself, so it needs no JSON
+    configuration. Dispose the response after reading it.
 
-```csharp
-internal interface IStatusApi
-{
-    [Get("/status")]
-    Task<HttpResponseMessage> GetStatusAsync(CancellationToken cancellationToken);
-}
-```
-
-**2. Choose the policy and transport.** `MaxRetries` counts extra sends after the first.
-Choose the delay reader that matches your provider.
-
-```csharp
-var handler = new HttpRetryHandler(new HttpRetryOptions
-{
-    MaxRetries = 3,
-    DelayProvider = RetryDelayProviders.Azure,
-})
-{
-    InnerHandler = new HttpClientHandler(),
-};
-using var client = new HttpClient(handler)
-{
-    BaseAddress = new Uri("https://api.example"),
-};
-```
-
-**3. Create and call the generated client.** The same cancellation token stops sends and
-retry waits.
-
-```csharp
-var api = RestService.ForGenerated<IStatusApi>(client);
-using var response = await api.GetStatusAsync(cancellationToken);
-```
-
-For dependency injection, add a fresh handler to the client registration:
-
-```csharp
-services.AddRefitGeneratedClient<IStatusApi>()
-    .ConfigureHttpClient(static client => client.BaseAddress = new Uri("https://api.example"))
-    .AddHttpMessageHandler(static () => new HttpRetryHandler(new HttpRetryOptions
+    ```csharp
+    internal interface IStatusApi
     {
+        [Get("/status")]
+        Task<HttpResponseMessage> GetStatusAsync(CancellationToken cancellationToken);
+    }
+    ```
+
+2. **Choose the policy and transport.** `MaxRetries` counts extra sends after the first.
+    Choose the delay reader that matches your provider.
+
+    ```csharp
+    var handler = new HttpRetryHandler(new HttpRetryOptions
+    {
+        MaxRetries = 3,
         DelayProvider = RetryDelayProviders.Azure,
-    }));
-```
+    })
+    {
+        InnerHandler = new HttpClientHandler(),
+    };
+    using var client = new HttpClient(handler)
+    {
+        BaseAddress = new Uri("https://api.example"),
+    };
+    ```
+
+3. **Create and call the generated client.** The same cancellation token stops sends and
+    retry waits.
+
+    ```csharp
+    var api = RestService.ForGenerated<IStatusApi>(client);
+    using var response = await api.GetStatusAsync(cancellationToken);
+    ```
+
+    For dependency injection, add a fresh handler to the client registration:
+
+    ```csharp
+    services.AddRefitGeneratedClient<IStatusApi>()
+        .ConfigureHttpClient(static client => client.BaseAddress = new Uri("https://api.example"))
+        .AddHttpMessageHandler(static () => new HttpRetryHandler(new HttpRetryOptions
+        {
+            DelayProvider = RetryDelayProviders.Azure,
+        }));
+    ```
+///
 
 You can also supply the complete chain through `RefitSettings.HttpMessageHandlerFactory`.
 See [client creation](creation.md) and [dependency injection](dependency-injection.md).

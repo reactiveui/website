@@ -32,52 +32,54 @@ your platform. See [scheduling in the handbook](../reactiveui/handbook/schedulin
 
 You want a WPF window whose title counts the seconds since it opened.
 
-**1. Add the package.**
+/// steps
+1. **Add the package.**
 
-```bash
-dotnet add package ReactiveUI.Primitives.Wpf
-```
+    ```bash
+    dotnet add package ReactiveUI.Primitives.Wpf
+    ```
 
-**2. Make the sequencer.** `DispatcherSequencer` takes the window's `Dispatcher`: the WPF object that runs work
-on the UI thread.
+2. **Make the sequencer.** `DispatcherSequencer` takes the window's `Dispatcher`: the WPF object that runs work
+    on the UI thread.
 
-**3. Move the values to the UI thread.** `Signal.Every` ticks on a thread-pool timer. `WitnessOn(ui)` hands each
-tick to the UI thread before your callback runs.
+3. **Move the values to the UI thread.** `Signal.Every` ticks on a thread-pool timer. `WitnessOn(ui)` hands each
+    tick to the UI thread before your callback runs.
 
-**4. Dispose when the window closes.** Disposing the subscription stops the timer.
+4. **Dispose when the window closes.** Disposing the subscription stops the timer.
 
-```csharp
-using System.Windows;
-using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Concurrency;
-using ReactiveUI.Primitives.Signals;
+    ```csharp
+    using System.Windows;
+    using ReactiveUI.Primitives;
+    using ReactiveUI.Primitives.Concurrency;
+    using ReactiveUI.Primitives.Signals;
 
-public sealed class ClockWindow : Window
-{
-    private readonly IDisposable _clock;
-
-    public ClockWindow()
+    public sealed class ClockWindow : Window
     {
-        var ui = new DispatcherSequencer(Dispatcher);
+        private readonly IDisposable _clock;
 
-        _clock = Signal.Every(TimeSpan.FromSeconds(1))
-                       .WitnessOn(ui)
-                       .Subscribe(tick => Title = $"Open for {tick + 1} s");
+        public ClockWindow()
+        {
+            var ui = new DispatcherSequencer(Dispatcher);
+
+            _clock = Signal.Every(TimeSpan.FromSeconds(1))
+                           .WitnessOn(ui)
+                           .Subscribe(tick => Title = $"Open for {tick + 1} s");
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _clock.Dispose();
+            base.OnClosed(e);
+        }
     }
+    ```
 
-    protected override void OnClosed(EventArgs e)
-    {
-        _clock.Dispose();
-        base.OnClosed(e);
-    }
-}
-```
+    After three seconds the title reads:
 
-After three seconds the title reads:
-
-```text
-Open for 3 s
-```
+    ```text
+    Open for 3 s
+    ```
+///
 
 Without `WitnessOn`, the first tick throws `InvalidOperationException`, because the timer's thread does not own the
 window. The same four steps work on every platform below. Only the sequencer changes.

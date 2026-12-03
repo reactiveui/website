@@ -16,37 +16,39 @@ produce one change, but clearing a collection or replacing its contents can prod
 
 ## Track every add and remove
 
-**1. Call `ActOnEveryObject` on the collection.** Give it a method to run for every item already there and a method to
-run for every item removed later. The example collection is an `ObservableCollection<Product>`, the .NET type that
-raises a change notification for every edit.
+/// steps
+1. **Call `ActOnEveryObject` on the collection.** Give it a method to run for every item already there and a method to
+    run for every item removed later. The example collection is an `ObservableCollection<Product>`, the .NET type that
+    raises a change notification for every edit.
 
-**2. Add and remove items.** `ActOnEveryObject` reports the item already in the collection first, then each later
-change.
+2. **Add and remove items.** `ActOnEveryObject` reports the item already in the collection first, then each later
+    change.
 
-**3. Read the log.** The subscription is an `IDisposable`; [dispose it](../guidelines/framework/dispose-your-subscriptions.md)
-when you stop watching the collection.
+3. **Read the log.** The subscription is an `IDisposable`; [dispose it](../guidelines/framework/dispose-your-subscriptions.md)
+    when you stop watching the collection.
 
-```csharp
-ObservableCollection<Product> inventory = [new Product("Kettle", 4)];
-List<string> log = [];
-using IDisposable subscription = inventory.ActOnEveryObject(
-    product => log.Add($"add {product.Name}"),
-    product => log.Add($"remove {product.Name}"));
+    ```csharp
+    ObservableCollection<Product> inventory = [new Product("Kettle", 4)];
+    List<string> log = [];
+    using IDisposable subscription = inventory.ActOnEveryObject(
+        product => log.Add($"add {product.Name}"),
+        product => log.Add($"remove {product.Name}"));
 
-inventory.Add(new Product("Toaster", 2));
-inventory.RemoveAt(0);
+    inventory.Add(new Product("Toaster", 2));
+    inventory.RemoveAt(0);
 
-foreach (string entry in log)
-{
-    Console.WriteLine(entry);
-}
-```
+    foreach (string entry in log)
+    {
+        Console.WriteLine(entry);
+    }
+    ```
 
-```text
-add Kettle
-add Toaster
-remove Kettle
-```
+    ```text
+    add Kettle
+    add Toaster
+    remove Kettle
+    ```
+///
 
 ## Watch other kinds of collections
 

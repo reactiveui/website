@@ -41,80 +41,82 @@ using (stored.WhenChanged(x => x.Size).Subscribe(Console.WriteLine))
 
 A `StorageConnection` raises a plain `StateChanged` event and implements no notification interface. No built-in provider can observe it, so you write one.
 
-**1. Write the provider.** `GetAffinityForObject` bids `BindingAffinity.WinFormsEvent` (8) for the `State` property of a `StorageConnection` and 0 for everything else. `GetNotificationForProperty` returns the stream of changes. `Signal.FromEventPattern` turns the event into a stream, and `Select` turns each event into an `ObservedChange` that names the sender, the expression and the current value. A before-change request or a different sender gets `ImmutableNeverSignal`, a stream that never delivers. See [creation factories](../primitives/creation-factories.md) and the [Primitives types](../primitives/types.md).
+/// steps
+1. **Write the provider.** `GetAffinityForObject` bids `BindingAffinity.WinFormsEvent` (8) for the `State` property of a `StorageConnection` and 0 for everything else. `GetNotificationForProperty` returns the stream of changes. `Signal.FromEventPattern` turns the event into a stream, and `Select` turns each event into an `ObservedChange` that names the sender, the expression and the current value. A before-change request or a different sender gets `ImmutableNeverSignal`, a stream that never delivers. See [creation factories](../primitives/creation-factories.md) and the [Primitives types](../primitives/types.md).
 
-```csharp
-public sealed class StorageConnectionObservableForProperty : ICreatesObservableForProperty
-{
-    public int GetAffinityForObject(Type type, string propertyName, bool beforeChanged) =>
-        !beforeChanged && type == typeof(StorageConnection) && propertyName == nameof(StorageConnection.State)
-            ? BindingAffinity.WinFormsEvent
-            : 0;
-
-    public IObservable<IObservedChange<object, object?>> GetNotificationForProperty(
-        object sender,
-        Expression expression,
-        string propertyName,
-        bool beforeChanged,
-        bool suppressWarnings)
+    ```csharp
+    public sealed class StorageConnectionObservableForProperty : ICreatesObservableForProperty
     {
-        if (beforeChanged || sender is not StorageConnection connection)
+        public int GetAffinityForObject(Type type, string propertyName, bool beforeChanged) =>
+            !beforeChanged && type == typeof(StorageConnection) && propertyName == nameof(StorageConnection.State)
+                ? BindingAffinity.WinFormsEvent
+                : 0;
+
+        public IObservable<IObservedChange<object, object?>> GetNotificationForProperty(
+            object sender,
+            Expression expression,
+            string propertyName,
+            bool beforeChanged,
+            bool suppressWarnings)
         {
-            return ImmutableNeverSignal<IObservedChange<object, object?>>.Instance;
+            if (beforeChanged || sender is not StorageConnection connection)
+            {
+                return ImmutableNeverSignal<IObservedChange<object, object?>>.Instance;
+            }
+
+            Console.WriteLine("The connection state is observed by the StateChanged provider");
+
+            return Signal.FromEventPattern(handler => connection.StateChanged += handler, handler => connection.StateChanged -= handler)
+                .Select(_ => new ObservedChange<object, object?>(connection, expression, connection.State));
         }
-
-        Console.WriteLine("The connection state is observed by the StateChanged provider");
-
-        return Signal.FromEventPattern(handler => connection.StateChanged += handler, handler => connection.StateChanged -= handler)
-            .Select(_ => new ObservedChange<object, object?>(connection, expression, connection.State));
     }
-}
-```
+    ```
 
-**2. Register it.** `WithRegistration` adds the provider to the service locator. `ObservationAffinityChecker.Refresh()` clears the cached scores so the next observation reads the new registration. `HasHigherAffinityPlugin` asks whether a registered provider outranks a given score, here the fallback score.
+2. **Register it.** `WithRegistration` adds the provider to the service locator. `ObservationAffinityChecker.Refresh()` clears the cached scores so the next observation reads the new registration. `HasHigherAffinityPlugin` asks whether a registered provider outranks a given score, here the fallback score.
 
-```csharp
-bool outranksBefore = ObservationAffinityChecker.HasHigherAffinityPlugin(typeof(StorageConnection), StatePropertyName, BindingAffinity.Fallback, false);
+    ```csharp
+    bool outranksBefore = ObservationAffinityChecker.HasHigherAffinityPlugin(typeof(StorageConnection), StatePropertyName, BindingAffinity.Fallback, false);
 
-Console.WriteLine($"Provider outranks the fallback before registering: {outranksBefore}");
+    Console.WriteLine($"Provider outranks the fallback before registering: {outranksBefore}");
 
-IReactiveUIBindingBuilder builder = RxBindingBuilder.CreateReactiveUIBindingBuilder();
+    IReactiveUIBindingBuilder builder = RxBindingBuilder.CreateReactiveUIBindingBuilder();
 
-_ = builder
-    .WithCoreServices()
-    .WithRegistration(resolver => resolver.RegisterConstant<ICreatesObservableForProperty>(provider))
-    .BuildApp();
+    _ = builder
+        .WithCoreServices()
+        .WithRegistration(resolver => resolver.RegisterConstant<ICreatesObservableForProperty>(provider))
+        .BuildApp();
 
-ObservationAffinityChecker.Refresh();
+    ObservationAffinityChecker.Refresh();
 
-Console.WriteLine($"Provider is registered: {AppLocator.Current.GetServices<ICreatesObservableForProperty>().Contains(provider)}");
-bool outranksAfter = ObservationAffinityChecker.HasHigherAffinityPlugin(typeof(StorageConnection), StatePropertyName, BindingAffinity.Fallback, false);
+    Console.WriteLine($"Provider is registered: {AppLocator.Current.GetServices<ICreatesObservableForProperty>().Contains(provider)}");
+    bool outranksAfter = ObservationAffinityChecker.HasHigherAffinityPlugin(typeof(StorageConnection), StatePropertyName, BindingAffinity.Fallback, false);
 
-Console.WriteLine($"Provider outranks the fallback after registering: {outranksAfter}");
-```
+    Console.WriteLine($"Provider outranks the fallback after registering: {outranksAfter}");
+    ```
 
-```text
-Provider outranks the fallback before registering: False
-Provider is registered: True
-Provider outranks the fallback after registering: True
-```
+    ```text
+    Provider outranks the fallback before registering: False
+    Provider is registered: True
+    Provider outranks the fallback after registering: True
+    ```
 
-**3. Observe the property.** `WhenChanged` works as it does for any other type. The provider serves the call. The first value is the current state, and each later value comes from the event.
+3. **Observe the property.** `WhenChanged` works as it does for any other type. The provider serves the call. The first value is the current state, and each later value comes from the event.
 
-```csharp
-using (browser.Connection.WhenChanged(x => x.State).Subscribe(static state => Console.WriteLine(state)))
-{
-    storage.Disconnect();
-    storage.Connection.State = ConnectionState.Connected;
-}
-```
+    ```csharp
+    using (browser.Connection.WhenChanged(x => x.State).Subscribe(static state => Console.WriteLine(state)))
+    {
+        storage.Disconnect();
+        storage.Connection.State = ConnectionState.Connected;
+    }
+    ```
 
-```text
-The connection state is observed by the StateChanged provider
-Connected
-Disconnected
-Connected
-```
+    ```text
+    The connection state is observed by the StateChanged provider
+    Connected
+    Disconnected
+    Connected
+    ```
+///
 
 ## How affinity picks the winner
 

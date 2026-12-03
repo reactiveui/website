@@ -22,39 +22,41 @@ happens at each moment.
 
 You have a search box. You want to search when the user stops typing, not on every key they press.
 
-**1. Make a stream of what the user types.**
+/// steps
+1. **Make a stream of what the user types.**
 
-```csharp
-var typing = new Signal<string>();
-```
+    ```csharp
+    var typing = new Signal<string>();
+    ```
 
-**2. Wait for a pause.** `Calm` holds each value back. If a newer value arrives before the wait is over, it
-throws the old one away and starts waiting again. It sends a value only once the stream has been quiet for the
-time you give.
+2. **Wait for a pause.** `Calm` holds each value back. If a newer value arrives before the wait is over, it
+    throws the old one away and starts waiting again. It sends a value only once the stream has been quiet for the
+    time you give.
 
-```csharp
-IObservable<string> searches = typing.Calm(TimeSpan.FromMilliseconds(300));
-```
+    ```csharp
+    IObservable<string> searches = typing.Calm(TimeSpan.FromMilliseconds(300));
+    ```
 
-**3. Subscribe.**
+3. **Subscribe.**
 
-```csharp
-searches.Subscribe(term => Console.WriteLine($"search for {term}"));
-```
+    ```csharp
+    searches.Subscribe(term => Console.WriteLine($"search for {term}"));
+    ```
 
-**4. Type quickly, then stop.**
+4. **Type quickly, then stop.**
 
-```csharp
-typing.OnNext("a");      // at 0 ms
-typing.OnNext("ad");     // at 100 ms
-typing.OnNext("ada");    // at 200 ms, then the user stops
-```
+    ```csharp
+    typing.OnNext("a");      // at 0 ms
+    typing.OnNext("ad");     // at 100 ms
+    typing.OnNext("ada");    // at 200 ms, then the user stops
+    ```
 
-Output:
+    Output:
 
-```text
-search for ada
-```
+    ```text
+    search for ada
+    ```
+///
 
 Trace it against the clock:
 

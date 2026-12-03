@@ -15,18 +15,20 @@ code handles an empty response. This page starts with a typed model and builds f
 
 ## Return a typed model
 
-**1. Generate JSON metadata for the body type.** The [complete setup](index.md#make-your-first-test)
-registers `TestingPerson` with `[JsonSerializable(typeof(TestingPerson))]` on the sample's context class, `TestingJsonContext`.
-Use `new SystemTextJsonContentSerializer` with options whose `TypeInfoResolver` is that context.
-Repeat that setup when copying a standalone typed-reply test.
-Register any returned collection or generic types separately. A missing registration can fail while writing the reply.
+/// steps
+1. **Generate JSON metadata for the body type.** The [complete setup](index.md#make-your-first-test)
+    registers `TestingPerson` with `[JsonSerializable(typeof(TestingPerson))]` on the sample's context class, `TestingJsonContext`.
+    Use `new SystemTextJsonContentSerializer` with options whose `TypeInfoResolver` is that context.
+    Repeat that setup when copying a standalone typed-reply test.
+    Register any returned collection or generic types separately. A missing registration can fail while writing the reply.
 
-**2. Pass those settings to `CreateGeneratedClient`.** `StubHttp` adopts their serializer.
-The generated factory avoids reflection fallback, making it the suitable client path for AOT.
+2. **Pass those settings to `CreateGeneratedClient`.** `StubHttp` adopts their serializer.
+    The generated factory avoids reflection fallback, making it the suitable client path for AOT.
 
-**3. Supply the model with `Reply.With(body)`.** It returns status 200.
-`Reply.With(body, status)` chooses another status. Both serialize when the handler builds the reply.
-The [first test](index.md#make-your-first-test) runs both overloads and checks the typed request body.
+3. **Supply the model with `Reply.With(body)`.** It returns status 200.
+    `Reply.With(body, status)` chooses another status. Both serialize when the handler builds the reply.
+    The [first test](index.md#make-your-first-test) runs both overloads and checks the typed request body.
+///
 
 ## Give a reply its own JSON contract
 

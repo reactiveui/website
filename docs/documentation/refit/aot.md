@@ -36,79 +36,81 @@ HTTP version policy but do not enable the platform's HTTP/3 support.
 
 ## Make one call ready for AOT
 
-**1. Use a generated request.** Start with `IPeopleApi` from
-[the first request](index.md#your-first-request). Resolve it with `RestService.ForGenerated<T>`.
-This chooses the generated implementation and does not fall back to runtime request building.
+/// steps
+1. **Use a generated request.** Start with `IPeopleApi` from
+    [the first request](index.md#your-first-request). Resolve it with `RestService.ForGenerated<T>`.
+    This chooses the generated implementation and does not fall back to runtime request building.
 
-**2. Generate the JSON readers and writers too.** Request generation and JSON generation are separate jobs.
-Refit takes advantage of System.Text.Json
-[source generation](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/source-generation).
-Add your request and reply types to a JSON context: a `partial` class that derives from `JsonSerializerContext`.
-`SampleJsonContext` is only the name this example gives its class. Give yours any name.
-The attributes below ask the System.Text.Json source generator to produce code for `Person`.
-This file imports `System.Text.Json` and `System.Text.Json.Serialization`.
+2. **Generate the JSON readers and writers too.** Request generation and JSON generation are separate jobs.
+    Refit takes advantage of System.Text.Json
+    [source generation](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/source-generation).
+    Add your request and reply types to a JSON context: a `partial` class that derives from `JsonSerializerContext`.
+    `SampleJsonContext` is only the name this example gives its class. Give yours any name.
+    The attributes below ask the System.Text.Json source generator to produce code for `Person`.
+    This file imports `System.Text.Json` and `System.Text.Json.Serialization`.
 
-```csharp
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
-[JsonSerializable(typeof(Person))]
-[JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(Person[]))]
-[JsonSerializable(typeof(List<Person>))]
-internal sealed partial class SampleJsonContext : JsonSerializerContext;
-```
+    ```csharp
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+    [JsonSerializable(typeof(Person))]
+    [JsonSerializable(typeof(string))]
+    [JsonSerializable(typeof(Person[]))]
+    [JsonSerializable(typeof(List<Person>))]
+    internal sealed partial class SampleJsonContext : JsonSerializerContext;
+    ```
 
-Keep the `JsonSourceGenerationOptions(JsonSerializerDefaults.Web)` line. It is the line that goes wrong most often.
-A context without it expects PascalCase property names and matches them by exact case.
-A service that sends camelCase names then fills your models with default values, and nothing reports an error.
-The web defaults read camelCase names and ignore case.
-[JSON and generated metadata](serialization/json.md#add-the-web-defaults) shows the failure.
+    Keep the `JsonSourceGenerationOptions(JsonSerializerDefaults.Web)` line. It is the line that goes wrong most often.
+    A context without it expects PascalCase property names and matches them by exact case.
+    A service that sends camelCase names then fills your models with default values, and nothing reports an error.
+    The web defaults read camelCase names and ignore case.
+    [JSON and generated metadata](serialization/json.md#add-the-web-defaults) shows the failure.
 
-**3. Give the context to Refit and call the API.** `RestService.ForGenerated<T>` takes the context.
-Refit reads and writes JSON with the context's own options, and it never falls back to reflection.
-A type that you did not list on the context throws `NotSupportedException`.
-`httpClient` is your app's shared `HttpClient`, with its `BaseAddress` set to the API root.
+3. **Give the context to Refit and call the API.** `RestService.ForGenerated<T>` takes the context.
+    Refit reads and writes JSON with the context's own options, and it never falls back to reflection.
+    A type that you did not list on the context throws `NotSupportedException`.
+    `httpClient` is your app's shared `HttpClient`, with its `BaseAddress` set to the API root.
 
-```csharp
-IPeopleApi api = RestService.ForGenerated<IPeopleApi>(httpClient, SampleJsonContext.Default);
-Person person = await api.GetPersonAsync(1, cancellationToken);
-Console.WriteLine(person.Name); // Ada
-```
+    ```csharp
+    IPeopleApi api = RestService.ForGenerated<IPeopleApi>(httpClient, SampleJsonContext.Default);
+    Person person = await api.GetPersonAsync(1, cancellationToken);
+    Console.WriteLine(person.Name); // Ada
+    ```
 
-The context is the only JSON setup the client needs.
-Refit does not write `[JsonSerializable]` entries for you. You list each type on your context yourself.
+    The context is the only JSON setup the client needs.
+    Refit does not write `[JsonSerializable]` entries for you. You list each type on your context yourself.
 
-**Or build the settings yourself.** Pick this form when you have `JsonSerializerOptions` to share,
-need full control, or want one options object reused elsewhere in your app.
-The short path needs no options object. This form makes you assign the `TypeInfoResolver` yourself and keep
-the options unchanged after first use. A `TypeInfoResolver` tells the serializer where to find the metadata for each type.
-Give it the context, wrap the options in a serializer, and pass the settings to `ForGenerated`.
-Both forms are safe for Native AOT, and the native example runs both.
+    **Or build the settings yourself.** Pick this form when you have `JsonSerializerOptions` to share,
+    need full control, or want one options object reused elsewhere in your app.
+    The short path needs no options object. This form makes you assign the `TypeInfoResolver` yourself and keep
+    the options unchanged after first use. A `TypeInfoResolver` tells the serializer where to find the metadata for each type.
+    Give it the context, wrap the options in a serializer, and pass the settings to `ForGenerated`.
+    Both forms are safe for Native AOT, and the native example runs both.
 
-```csharp
-private static readonly JsonSerializerOptions JsonOptions = new(SampleJsonContext.Default.Options) { TypeInfoResolver = SampleJsonContext.Default };
-```
+    ```csharp
+    private static readonly JsonSerializerOptions JsonOptions = new(SampleJsonContext.Default.Options) { TypeInfoResolver = SampleJsonContext.Default };
+    ```
 
-```csharp
-RefitSettings settings = new(new SystemTextJsonContentSerializer(JsonOptions));
-IPeopleApi withSettings = RestService.ForGenerated<IPeopleApi>(httpClient, settings);
-Person fromSettings = await withSettings.GetPersonAsync(1, cancellationToken);
-Console.WriteLine(fromSettings.Name); // Ada
-```
+    ```csharp
+    RefitSettings settings = new(new SystemTextJsonContentSerializer(JsonOptions));
+    IPeopleApi withSettings = RestService.ForGenerated<IPeopleApi>(httpClient, settings);
+    Person fromSettings = await withSettings.GetPersonAsync(1, cancellationToken);
+    Console.WriteLine(fromSettings.Name); // Ada
+    ```
 
-If you have settings and want the context too, skip the hand-made resolver. `settings.UseJsonContext(context)` and
-`ForGenerated(client, context, settings)` keep your settings and add the context.
-Your naming policy and converters apply. See [choose whose settings apply](serialization/json.md#choose-whose-settings-apply).
+    If you have settings and want the context too, skip the hand-made resolver. `settings.UseJsonContext(context)` and
+    `ForGenerated(client, context, settings)` keep your settings and add the context.
+    Your naming policy and converters apply. See [choose whose settings apply](serialization/json.md#choose-whose-settings-apply).
 
-A method can also take a `JsonTypeInfo<T>` parameter, which is the metadata for one type.
-See [pass metadata to a method](serialization/json.md#pass-metadata-to-a-method).
+    A method can also take a `JsonTypeInfo<T>` parameter, which is the metadata for one type.
+    See [pass metadata to a method](serialization/json.md#pass-metadata-to-a-method).
 
-**4. Publish and run.** The complete [native example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Aot/NativeClient/NativeClient.csproj)
-publishes a small console app. From the Refit checkout's `src` folder, publish and run it on Linux x64:
+4. **Publish and run.** The complete [native example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Aot/NativeClient/NativeClient.csproj)
+    publishes a small console app. From the Refit checkout's `src` folder, publish and run it on Linux x64:
 
-```bash
-dotnet publish examples/Documentation/Aot/NativeClient/NativeClient.csproj -c Release -r linux-x64
-./examples/Documentation/Aot/NativeClient/bin/Release/net10.0/linux-x64/publish/NativeClient
-```
+    ```bash
+    dotnet publish examples/Documentation/Aot/NativeClient/NativeClient.csproj -c Release -r linux-x64
+    ./examples/Documentation/Aot/NativeClient/bin/Release/net10.0/linux-x64/publish/NativeClient
+    ```
+///
 
 Choose a runtime identifier that matches your build host and target when using another platform.
 
@@ -143,39 +145,41 @@ A generated-only client never uses the reflection request builder. You get one f
 or [`AddRefitGeneratedClient`](clients/dependency-injection.md). Calling a method that needs the builder then throws.
 The `RF006` warning finds these methods while you build, so you can fix them before the app runs.
 
-**1. Build and find the warning.** `RF006` sits on the part of the method that stops generation.
-That is the parameter, the return type or the HTTP method attribute. When no single part is responsible,
-the warning sits on the method name. Here, `filters` is responsible:
+/// steps
+1. **Build and find the warning.** `RF006` sits on the part of the method that stops generation.
+    That is the parameter, the return type or the HTTP method attribute. When no single part is responsible,
+    the warning sits on the method name. Here, `filters` is responsible:
 
-```csharp
-[Get("/query")]
-Task<string> Search(object filters);
-```
+    ```csharp
+    [Get("/query")]
+    Task<string> Search(object filters);
+    ```
 
-**2. Read the three parts of the message.** For `Search` on an interface named `IApi`, the warning reads:
+2. **Read the three parts of the message.** For `Search` on an interface named `IApi`, the warning reads:
 
-```text
-Method IApi.Search falls back to the reflection request builder because query parameter 'filters' has type
-'object', which cannot be flattened into query values at compile time. Add [QueryConverter(typeof(...))] naming
-an IQueryConverter<object>, use a concrete type with readable properties, or set TreatAsString. If reflection is
-acceptable, reference the Refit.Reflection package and create the client with RestService.For; the method still
-fails under Native AOT and through generated-only registration (AddRefitGeneratedClient, RestService.ForGenerated).
-```
+    ```text
+    Method IApi.Search falls back to the reflection request builder because query parameter 'filters' has type
+    'object', which cannot be flattened into query values at compile time. Add [QueryConverter(typeof(...))] naming
+    an IQueryConverter<object>, use a concrete type with readable properties, or set TreatAsString. If reflection is
+    acceptable, reference the Refit.Reflection package and create the client with RestService.For; the method still
+    fails under Native AOT and through generated-only registration (AddRefitGeneratedClient, RestService.ForGenerated).
+    ```
 
-- **The reason** names the parameter, return type or attribute, and says why Refit cannot generate the request.
-  To flatten a query object means to turn each of its properties into its own `name=value` pair.
-  Refit cannot see the properties of an `object`.
-- **The fix** says what to change so Refit generates the request.
-- **The advice** says whether `Refit.Reflection` can run the method instead.
-  [How to read the advice](#how-to-read-the-advice) covers the three kinds.
+    - **The reason** names the parameter, return type or attribute, and says why Refit cannot generate the request.
+      To flatten a query object means to turn each of its properties into its own `name=value` pair.
+      Refit cannot see the properties of an `object`.
+    - **The fix** says what to change so Refit generates the request.
+    - **The advice** says whether `Refit.Reflection` can run the method instead.
+      [How to read the advice](#how-to-read-the-advice) covers the three kinds.
 
-**3. Change the declaration.** Follow the fix. Here, give `filters` a concrete type.
-`Filter` is a plain class with a `string? Term` property, so Refit can flatten it:
+3. **Change the declaration.** Follow the fix. Here, give `filters` a concrete type.
+    `Filter` is a plain class with a `string? Term` property, so Refit can flatten it:
 
-```csharp
-[Get("/query")]
-Task<string> Search(Filter filters);
-```
+    ```csharp
+    [Get("/query")]
+    Task<string> Search(Filter filters);
+    ```
+///
 
 Build again. The warning is gone, and Refit generates the request.
 

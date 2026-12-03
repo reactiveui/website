@@ -151,154 +151,156 @@ Console.WriteLine(saveCount);
 
 ## Persist every item in a collection
 
-**1. Call `AutoPersistCollection` on the collection.** It applies `AutoPersist` to every item already there, and to
-every item added later, using the same `AutoPersistMetadata`.
+/// steps
+1. **Call `AutoPersistCollection` on the collection.** It applies `AutoPersist` to every item already there, and to
+    every item added later, using the same `AutoPersistMetadata`.
 
-**2. Add items and change them.** Only a change made after an item joins the collection starts its quiet period.
+2. **Add items and change them.** Only a change made after an item joins the collection starts its quiet period.
 
-**3. Read the saves.** Each item saves independently, once it has been quiet for the given interval. The save
-runs on a background thread from `RxSchedulers.TaskpoolScheduler` (see [Scheduling](scheduling.md)), so two items
-can save at the same moment. Anything your save lambda writes to must be safe to use from two threads at once. A `List<T>` is not, and can lose one of two adds
-made at the same time; the example collects the titles in a `ConcurrentQueue<string>` instead.
+3. **Read the saves.** Each item saves independently, once it has been quiet for the given interval. The save
+    runs on a background thread from `RxSchedulers.TaskpoolScheduler` (see [Scheduling](scheduling.md)), so two items
+    can save at the same moment. Anything your save lambda writes to must be safe to use from two threads at once. A `List<T>` is not, and can lose one of two adds
+    made at the same time; the example collects the titles in a `ConcurrentQueue<string>` instead.
 
-```csharp
-ObservableCollection<Note> notes = new();
-AutoPersistHelperMixins.AutoPersistMetadata metadata = AutoPersistHelperMixins.CreateMetadata<Note>();
+    ```csharp
+    ObservableCollection<Note> notes = new();
+    AutoPersistHelperMixins.AutoPersistMetadata metadata = AutoPersistHelperMixins.CreateMetadata<Note>();
 
-// Each note saves on a background thread, so two notes can save at the same moment.
-// A ConcurrentQueue keeps both titles where a List<T> could lose one.
-ConcurrentQueue<string> saved = new();
-using IDisposable subscription = notes.AutoPersistCollection(
-    note =>
-    {
-        saved.Enqueue(note.Title);
-        return Signal.Emit(RxVoid.Default);
-    },
-    metadata,
-    TimeSpan.FromMilliseconds(30));
+    // Each note saves on a background thread, so two notes can save at the same moment.
+    // A ConcurrentQueue keeps both titles where a List<T> could lose one.
+    ConcurrentQueue<string> saved = new();
+    using IDisposable subscription = notes.AutoPersistCollection(
+        note =>
+        {
+            saved.Enqueue(note.Title);
+            return Signal.Emit(RxVoid.Default);
+        },
+        metadata,
+        TimeSpan.FromMilliseconds(30));
 
-Note groceries = new();
-Note chores = new();
-notes.Add(groceries);
-notes.Add(chores);
+    Note groceries = new();
+    Note chores = new();
+    notes.Add(groceries);
+    notes.Add(chores);
 
-// Only a change after the item joins the collection requests a save.
-groceries.Title = "Groceries";
-chores.Title = "Chores";
-await Task.Delay(TimeSpan.FromMilliseconds(100));
+    // Only a change after the item joins the collection requests a save.
+    groceries.Title = "Groceries";
+    chores.Title = "Chores";
+    await Task.Delay(TimeSpan.FromMilliseconds(100));
 
-Console.WriteLine(saved.Count);
-Console.WriteLine(string.Join(", ", saved.Order(StringComparer.Ordinal)));
-```
+    Console.WriteLine(saved.Count);
+    Console.WriteLine(string.Join(", ", saved.Order(StringComparer.Ordinal)));
+    ```
 
-```text
-2
-Chores, Groceries
-```
+    ```text
+    2
+    Chores, Groceries
+    ```
 
-`AutoPersistHelperMixins.CreateMetadata<T>` builds `AutoPersistMetadata` for a type decorated with `[DataContract]`
-and `[DataMember]`, the way `Note` is, without you listing the property names by hand. Like the single-item overloads
-above, a manual save signal forces every item to save, and the interval defaults to three seconds when left out.
+    `AutoPersistHelperMixins.CreateMetadata<T>` builds `AutoPersistMetadata` for a type decorated with `[DataContract]`
+    and `[DataMember]`, the way `Note` is, without you listing the property names by hand. Like the single-item overloads
+    above, a manual save signal forces every item to save, and the interval defaults to three seconds when left out.
 
-```csharp
-ObservableCollection<Note> notes = new() { new Note { Title = "Groceries" } };
-Signal<RxVoid> manualSave = new();
-AutoPersistHelperMixins.AutoPersistMetadata metadata = AutoPersistHelperMixins.CreateMetadata<Note>();
+    ```csharp
+    ObservableCollection<Note> notes = new() { new Note { Title = "Groceries" } };
+    Signal<RxVoid> manualSave = new();
+    AutoPersistHelperMixins.AutoPersistMetadata metadata = AutoPersistHelperMixins.CreateMetadata<Note>();
 
-int saveCount = 0;
-using IDisposable subscription = notes.AutoPersistCollection(
-    _ =>
-    {
-        saveCount++;
-        return Signal.Emit(RxVoid.Default);
-    },
-    manualSave,
-    metadata,
-    TimeSpan.FromMilliseconds(30));
+    int saveCount = 0;
+    using IDisposable subscription = notes.AutoPersistCollection(
+        _ =>
+        {
+            saveCount++;
+            return Signal.Emit(RxVoid.Default);
+        },
+        manualSave,
+        metadata,
+        TimeSpan.FromMilliseconds(30));
 
-manualSave.OnNext(RxVoid.Default);
-await Task.Delay(TimeSpan.FromMilliseconds(60));
+    manualSave.OnNext(RxVoid.Default);
+    await Task.Delay(TimeSpan.FromMilliseconds(60));
 
-Console.WriteLine(saveCount);
-```
+    Console.WriteLine(saveCount);
+    ```
 
-```text
-1
-```
+    ```text
+    1
+    ```
 
-`AutoPersistCollection` also works on a `ReadOnlyObservableCollection<T>`. The view watches the same items, but new
-ones still have to arrive through the writable collection behind it. It also works on any collection that raises
-`INotifyCollectionChanged`, such as a `NoteFeed` backed by a sync client instead of an `ObservableCollection<T>`.
-[Collections](collections.md) covers `ActOnEveryObject`, the operator `AutoPersistCollection` uses internally to
-track items entering and leaving a collection.
+    `AutoPersistCollection` also works on a `ReadOnlyObservableCollection<T>`. The view watches the same items, but new
+    ones still have to arrive through the writable collection behind it. It also works on any collection that raises
+    `INotifyCollectionChanged`, such as a `NoteFeed` backed by a sync client instead of an `ObservableCollection<T>`.
+    [Collections](collections.md) covers `ActOnEveryObject`, the operator `AutoPersistCollection` uses internally to
+    track items entering and leaving a collection.
 
-```csharp
-NoteFeed feed = new();
-Signal<RxVoid> manualSave = new();
-AutoPersistHelperMixins.AutoPersistMetadata metadata = AutoPersistHelperMixins.CreateMetadata<Note>();
+    ```csharp
+    NoteFeed feed = new();
+    Signal<RxVoid> manualSave = new();
+    AutoPersistHelperMixins.AutoPersistMetadata metadata = AutoPersistHelperMixins.CreateMetadata<Note>();
 
-List<string> saved = [];
-using IDisposable subscription = feed.AutoPersistCollection(
-    (Note note) =>
-    {
-        saved.Add(note.Title);
-        return Signal.Emit(RxVoid.Default);
-    },
-    manualSave,
-    metadata,
-    TimeSpan.FromMilliseconds(30));
+    List<string> saved = [];
+    using IDisposable subscription = feed.AutoPersistCollection(
+        (Note note) =>
+        {
+            saved.Add(note.Title);
+            return Signal.Emit(RxVoid.Default);
+        },
+        manualSave,
+        metadata,
+        TimeSpan.FromMilliseconds(30));
 
-Note chores = new();
-feed.Publish(chores);
+    Note chores = new();
+    feed.Publish(chores);
 
-// Only a change after the item joins the feed requests a save.
-chores.Title = "Chores";
-await Task.Delay(TimeSpan.FromMilliseconds(100));
+    // Only a change after the item joins the feed requests a save.
+    chores.Title = "Chores";
+    await Task.Delay(TimeSpan.FromMilliseconds(100));
 
-Console.WriteLine(saved.Count);
-Console.WriteLine(saved[0]);
-```
+    Console.WriteLine(saved.Count);
+    Console.WriteLine(saved[0]);
+    ```
 
-```text
-1
-Chores
-```
+    ```text
+    1
+    Chores
+    ```
 
-A metadata provider computes `AutoPersistMetadata` per item instead of once for the whole collection, for a
-collection whose items are not all the same concrete type. `AutoPersistHelperMixins.CreateMetadataProvider<TItem>`
-builds one that always returns the same metadata, for a collection where every item is `TItem`.
+    A metadata provider computes `AutoPersistMetadata` per item instead of once for the whole collection, for a
+    collection whose items are not all the same concrete type. `AutoPersistHelperMixins.CreateMetadataProvider<TItem>`
+    builds one that always returns the same metadata, for a collection where every item is `TItem`.
 
-```csharp
-NoteFeed feed = new();
-Signal<RxVoid> manualSave = new();
-Func<Note, AutoPersistHelperMixins.AutoPersistMetadata> metadataProvider = AutoPersistHelperMixins.CreateMetadataProvider<Note>();
+    ```csharp
+    NoteFeed feed = new();
+    Signal<RxVoid> manualSave = new();
+    Func<Note, AutoPersistHelperMixins.AutoPersistMetadata> metadataProvider = AutoPersistHelperMixins.CreateMetadataProvider<Note>();
 
-List<string> saved = [];
-using IDisposable subscription = feed.AutoPersistCollection(
-    note =>
-    {
-        saved.Add(note.Title);
-        return Signal.Emit(RxVoid.Default);
-    },
-    manualSave,
-    metadataProvider,
-    TimeSpan.FromMilliseconds(30));
+    List<string> saved = [];
+    using IDisposable subscription = feed.AutoPersistCollection(
+        note =>
+        {
+            saved.Add(note.Title);
+            return Signal.Emit(RxVoid.Default);
+        },
+        manualSave,
+        metadataProvider,
+        TimeSpan.FromMilliseconds(30));
 
-Note chores = new();
-feed.Publish(chores);
+    Note chores = new();
+    feed.Publish(chores);
 
-// Only a change after the item joins the feed requests a save.
-chores.Title = "Chores";
-await Task.Delay(TimeSpan.FromMilliseconds(100));
+    // Only a change after the item joins the feed requests a save.
+    chores.Title = "Chores";
+    await Task.Delay(TimeSpan.FromMilliseconds(100));
 
-Console.WriteLine(saved.Count);
-Console.WriteLine(saved[0]);
-```
+    Console.WriteLine(saved.Count);
+    Console.WriteLine(saved[0]);
+    ```
 
-```text
-1
-Chores
-```
+    ```text
+    1
+    Chores
+    ```
+///
 
 `AutoPersistCollection` follows the same source-collection rule as `AutoPersist`: every overload shown here takes
 `AutoPersistMetadata` or a metadata provider, so it never reflects over an item's type. The overloads that leave
@@ -485,73 +487,75 @@ The examples above drove every lifecycle signal by hand. In an app, a platform p
 `SetupDefaultSuspendResume` connects the resulting signals to a driver: it loads the state once, on the first launch
 or resume, and saves it whenever `ShouldPersistState` fires.
 
-**1. Write a driver against `JsonTypeInfo<T>`.** `FileGameSaveDriver` saves and loads `GameSaveState` as JSON using
-`GameSaveJsonContext`'s source-generated metadata, so it never reflects over the state's shape.
+/// steps
+1. **Write a driver against `JsonTypeInfo<T>`.** `FileGameSaveDriver` saves and loads `GameSaveState` as JSON using
+    `GameSaveJsonContext`'s source-generated metadata, so it never reflects over the state's shape.
 
-**2. Register the driver, or pass it explicitly.** A platform's startup code typically registers its driver once, with
-`AppLocator.CurrentMutable.RegisterConstant<ISuspensionDriver>`, so the no-driver overload of `SetupDefaultSuspendResume`
-can resolve it. A second host that shares the same save file can also pass the driver explicitly.
+2. **Register the driver, or pass it explicitly.** A platform's startup code typically registers its driver once, with
+    `AppLocator.CurrentMutable.RegisterConstant<ISuspensionDriver>`, so the no-driver overload of `SetupDefaultSuspendResume`
+    can resolve it. A second host that shares the same save file can also pass the driver explicitly.
 
-**3. Call `SetupDefaultSuspendResume(typeInfo)`.** `GetAppState` then loads the state (creating it from
-`CreateNewAppStateTyped` if none was saved), and pushing a value into `ShouldPersistState` saves it.
+3. **Call `SetupDefaultSuspendResume(typeInfo)`.** `GetAppState` then loads the state (creating it from
+    `CreateNewAppStateTyped` if none was saved), and pushing a value into `ShouldPersistState` saves it.
 
-```csharp
-string savePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
-FileGameSaveDriver driver = new(savePath);
+    ```csharp
+    string savePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
+    FileGameSaveDriver driver = new(savePath);
 
-// A platform's startup code registers its driver once; SetupDefaultSuspendResume(typeInfo) resolves it from here.
-AppLocator.CurrentMutable.RegisterConstant<ISuspensionDriver>(driver);
-```
+    // A platform's startup code registers its driver once; SetupDefaultSuspendResume(typeInfo) resolves it from here.
+    AppLocator.CurrentMutable.RegisterConstant<ISuspensionDriver>(driver);
+    ```
 
-```csharp
-using SuspensionHost<GameSaveState> resolvedHost = new()
-{
-    CreateNewAppStateTyped = static () => new GameSaveState(Level: 1, Score: 0),
-    IsLaunchingNew = Signal.Emit(RxVoid.Default),
-    IsResuming = Signal.Silent<RxVoid>(),
-    ShouldInvalidateState = Signal.Silent<RxVoid>(),
-};
+    ```csharp
+    using SuspensionHost<GameSaveState> resolvedHost = new()
+    {
+        CreateNewAppStateTyped = static () => new GameSaveState(Level: 1, Score: 0),
+        IsLaunchingNew = Signal.Emit(RxVoid.Default),
+        IsResuming = Signal.Silent<RxVoid>(),
+        ShouldInvalidateState = Signal.Silent<RxVoid>(),
+    };
 
-Signal<IDisposable> resolvedPersist = new();
-resolvedHost.ShouldPersistState = resolvedPersist;
+    Signal<IDisposable> resolvedPersist = new();
+    resolvedHost.ShouldPersistState = resolvedPersist;
 
-using IDisposable resolvedSubscription = resolvedHost.SetupDefaultSuspendResume(GameSaveJsonContext.Default.GameSaveState);
+    using IDisposable resolvedSubscription = resolvedHost.SetupDefaultSuspendResume(GameSaveJsonContext.Default.GameSaveState);
 
-GameSaveState loaded = resolvedHost.GetAppState();
-Console.WriteLine(loaded.Level);
+    GameSaveState loaded = resolvedHost.GetAppState();
+    Console.WriteLine(loaded.Level);
 
-List<GameSaveState> observedStates = [];
-using IDisposable observeSubscription = resolvedHost.ObserveAppState().Subscribe(observedStates.Add);
+    List<GameSaveState> observedStates = [];
+    using IDisposable observeSubscription = resolvedHost.ObserveAppState().Subscribe(observedStates.Add);
 
-resolvedHost.AppStateValue = loaded with { Score = 250 };
-resolvedPersist.OnNext(new ActionDisposable(static () => { }));
-```
+    resolvedHost.AppStateValue = loaded with { Score = 250 };
+    resolvedPersist.OnNext(new ActionDisposable(static () => { }));
+    ```
 
-```csharp
-using SuspensionHost<GameSaveState> explicitHost = new()
-{
-    AppStateValue = new GameSaveState(Level: 9, Score: 0),
-    IsLaunchingNew = Signal.Silent<RxVoid>(),
-    IsResuming = Signal.Silent<RxVoid>(),
-    ShouldInvalidateState = Signal.Silent<RxVoid>(),
-};
+    ```csharp
+    using SuspensionHost<GameSaveState> explicitHost = new()
+    {
+        AppStateValue = new GameSaveState(Level: 9, Score: 0),
+        IsLaunchingNew = Signal.Silent<RxVoid>(),
+        IsResuming = Signal.Silent<RxVoid>(),
+        ShouldInvalidateState = Signal.Silent<RxVoid>(),
+    };
 
-Signal<IDisposable> explicitPersist = new();
-explicitHost.ShouldPersistState = explicitPersist;
+    Signal<IDisposable> explicitPersist = new();
+    explicitHost.ShouldPersistState = explicitPersist;
 
-using IDisposable explicitSubscription = explicitHost.SetupDefaultSuspendResume(GameSaveJsonContext.Default.GameSaveState, driver);
+    using IDisposable explicitSubscription = explicitHost.SetupDefaultSuspendResume(GameSaveJsonContext.Default.GameSaveState, driver);
 
-explicitPersist.OnNext(new ActionDisposable(static () => { }));
-```
+    explicitPersist.OnNext(new ActionDisposable(static () => { }));
+    ```
 
-```csharp
-Console.WriteLine(observedStates.Count);
-```
+    ```csharp
+    Console.WriteLine(observedStates.Count);
+    ```
 
-```text
-1
-2
-```
+    ```text
+    1
+    2
+    ```
+///
 
 `GetAppState` is the typed counterpart to reading `AppState` and casting it yourself. `ObserveAppState` reports the
 current state immediately, then every later assignment; here it reports the one assignment made after the first

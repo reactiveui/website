@@ -20,52 +20,54 @@ using ReactiveUI.Primitives.Signals;
 You are writing a chat window. New messages arrive from the network, and two parts of your app need them: the
 screen and a log.
 
-**1. Create the signal.**
+/// steps
+1. **Create the signal.**
 
-```csharp
-var messages = new Signal<string>();
-```
+    ```csharp
+    var messages = new Signal<string>();
+    ```
 
-**2. Subscribe both listeners.** The log also watches for the chat closing.
+2. **Subscribe both listeners.** The log also watches for the chat closing.
 
-```csharp
-IDisposable screen = messages.Subscribe(m => Console.WriteLine($"screen: {m}"));
+    ```csharp
+    IDisposable screen = messages.Subscribe(m => Console.WriteLine($"screen: {m}"));
 
-IDisposable log = messages.Subscribe(
-    m => Console.WriteLine($"log:    {m}"),
-    () => Console.WriteLine("log:    chat closed"));
-```
+    IDisposable log = messages.Subscribe(
+        m => Console.WriteLine($"log:    {m}"),
+        () => Console.WriteLine("log:    chat closed"));
+    ```
 
-**3. Push messages in.** Each one reaches both listeners, in the order they subscribed.
+3. **Push messages in.** Each one reaches both listeners, in the order they subscribed.
 
-```csharp
-messages.OnNext("hello");
-messages.OnNext("how are you?");
-```
+    ```csharp
+    messages.OnNext("hello");
+    messages.OnNext("how are you?");
+    ```
 
-**4. Let one listener go.** Disposing a subscription removes that listener. The rest carry on.
+4. **Let one listener go.** Disposing a subscription removes that listener. The rest carry on.
 
-```csharp
-screen.Dispose();
-messages.OnNext("anyone there?");
-```
+    ```csharp
+    screen.Dispose();
+    messages.OnNext("anyone there?");
+    ```
 
-**5. Close the chat.**
+5. **Close the chat.**
 
-```csharp
-messages.OnCompleted();
-```
+    ```csharp
+    messages.OnCompleted();
+    ```
 
-Output, for all five steps:
+    Output, for all five steps:
 
-```text
-screen: hello
-log:    hello
-screen: how are you?
-log:    how are you?
-log:    anyone there?
-log:    chat closed
-```
+    ```text
+    screen: hello
+    log:    hello
+    screen: how are you?
+    log:    how are you?
+    log:    anyone there?
+    log:    chat closed
+    ```
+///
 
 After `screen.Dispose()`, only the log received `anyone there?`.
 

@@ -15,82 +15,84 @@ ReactiveUI 24.4 and later bring ReactiveUI.SourceGenerators 4.0.0 with them. The
 
 ## Write your first view model
 
-**1. Install the ReactiveUI package for your UI framework.** A class library that holds only view models installs
-`ReactiveUI`. The [installation guide](../reactiveui/getting-started/installation/index.md) lists the package for each
-platform.
+/// steps
+1. **Install the ReactiveUI package for your UI framework.** A class library that holds only view models installs
+    `ReactiveUI`. The [installation guide](../reactiveui/getting-started/installation/index.md) lists the package for each
+    platform.
 
-```bash
-dotnet add package ReactiveUI
-```
+    ```bash
+    dotnet add package ReactiveUI
+    ```
 
-**2. Declare the view model as a `partial` class and mark its members.** Add `using ReactiveUI.SourceGenerators;` to
-each file that uses the attributes. Declare each property as `partial` with an empty `get` and `set`.
+2. **Declare the view model as a `partial` class and mark its members.** Add `using ReactiveUI.SourceGenerators;` to
+    each file that uses the attributes. Declare each property as `partial` with an empty `get` and `set`.
 
-```csharp
-using ReactiveUI;
-using ReactiveUI.SourceGenerators;
+    ```csharp
+    using ReactiveUI;
+    using ReactiveUI.SourceGenerators;
 
-public partial class LoginViewModel : ReactiveObject
-{
-    private readonly IObservable<bool> _canLogIn;
-
-    public LoginViewModel()
+    public partial class LoginViewModel : ReactiveObject
     {
-        _canLogIn = this.WhenAnyValue(
-            static x => x.UserName,
-            static x => x.Password,
-            static (userName, password) => userName.Length > 0 && password.Length > 0);
+        private readonly IObservable<bool> _canLogIn;
 
-        _isValidHelper = _canLogIn.ToProperty(this, static x => x.IsValid);
+        public LoginViewModel()
+        {
+            _canLogIn = this.WhenAnyValue(
+                static x => x.UserName,
+                static x => x.Password,
+                static (userName, password) => userName.Length > 0 && password.Length > 0);
+
+            _isValidHelper = _canLogIn.ToProperty(this, static x => x.IsValid);
+        }
+
+        [Reactive]
+        public partial string UserName { get; set; } = string.Empty;
+
+        [Reactive]
+        public partial string Password { get; set; } = string.Empty;
+
+        [ObservableAsProperty]
+        public partial bool IsValid { get; }
+
+        [ReactiveCommand(CanExecute = nameof(_canLogIn))]
+        private async Task<bool> LogInAsync(CancellationToken cancellationToken)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+            return Password == "secret";
+        }
     }
+    ```
 
-    [Reactive]
-    public partial string UserName { get; set; } = string.Empty;
+    `WhenAnyValue` returns a **stream**, an `IObservable<T>` that emits a new value each time either property changes.
+    [Observing](../binding/observing.md) covers it.
 
-    [Reactive]
-    public partial string Password { get; set; } = string.Empty;
+3. **Build.** The generators write the rest of the class:
 
-    [ObservableAsProperty]
-    public partial bool IsValid { get; }
+    - The bodies of `UserName` and `Password`. Setting either one raises the change notification, but only when the value
+      changes.
+    - The body of `IsValid` and its `_isValidHelper` field. `ToProperty` keeps `IsValid` equal to the latest value of
+      `_canLogIn`. `[ObservableAsProperty]` comes from [ReactiveUI.Binding](../binding/properties.md), which ReactiveUI
+      also brings.
+    - A `LogInCommand` property. It holds a **command**, an `ICommand` that also reports each result as a stream. The
+      command runs `LogInAsync`, and it is enabled only while `_canLogIn` emits `true`. The generator drops the `Async`
+      suffix from the name.
 
-    [ReactiveCommand(CanExecute = nameof(_canLogIn))]
-    private async Task<bool> LogInAsync(CancellationToken cancellationToken)
-    {
-        await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-        return Password == "secret";
-    }
-}
-```
+4. **Use the generated members.** They are ordinary properties, so your code and your tests read and set them
+    directly.
 
-`WhenAnyValue` returns a **stream**, an `IObservable<T>` that emits a new value each time either property changes.
-[Observing](../binding/observing.md) covers it.
+    ```csharp
+    var login = new LoginViewModel();
+    Console.WriteLine(login.IsValid);
+    login.UserName = "ada";
+    login.Password = "secret";
+    Console.WriteLine(login.IsValid);
+    ```
 
-**3. Build.** The generators write the rest of the class:
-
-- The bodies of `UserName` and `Password`. Setting either one raises the change notification, but only when the value
-  changes.
-- The body of `IsValid` and its `_isValidHelper` field. `ToProperty` keeps `IsValid` equal to the latest value of
-  `_canLogIn`. `[ObservableAsProperty]` comes from [ReactiveUI.Binding](../binding/properties.md), which ReactiveUI
-  also brings.
-- A `LogInCommand` property. It holds a **command**, an `ICommand` that also reports each result as a stream. The
-  command runs `LogInAsync`, and it is enabled only while `_canLogIn` emits `true`. The generator drops the `Async`
-  suffix from the name.
-
-**4. Use the generated members.** They are ordinary properties, so your code and your tests read and set them
-directly.
-
-```csharp
-var login = new LoginViewModel();
-Console.WriteLine(login.IsValid);
-login.UserName = "ada";
-login.Password = "secret";
-Console.WriteLine(login.IsValid);
-```
-
-```text
-False
-True
-```
+    ```text
+    False
+    True
+    ```
+///
 
 Bind the properties and the command to your view with `Bind` and `BindCommand`.
 [Data binding](../reactiveui/handbook/data-binding/index.md) shows how.

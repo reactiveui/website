@@ -19,48 +19,50 @@ using ReactiveUI.Primitives.Signals;
 
 You read a temperature sensor. The sensor sometimes drops off the network partway through.
 
-**1. Start with a stream that fails partway.** `Concat` runs the second stream after the first. Here the second
-one fails straight away, which stands in for the sensor dropping off.
+/// steps
+1. **Start with a stream that fails partway.** `Concat` runs the second stream after the first. Here the second
+    one fails straight away, which stands in for the sensor dropping off.
 
-```csharp
-IObservable<int> readings = Signal.Range(20, 2)
-    .Concat(Signal.Fail<int>(new InvalidOperationException("sensor lost")));
-```
+    ```csharp
+    IObservable<int> readings = Signal.Range(20, 2)
+        .Concat(Signal.Fail<int>(new InvalidOperationException("sensor lost")));
+    ```
 
-**2. See what happens with no error handling.**
+2. **See what happens with no error handling.**
 
-```csharp
-readings.Subscribe(
-    x => Console.WriteLine(x),
-    error => Console.WriteLine($"failed: {error.Message}"));
-```
+    ```csharp
+    readings.Subscribe(
+        x => Console.WriteLine(x),
+        error => Console.WriteLine($"failed: {error.Message}"));
+    ```
 
-Output:
+    Output:
 
-```text
-20
-21
-failed: sensor lost
-```
+    ```text
+    20
+    21
+    failed: sensor lost
+    ```
 
-The stream sent two readings, then failed. Nothing more arrives after a failure.
+    The stream sent two readings, then failed. Nothing more arrives after a failure.
 
-**3. Recover from the failure.** `Recover` catches the error and switches to a stream you build. Here it sends
-the last reading you trust.
+3. **Recover from the failure.** `Recover` catches the error and switches to a stream you build. Here it sends
+    the last reading you trust.
 
-```csharp
-readings.Recover(error => Signal.Emit(19))
-        .Subscribe(x => Console.WriteLine(x), () => Console.WriteLine("done"));
-```
+    ```csharp
+    readings.Recover(error => Signal.Emit(19))
+            .Subscribe(x => Console.WriteLine(x), () => Console.WriteLine("done"));
+    ```
 
-Output:
+    Output:
 
-```text
-20
-21
-19
-done
-```
+    ```text
+    20
+    21
+    19
+    done
+    ```
+///
 
 Your subscriber never saw the error. It saw two real readings, then the fallback, then a normal completion.
 

@@ -29,28 +29,30 @@ public sealed class PersonViewModel : ReactiveObject
 }
 ```
 
-**1. Ask for the properties you care about.** Give `WhenAnyValue` one lambda per property, and a last lambda that
-combines their values.
+/// steps
+1. **Ask for the properties you care about.** Give `WhenAnyValue` one lambda per property, and a last lambda that
+    combines their values.
 
-**2. Subscribe.** Your callback runs with the current value straight away, then again after every change.
+2. **Subscribe.** Your callback runs with the current value straight away, then again after every change.
 
-```csharp
-var person = new PersonViewModel();
+    ```csharp
+    var person = new PersonViewModel();
 
-person.WhenAnyValue(x => x.FirstName, x => x.LastName, (first, last) => $"{first} {last}")
-      .Subscribe(fullName => Console.WriteLine(fullName));
+    person.WhenAnyValue(x => x.FirstName, x => x.LastName, (first, last) => $"{first} {last}")
+          .Subscribe(fullName => Console.WriteLine(fullName));
 
-person.FirstName = "Ada";
-person.LastName = "Lovelace";
-```
+    person.FirstName = "Ada";
+    person.LastName = "Lovelace";
+    ```
 
-Output, where the first line is a single space:
+    Output, where the first line is a single space:
 
-```text
- 
-Ada 
-Ada Lovelace
-```
+    ```text
+     
+    Ada 
+    Ada Lovelace
+    ```
+///
 
 ## Other places streams come from
 

@@ -15,40 +15,42 @@ and custom parts, including which streams your app must keep open.
 
 ## Send a file and text together
 
-**1. Put `[Multipart]` on the HTTP method.** It selects `multipart/form-data` content.
-The boundary is the text that separates the parts in the HTTP body.
-The default is `----MyGreatBoundary`. `[Multipart("report-boundary")]` supplies your own.
-The boundary must meet the HTTP content parser's rules; the attribute does not validate it.
+/// steps
+1. **Put `[Multipart]` on the HTTP method.** It selects `multipart/form-data` content.
+    The boundary is the text that separates the parts in the HTTP body.
+    The default is `----MyGreatBoundary`. `[Multipart("report-boundary")]` supplies your own.
+    The boundary must meet the HTTP content parser's rules; the attribute does not validate it.
 
-**2. Choose a part wrapper.** `StreamPart` uses a stream you own.
-`ByteArrayPart` uses bytes already in memory. `FileInfoPart` opens a local file when the content is created.
-Each constructor takes `(value, fileName, contentType = null, name = null)`.
-The file name is the name sent to the service; it need not be a local path.
+2. **Choose a part wrapper.** `StreamPart` uses a stream you own.
+    `ByteArrayPart` uses bytes already in memory. `FileInfoPart` opens a local file when the content is created.
+    Each constructor takes `(value, fileName, contentType = null, name = null)`.
+    The file name is the name sent to the service; it need not be a local path.
 
-**3. Declare the method.** `UploadAsync` sends a file and a title.
-The `[Query]` parameter stays in the URL rather than becoming another body part.
+3. **Declare the method.** `UploadAsync` sends a file and a title.
+    The `[Query]` parameter stays in the URL rather than becoming another body part.
 
-```csharp
-internal interface IMultipartApi
-{
-    [Multipart]
-    [Post("/upload")]
-    Task<HttpResponseMessage> UploadAsync([AliasAs("file")] StreamPart file, string title, [Query] string mode);
-}
-```
+    ```csharp
+    internal interface IMultipartApi
+    {
+        [Multipart]
+        [Post("/upload")]
+        Task<HttpResponseMessage> UploadAsync([AliasAs("file")] StreamPart file, string title, [Query] string mode);
+    }
+    ```
 
-**4. Make the call.** Create the client with your `httpClient` and `settings`, then pass the parts.
+4. **Make the call.** Create the client with your `httpClient` and `settings`, then pass the parts.
 
-```csharp
-IMultipartApi api = RestService.ForGenerated<IMultipartApi>(httpClient, settings);
+    ```csharp
+    IMultipartApi api = RestService.ForGenerated<IMultipartApi>(httpClient, settings);
 
-await using MemoryStream stream = new("Quarterly totals"u8.ToArray());
-StreamPart file = new(stream, "report.txt", "text/plain");
-using HttpResponseMessage reply = await api.UploadAsync(file, "Annual report", "preview");
-// POST /upload?mode=preview
-// part "file": file name "report.txt", text/plain, "Quarterly totals"
-// part "title": "Annual report"
-```
+    await using MemoryStream stream = new("Quarterly totals"u8.ToArray());
+    StreamPart file = new(stream, "report.txt", "text/plain");
+    using HttpResponseMessage reply = await api.UploadAsync(file, "Annual report", "preview");
+    // POST /upload?mode=preview
+    // part "file": file name "report.txt", text/plain, "Quarterly totals"
+    // part "title": "Annual report"
+    ```
+///
 
 The generator builds multipart methods inline, so they need no runtime reflection.
 Refit leaves `stream` open. The `await using` declaration disposes it.

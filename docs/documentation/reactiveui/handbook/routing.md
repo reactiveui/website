@@ -20,66 +20,68 @@ The main `ReactiveUI` package carries every routing type. It also ships as `Reac
 
 ## Navigate and go back
 
-**1. Define a page.** A page implements `IRoutableViewModel`. `TodoListPage` lists to-do items and its `Open` command navigates to a page for one of them, through the `HostScreen`'s router.
+/// steps
+1. **Define a page.** A page implements `IRoutableViewModel`. `TodoListPage` lists to-do items and its `Open` command navigates to a page for one of them, through the `HostScreen`'s router.
 
-```csharp
-public sealed class TodoListPage : ReactiveObject, IRoutableViewModel
-{
-    public TodoListPage(IScreen hostScreen, IReadOnlyList<TodoItem> items)
+    ```csharp
+    public sealed class TodoListPage : ReactiveObject, IRoutableViewModel
     {
-        HostScreen = hostScreen;
-        Items = items;
-        Open = ReactiveCommand.CreateFromObservable<TodoItem, IRoutableViewModel>(
-            item => HostScreen.Router.Navigate.Execute(new TodoDetailPage(HostScreen, item)));
+        public TodoListPage(IScreen hostScreen, IReadOnlyList<TodoItem> items)
+        {
+            HostScreen = hostScreen;
+            Items = items;
+            Open = ReactiveCommand.CreateFromObservable<TodoItem, IRoutableViewModel>(
+                item => HostScreen.Router.Navigate.Execute(new TodoDetailPage(HostScreen, item)));
+        }
+
+        public string UrlPathSegment => "todos";
+
+        public IScreen HostScreen { get; }
+
+        public IReadOnlyList<TodoItem> Items { get; }
+
+        public ReactiveCommand<TodoItem, IRoutableViewModel> Open { get; }
     }
+    ```
 
-    public string UrlPathSegment => "todos";
+2. **Give the app a screen.** `AppShell` implements `IScreen`. Its `Router` is the `RoutingState` every page navigates through.
 
-    public IScreen HostScreen { get; }
-
-    public IReadOnlyList<TodoItem> Items { get; }
-
-    public ReactiveCommand<TodoItem, IRoutableViewModel> Open { get; }
-}
-```
-
-**2. Give the app a screen.** `AppShell` implements `IScreen`. Its `Router` is the `RoutingState` every page navigates through.
-
-```csharp
-public sealed class AppShell : ReactiveObject, IScreen
-{
-    public AppShell()
-        : this(new RoutingState())
+    ```csharp
+    public sealed class AppShell : ReactiveObject, IScreen
     {
+        public AppShell()
+            : this(new RoutingState())
+        {
+        }
+
+        public AppShell(RoutingState router) => Router = router;
+
+        public RoutingState Router { get; }
     }
+    ```
 
-    public AppShell(RoutingState router) => Router = router;
+3. **Navigate, then navigate back.** Navigating pushes a page and going back pops it; the stack reads like the path in a browser. `list.Open.Execute(...)` calls `Navigate.Execute` internally, as shown above; `NavigateBack.Execute` needs no argument because it always removes the top of the stack.
 
-    public RoutingState Router { get; }
-}
-```
+    ```csharp
+    AppShell shell = new();
+    TodoListPage list = await OpenListAsync(shell);
 
-**3. Navigate, then navigate back.** Navigating pushes a page and going back pops it; the stack reads like the path in a browser. `list.Open.Execute(...)` calls `Navigate.Execute` internally, as shown above; `NavigateBack.Execute` needs no argument because it always removes the top of the stack.
+    _ = await list.Open.Execute(list.Items[0]);
+    Console.WriteLine(Path(shell));
 
-```csharp
-AppShell shell = new();
-TodoListPage list = await OpenListAsync(shell);
+    _ = await shell.Router.NavigateBack.Execute();
+    Console.WriteLine(Path(shell));
 
-_ = await list.Open.Execute(list.Items[0]);
-Console.WriteLine(Path(shell));
+    // Output:
+    // todos > todos/1
+    // todos
+    ```
 
-_ = await shell.Router.NavigateBack.Execute();
-Console.WriteLine(Path(shell));
-
-// Output:
-// todos > todos/1
-// todos
-```
-
-```text
-todos > todos/1
-todos
-```
+    ```text
+    todos > todos/1
+    todos
+    ```
+///
 
 `Path` joins `NavigationStack`'s `UrlPathSegment` values with `" > "`, oldest first, so you can see the whole stack at a glance. `OpenListAsync` is a helper in the example that seeds a list of to-do items and calls `shell.Router.Navigate.Execute(list)` to put the list page on the stack.
 

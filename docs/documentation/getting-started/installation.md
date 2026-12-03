@@ -145,19 +145,18 @@ scope, so your calls stop compiling.
 
 This solution keeps its view models in a class library and has one app project per platform:
 
-```text
-.
-├── MyApp.Core (class library)
-│   └── ReactiveUI
-├── MyApp.Wpf
-│   └── ReactiveUI.WPF
-├── MyApp.Maui
-│   └── ReactiveUI.Maui
-├── MyApp.Avalonia
-│   └── ReactiveUI.Avalonia
-└── MyApp.Tests
-    └── ReactiveUI.Testing
-```
+/// file-tree
+- MyApp.Core (class library)
+  - ReactiveUI
+- MyApp.Wpf
+  - ReactiveUI.WPF
+- MyApp.Maui
+  - ReactiveUI.Maui
+- MyApp.Avalonia
+  - ReactiveUI.Avalonia
+- MyApp.Tests
+  - ReactiveUI.Testing
+///
 
 ## Supported frameworks
 

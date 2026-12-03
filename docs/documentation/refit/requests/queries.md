@@ -22,44 +22,46 @@ Keep names in `AliasAs` and use `Query` for formatting or flattening.
 
 ## Build a search request
 
-**1. Describe the query inputs.** `SearchAsync` keeps the fixed query `active=true` from its route.
-`AliasAs` gives `name` the service name `q`. Refit appends `page` and leaves out a null `city`.
-The other methods below show the query shapes used later on this page.
+/// steps
+1. **Describe the query inputs.** `SearchAsync` keeps the fixed query `active=true` from its route.
+    `AliasAs` gives `name` the service name `q`. Refit appends `page` and leaves out a null `city`.
+    The other methods below show the query shapes used later on this page.
 
-```csharp
-internal interface IQueryApi
-{
-    [Get("/people?active=true")]
-    Task<HttpRequestMessage> SearchAsync([AliasAs("q")] string name, int page, string? city);
+    ```csharp
+    internal interface IQueryApi
+    {
+        [Get("/people?active=true")]
+        Task<HttpRequestMessage> SearchAsync([AliasAs("q")] string name, int page, string? city);
 
-    [Get("/people")]
-    Task<HttpRequestMessage> FilterAsync([Query(".", "filter")] SearchFilter filter);
+        [Get("/people")]
+        Task<HttpRequestMessage> FilterAsync([Query(".", "filter")] SearchFilter filter);
 
-    [Get("/people")]
-    Task<HttpRequestMessage> CollectionsAsync([Query(CollectionFormat.Multi)] int[] ids, [Query(CollectionFormat.Csv)] string[] tags, [Query(CollectionFormat.Indexed)] List<Person> people);
+        [Get("/people")]
+        Task<HttpRequestMessage> CollectionsAsync([Query(CollectionFormat.Multi)] int[] ids, [Query(CollectionFormat.Csv)] string[] tags, [Query(CollectionFormat.Indexed)] List<Person> people);
 
-    [Get("/people")]
-    Task<HttpRequestMessage> FlagsAsync([QueryName] string?[] flags, [AliasAs("q")] [Encoded] string encoded);
+        [Get("/people")]
+        Task<HttpRequestMessage> FlagsAsync([QueryName] string?[] flags, [AliasAs("q")] [Encoded] string encoded);
 
-    [Get("/people")]
-    [QueryUriFormat(UriFormat.Unescaped)]
-    Task<HttpRequestMessage> UnescapedAsync(string q);
+        [Get("/people")]
+        [QueryUriFormat(UriFormat.Unescaped)]
+        Task<HttpRequestMessage> UnescapedAsync(string q);
 
-    [Get("/people")]
-    Task<HttpRequestMessage> JsonNamesAsync([Query] JsonNamedValue value);
-}
-```
+        [Get("/people")]
+        Task<HttpRequestMessage> JsonNamesAsync([Query] JsonNamedValue value);
+    }
+    ```
 
-**2. Create the generated client.** Use the shared client setup from [the first request](../index.md#your-first-request).
-The example creates `api` with `RestService.ForGenerated<IQueryApi>(httpClient)`.
+2. **Create the generated client.** Use the shared client setup from [the first request](../index.md#your-first-request).
+    The example creates `api` with `RestService.ForGenerated<IQueryApi>(httpClient)`.
 
-**3. Inspect the query text.** This return type builds a request without sending it.
-Refit escapes the space in the name as `%20`.
+3. **Inspect the query text.** This return type builds a request without sending it.
+    Refit escapes the space in the name as `%20`.
 
-```csharp
-using HttpRequestMessage search = await api.SearchAsync("Ada Lovelace", 1, null);
-Console.WriteLine(search.RequestUri); // /people?active=true&q=Ada%20Lovelace&page=1
-```
+    ```csharp
+    using HttpRequestMessage search = await api.SearchAsync("Ada Lovelace", 1, null);
+    Console.WriteLine(search.RequestUri); // /people?active=true&q=Ada%20Lovelace&page=1
+    ```
+///
 
 Run the complete [query example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Queries/Queries.cs)
 to check the scalar, object, collection, flag and URI-format URLs. The [query-options example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Queries/QueryOptions.cs)

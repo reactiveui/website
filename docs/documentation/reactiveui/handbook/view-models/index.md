@@ -46,46 +46,48 @@ is shown or hidden; [Activation](../when-activated.md) covers that lifecycle.
 
 ## Write a property the view can bind to
 
-**1. Derive from `ReactiveObject`.** `TodoListViewModel`, the example view model on this page, drives a to-do list
-screen: a title box for a new item, a filter box, and the list of items that match it.
+/// steps
+1. **Derive from `ReactiveObject`.** `TodoListViewModel`, the example view model on this page, drives a to-do list
+    screen: a title box for a new item, a filter box, and the list of items that match it.
 
-**2. Give a read-write property a setter that calls `RaiseAndSetIfChanged`.** Write every settable property this
-way: it sets the backing field and raises the change notification, but only when the value actually changes.
+2. **Give a read-write property a setter that calls `RaiseAndSetIfChanged`.** Write every settable property this
+    way: it sets the backing field and raises the change notification, but only when the value actually changes.
 
-```csharp
-public string NewTitle
-{
-    get;
-    set => this.RaiseAndSetIfChanged(ref field, value);
-} = string.Empty;
-```
-
-**3. Subscribe, then change the property.** This test creates the view model, counts how many times `NewTitle`
-raises its change, then sets it three times, twice with the same value.
-
-```csharp
-using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
-int raised = 0;
-viewModel.PropertyChanged += (_, e) =>
-{
-    if (e.PropertyName != nameof(TodoListViewModel.NewTitle))
+    ```csharp
+    public string NewTitle
     {
-        return;
-    }
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = string.Empty;
+    ```
 
-    raised++;
-};
+3. **Subscribe, then change the property.** This test creates the view model, counts how many times `NewTitle`
+    raises its change, then sets it three times, twice with the same value.
 
-viewModel.NewTitle = GroceriesTitle;
-viewModel.NewTitle = GroceriesTitle;
-viewModel.NewTitle = DentistTitle;
+    ```csharp
+    using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
+    int raised = 0;
+    viewModel.PropertyChanged += (_, e) =>
+    {
+        if (e.PropertyName != nameof(TodoListViewModel.NewTitle))
+        {
+            return;
+        }
 
-Console.WriteLine(raised);
-```
+        raised++;
+    };
 
-```text
-2
-```
+    viewModel.NewTitle = GroceriesTitle;
+    viewModel.NewTitle = GroceriesTitle;
+    viewModel.NewTitle = DentistTitle;
+
+    Console.WriteLine(raised);
+    ```
+
+    ```text
+    2
+    ```
+///
 
 The second assignment sets the value the property already holds, so `RaiseAndSetIfChanged` raises nothing for it;
 only two of the three assignments raise a notification. [Reactive Object](reactive-object.md) covers

@@ -10,29 +10,31 @@ while the first run is still going.
 
 ## Let the command do the work
 
-**1. Create the command with `ReactiveCommand.CreateFromTask`.** Pass the async method directly, so the command's
-own action is the work, not a wrapper around it.
+/// steps
+1. **Create the command with `ReactiveCommand.CreateFromTask`.** Pass the async method directly, so the command's
+    own action is the work, not a wrapper around it.
 
-```csharp
-using ReactiveCommand<RxVoid, RxVoid> submit = ReactiveCommand.CreateFromTask(SubmitGradesAsync);
-using IDisposable errorSubscription = submit.ThrownExceptions.Subscribe(static ex => Console.WriteLine($"error: {ex.Message}"));
+    ```csharp
+    using ReactiveCommand<RxVoid, RxVoid> submit = ReactiveCommand.CreateFromTask(SubmitGradesAsync);
+    using IDisposable errorSubscription = submit.ThrownExceptions.Subscribe(static ex => Console.WriteLine($"error: {ex.Message}"));
 
-using IDisposable executeSubscription = submit.Execute().Subscribe(static _ => { });
-bool executingRightAfterTheClick = await submit.IsExecuting.FirstAsync();
-await Task.Delay(50);
+    using IDisposable executeSubscription = submit.Execute().Subscribe(static _ => { });
+    bool executingRightAfterTheClick = await submit.IsExecuting.FirstAsync();
+    await Task.Delay(50);
 
-Console.WriteLine(executingRightAfterTheClick);
-Console.WriteLine(Volatile.Read(ref _submitCount));
-```
+    Console.WriteLine(executingRightAfterTheClick);
+    Console.WriteLine(Volatile.Read(ref _submitCount));
+    ```
 
-```text
-True
-1
-```
+    ```text
+    True
+    1
+    ```
 
-**2. Read `IsExecuting`.** It reads `true` right after the click, because the command's action, `SubmitGradesAsync`,
-is still running. `ThrownExceptions` is ready to catch anything that method throws, and `CanExecute` reads `false`
-while it runs, so a second click before the first finishes does nothing.
+2. **Read `IsExecuting`.** It reads `true` right after the click, because the command's action, `SubmitGradesAsync`,
+    is still running. `ThrownExceptions` is ready to catch anything that method throws, and `CanExecute` reads `false`
+    while it runs, so a second click before the first finishes does nothing.
+///
 
 ## What goes wrong with Subscribe
 
