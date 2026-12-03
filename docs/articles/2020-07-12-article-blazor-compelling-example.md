@@ -18,7 +18,7 @@ For me, the big seller is that you've already got a WPF or Xamarin or WinForms a
   
 The ReactiveUI website Getting Started section links a [Compelling Example](../documentation/reactiveui/getting-started/compelling-example.md), a simple Nuget browser that you can build very quickly with copypasta.  
 
-<img src="https://i.imgur.com/GoczlPS.png" align="center" alt="img"/>
+![The NuGet Browser sample app listing search results for Microsoft packages](https://i.imgur.com/GoczlPS.png "The NuGet Browser sample app listing search results for Microsoft packages")
 
 As you can see, it has text input, it does pipelines, it has data, it has views and viewmodels.... Why not, I thought? What are the steps?  
   
@@ -32,7 +32,7 @@ I used Blazor AspNetCore Hosted for reasons which I hope will become clear later
   
 Here's the project structure :  
   
-<img src="https://i.imgur.com/BCf0xvv.png" align="center" alt="img"/>  
+![The CompellingExample solution with its core, Blazor client, Blazor server, shared and view model projects](https://i.imgur.com/BCf0xvv.png "The CompellingExample solution with its core, Blazor client, Blazor server, shared and view model projects")  
   
 Yes, I could have put the viewmodels in CompellingExample.Blazor.Shared but they contain no Blazor code and apply to the original WPF project too, so I didn't.  You can throw eggs at me later.  Let's move on.  
   

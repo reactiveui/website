@@ -20,51 +20,53 @@ other common paging styles, and how to write the loop yourself when they do not.
 
 ## Read every item
 
-**1. Declare the method.** Return `PagedEnumerable<TPage, TItem>`. Add `[Paged]` to say where the next
-token is on a page, and add `[PageToken]` to the parameter that carries the token in a request.
+/// steps
+1. **Declare the method.** Return `PagedEnumerable<TPage, TItem>`. Add `[Paged]` to say where the next
+    token is on a page, and add `[PageToken]` to the parameter that carries the token in a request.
 
-```csharp
-internal interface IS3Api
-{
-    [Get("/{bucket}?list-type=2")]
-    [Paged(Next = nameof(ListBucketResult.NextContinuationToken))]
-    PagedEnumerable<ListBucketResult, S3Object> ListObjects(
-        string bucket,
-        string? prefix,
-        [AliasAs("max-keys")] int maxKeys,
-        [PageToken] [AliasAs("continuation-token")] string? continuationToken = null);
-}
-```
+    ```csharp
+    internal interface IS3Api
+    {
+        [Get("/{bucket}?list-type=2")]
+        [Paged(Next = nameof(ListBucketResult.NextContinuationToken))]
+        PagedEnumerable<ListBucketResult, S3Object> ListObjects(
+            string bucket,
+            string? prefix,
+            [AliasAs("max-keys")] int maxKeys,
+            [PageToken] [AliasAs("continuation-token")] string? continuationToken = null);
+    }
+    ```
 
-The token parameter binds like any other parameter. Here `[AliasAs]` names the query key that S3 expects.
-The argument you pass is the token of the first page, so `null` starts at the beginning and a saved
-token resumes a listing.
+    The token parameter binds like any other parameter. Here `[AliasAs]` names the query key that S3 expects.
+    The argument you pass is the token of the first page, so `null` starts at the beginning and a saved
+    token resumes a listing.
 
-`ListBucketResult` is the class S3 returns, and `NextContinuationToken` is a property on it.
-Refit turns that name into a plain property access when your project builds. It does not use
-reflection, and a misspelled name is a build error.
+    `ListBucketResult` is the class S3 returns, and `NextContinuationToken` is a property on it.
+    Refit turns that name into a plain property access when your project builds. It does not use
+    reflection, and a misspelled name is a build error.
 
-**2. Read the items.** The returned sequence is an `IAsyncEnumerable<S3Object>`.
+2. **Read the items.** The returned sequence is an `IAsyncEnumerable<S3Object>`.
 
-```csharp
-await foreach (S3Object item in api.ListObjects("photos", "2026/", 3))
-{
-    Console.WriteLine(item.Key);
-}
-```
+    ```csharp
+    await foreach (S3Object item in api.ListObjects("photos", "2026/", 3))
+    {
+        Console.WriteLine(item.Key);
+    }
+    ```
 
-Calling the method sends nothing. The first request goes out when the loop starts. Each later request
-uses the token that the previous page named. The loop ends when a page names no token.
+    Calling the method sends nothing. The first request goes out when the loop starts. Each later request
+    uses the token that the previous page named. The loop ends when a page names no token.
 
-**3. Read the pages instead.** Call `AsPages()` when you need more than the items, such as a count or a
-flag that the service puts on each page. You get your own `ListBucketResult` objects.
+3. **Read the pages instead.** Call `AsPages()` when you need more than the items, such as a count or a
+    flag that the service puts on each page. You get your own `ListBucketResult` objects.
 
-```csharp
-await foreach (ListBucketResult page in api.ListObjects("photos", "2026/", 3).AsPages())
-{
-    Console.WriteLine($"{page.KeyCount} keys, truncated: {page.IsTruncated}");
-}
-```
+    ```csharp
+    await foreach (ListBucketResult page in api.ListObjects("photos", "2026/", 3).AsPages())
+    {
+        Console.WriteLine($"{page.KeyCount} keys, truncated: {page.IsTruncated}");
+    }
+    ```
+///
 
 ## What the sequence does for you
 

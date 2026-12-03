@@ -17,42 +17,44 @@ your interface and works with the generated JSON setup shown below.
 
 `ForGenerated<T>` does not switch an unsupported method to reflected request building.
 
-**1. Describe the API.** The complete sample also declares methods that demonstrate authorization.
-`Person` is the model from [your first request](../index.md#your-first-request).
+/// steps
+1. **Describe the API.** The complete sample also declares methods that demonstrate authorization.
+    `Person` is the model from [your first request](../index.md#your-first-request).
 
 
-```csharp
-internal interface IClientApi
-{
-    [Get("/clients/person")]
-    Task<Person> ReadAsync();
+    ```csharp
+    internal interface IClientApi
+    {
+        [Get("/clients/person")]
+        Task<Person> ReadAsync();
 
-    [Get("/clients/authorized")]
-    [Headers("Authorization: Bearer")]
-    Task<Person> AuthorizedAsync();
+        [Get("/clients/authorized")]
+        [Headers("Authorization: Bearer")]
+        Task<Person> AuthorizedAsync();
 
-    [Get("/clients/explicit")]
-    Task<Person> ExplicitAsync([Authorize] string token);
-}
-```
+        [Get("/clients/explicit")]
+        Task<Person> ExplicitAsync([Authorize] string token);
+    }
+    ```
 
-**2. Give Refit the JSON context.** The [shared context](../serialization/json.md) registers `Person`.
-Refit reads and writes JSON with the context's own options, and it never falls back to reflection.
-This is the short path. It needs no options or settings object.
+2. **Give Refit the JSON context.** The [shared context](../serialization/json.md) registers `Person`.
+    Refit reads and writes JSON with the context's own options, and it never falls back to reflection.
+    This is the short path. It needs no options or settings object.
 
-**3. Create the implementation.** Pass `httpClient`, your app's shared `HttpClient` with its `BaseAddress` set.
-Keep the client alive for the calls that use it.
+3. **Create the implementation.** Pass `httpClient`, your app's shared `HttpClient` with its `BaseAddress` set.
+    Keep the client alive for the calls that use it.
 
-This supplied-client shape keeps the transport, handlers and fixed authentication headers in
-`HttpClient`, while `ForGenerated<T>` supplies only the typed Refit implementation. It is the
-generated path to use when trimming or Native AOT matters.
+    This supplied-client shape keeps the transport, handlers and fixed authentication headers in
+    `HttpClient`, while `ForGenerated<T>` supplies only the typed Refit implementation. It is the
+    generated path to use when trimming or Native AOT matters.
 
 
-```csharp
-IClientApi api = RestService.ForGenerated<IClientApi>(httpClient, SampleJsonContext.Default);
-Person person = await api.ReadAsync();
-Console.WriteLine(person.Name); // Ada
-```
+    ```csharp
+    IClientApi api = RestService.ForGenerated<IClientApi>(httpClient, SampleJsonContext.Default);
+    Person person = await api.ReadAsync();
+    Console.WriteLine(person.Name); // Ada
+    ```
+///
 
 The [runnable source](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Clients/Clients.cs)
 checks the returned person. Dispose your shared HTTP client when its owner shuts down.

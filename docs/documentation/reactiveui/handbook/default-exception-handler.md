@@ -29,46 +29,48 @@ An unwatched error always reaches the default exception handler, whether or not 
 
 You install the handler once, when the app starts ReactiveUI. It goes on the same builder as the rest of the app's setup, before the app's single `BuildApp` call.
 
-**1. Build an `IObserver<Exception>` and install it at startup.** `Witness.Create` turns a lambda into an `IObserver<Exception>`. `WithExceptionHandler` hands it to the builder, and `BuildApp` makes it `RxState.DefaultExceptionHandler` for the rest of the app's life. The example is a console app, so `WithMainThreadScheduler(Sequencer.Immediate)` runs main-thread work in place; a UI app leaves the platform's main-thread scheduler alone.
+/// steps
+1. **Build an `IObserver<Exception>` and install it at startup.** `Witness.Create` turns a lambda into an `IObserver<Exception>`. `WithExceptionHandler` hands it to the builder, and `BuildApp` makes it `RxState.DefaultExceptionHandler` for the rest of the app's life. The example is a console app, so `WithMainThreadScheduler(Sequencer.Immediate)` runs main-thread work in place; a UI app leaves the platform's main-thread scheduler alone.
 
-```csharp
-IObserver<Exception> handler = Witness.Create<Exception>(static error => Console.WriteLine($"Unhandled: {error.Message}"));
+    ```csharp
+    IObserver<Exception> handler = Witness.Create<Exception>(static error => Console.WriteLine($"Unhandled: {error.Message}"));
 
-// A console app has no UI thread, so main-thread work runs in place.
-_ = RxAppBuilder.CreateReactiveUIBuilder()
-    .WithMainThreadScheduler(Sequencer.Immediate)
-    .WithExceptionHandler(handler)
-    .WithCoreServices()
-    .BuildApp();
+    // A console app has no UI thread, so main-thread work runs in place.
+    _ = RxAppBuilder.CreateReactiveUIBuilder()
+        .WithMainThreadScheduler(Sequencer.Immediate)
+        .WithExceptionHandler(handler)
+        .WithCoreServices()
+        .BuildApp();
 
-Console.WriteLine(ReferenceEquals(RxState.DefaultExceptionHandler, handler));
-```
+    Console.WriteLine(ReferenceEquals(RxState.DefaultExceptionHandler, handler));
+    ```
 
-```text
-True
-```
+    ```text
+    True
+    ```
 
-**2. Let a command's error go unwatched.** The command below fails because the server is down, and nothing subscribes to its `ThrownExceptions`. The error reaches the installed handler. `await`ing `Execute` also throws it to the caller.
+2. **Let a command's error go unwatched.** The command below fails because the server is down, and nothing subscribes to its `ThrownExceptions`. The error reaches the installed handler. `await`ing `Execute` also throws it to the caller.
 
-```csharp
-BankAccountService server = new() { ServerIsDown = true };
-using ReactiveCommand<string, decimal> loadBalance = ReactiveCommand.CreateFromObservable<string, decimal>(server.LoadBalance);
+    ```csharp
+    BankAccountService server = new() { ServerIsDown = true };
+    using ReactiveCommand<string, decimal> loadBalance = ReactiveCommand.CreateFromObservable<string, decimal>(server.LoadBalance);
 
-try
-{
-    _ = await loadBalance.Execute("checking-01");
-}
-catch (AccountServiceException error)
-{
-    // The caller sees the error too, because it awaited Execute.
-    Console.WriteLine($"Caller: {error.Message}");
-}
-```
+    try
+    {
+        _ = await loadBalance.Execute("checking-01");
+    }
+    catch (AccountServiceException error)
+    {
+        // The caller sees the error too, because it awaited Execute.
+        Console.WriteLine($"Caller: {error.Message}");
+    }
+    ```
 
-```text
-Unhandled: The bank server could not load account 'checking-01'.
-Caller: The bank server could not load account 'checking-01'.
-```
+    ```text
+    Unhandled: The bank server could not load account 'checking-01'.
+    Caller: The bank server could not load account 'checking-01'.
+    ```
+///
 
 Call `WithExceptionHandler` once. If you call it again before `BuildApp`, the later call wins. A null handler throws `ArgumentNullException`. Only the first build in a process installs a handler. A later `BuildApp` leaves `RxState.DefaultExceptionHandler` as it is, so put the handler on the builder the app starts with. The [app builder](rxappbuilder.md) page covers startup in full.
 

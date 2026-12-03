@@ -10,11 +10,11 @@ A collection of videos about ReactiveUI and related topics.
 
 In this live session, Rodney Littles II shows us how to build Blazor applications with the ReactiveUI framework
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/EUOimtP78jQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![On .NET Live - Building Reactive UIs with Blazor](https://www.youtube.com/watch?v=EUOimtP78jQ)
 
 ## WhenAnyObservable
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/fwgttXQzU60" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![WhenAnyObservable](https://www.youtube.com/watch?v=fwgttXQzU60)
 
 ## 2020
 
@@ -26,27 +26,27 @@ In this live session, Rodney Littles II shows us how to build Blazor application
 - IObservable wrappers generator for old C# events.
 - Strongly typed `x:Name` reference generator.
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/q6uWPtKw3UQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Getting started with Avalonia and ReactiveUI](https://www.youtube.com/watch?v=q6uWPtKw3UQ)
 
 ## Internals of ReactiveUI
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/luLwZjMlUns" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Internals of ReactiveUI](https://www.youtube.com/watch?v=luLwZjMlUns)
 
 ## Bridge the gap with Dynamic Data
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/1C3XNjbYizs" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Bridge the gap with Dynamic Data](https://www.youtube.com/watch?v=1C3XNjbYizs)
 
 ## RxUI + Uno Platform: Getting Started
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/7wedHibcNZU" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![RxUI + Uno Platform: Getting Started](https://www.youtube.com/watch?v=7wedHibcNZU)
 
 ## Dualscreen, .NET MAUI and ReactiveUI
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/Rkz6Dkk1uWU" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Dualscreen, .NET MAUI and ReactiveUI](https://www.youtube.com/watch?v=Rkz6Dkk1uWU)
 
 ## Build an application with ReactiveUI
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/LuY1Y1-gh2Y" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Build an application with ReactiveUI](https://www.youtube.com/watch?v=LuY1Y1-gh2Y)
 
 ## RxUI Conf
 
@@ -58,32 +58,32 @@ In this live session, Rodney Littles II shows us how to build Blazor application
 - Build an Application with ReactiveUI — by Rodney Littles, II
 - Bridge the gap with DynamicData — by David Driscoll
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/FjqZbkZYOzw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![RxUI Conf](https://www.youtube.com/watch?v=FjqZbkZYOzw)
 
 ## ReactiveUI intro to WhenAnyValue
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/IH2yx7b9DNY" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![ReactiveUI intro to WhenAnyValue](https://www.youtube.com/watch?v=IH2yx7b9DNY)
 
 ## ReactiveUI Source Generators
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/englks0yKKI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![ReactiveUI Source Generators](https://www.youtube.com/watch?v=englks0yKKI)
 
 ## Going Reactive with Reactive Extensions and ReactiveUI
 
 Mobile developers have some unique constraints that we have to solve for.  We develop in a world where we respond to events, fire asynchronous tasks all on a device that may not have the resources available to complete these tasks.
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/VoPtj6n_wz0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Going Reactive with Reactive Extensions and ReactiveUI](https://www.youtube.com/watch?v=VoPtj6n_wz0)
 
 ## 2018
 
 ## ReactiveUI - A new way of thinking by Kent Boogaart
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/watch?v=A_qmik32Kos" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![ReactiveUI - A new way of thinking by Kent Boogaart](https://www.youtube.com/watch?v=A_qmik32Kos)
 
 ## Lifting App State with Geoffrey Huntley
 Geoffrey Huntley discusses lifting app state with Reactive Extensions (RX). Geoffrey gives a full overview of RX and ReactiveUI and how it can help developers compose their application logic more easily, walking through full concepts and converting some MVVM code over.
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/3HwEytvngXk" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Lifting App State with Geoffrey Huntley](https://www.youtube.com/watch?v=3HwEytvngXk)
 
 
 ## 2017
@@ -91,11 +91,11 @@ Geoffrey Huntley discusses lifting app state with Reactive Extensions (RX). Geof
 ## There is a better way
 There is a better way - Geoffrey Huntley at NDC Sydney
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/4inY7TFEVT0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![There is a better way](https://www.youtube.com/watch?v=4inY7TFEVT0)
 
 ## ReactiveUI with Michael Stonis
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/GSKFk-A4omo" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![ReactiveUI with Michael Stonis](https://www.youtube.com/watch?v=GSKFk-A4omo)
 
 ## 2016
 
@@ -103,26 +103,26 @@ There is a better way - Geoffrey Huntley at NDC Sydney
 
 Michael Stonis & Geoffrey Huntley
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/vydDJ9CaIug" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![ReactiveUI guest lecture](https://www.youtube.com/watch?v=vydDJ9CaIug)
 
 ## Why You Should Be Building Better Mobile Apps with Reactive Programming 
 
 Michael Stonis
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/DYEbUF4xs1Q" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Why You Should Be Building Better Mobile Apps with Reactive Programming](https://www.youtube.com/watch?v=DYEbUF4xs1Q)
 
 ## Reactive Programming, changing the world at Netflix, Microsoft, Slack and beyond!
 
 Matthew Podwysocki at AngularConf
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/yEeDbHvg1vQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Reactive Programming, changing the world at Netflix, Microsoft, Slack and beyond!](https://www.youtube.com/watch?v=yEeDbHvg1vQ)
 
 ## 2015
 
 ## Reactive UI - It's pretty neat
 By Brendan Forster
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/HPyKHxy7X0w" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Reactive UI - It's pretty neat](https://www.youtube.com/watch?v=HPyKHxy7X0w)
 
 ## 2014
 
@@ -130,13 +130,13 @@ By Brendan Forster
 
 Anaïs Betts
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/5DZ8nC0ENdg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Awaiting for Rx: A Play in Four Acts](https://www.youtube.com/watch?v=5DZ8nC0ENdg)
 
 ## FRP In Practice: Taking a look at Reactive[UI/Cocoa]
 
 Anaïs Betts at Strange Loop
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/1XNATGjqM6U" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![FRP In Practice: Taking a look at Reactive\[UI/Cocoa\]](https://www.youtube.com/watch?v=1XNATGjqM6U)
 
 ## 2012
 

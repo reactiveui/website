@@ -45,43 +45,45 @@ internal static string? RouteTemplate(HttpRequestMessage request) =>
 
 The problem: every span from your client is named `GET`. You cannot tell which API method it belongs to.
 
-**1. Enrich HttpClient's span.** `EnrichWithHttpRequestMessage` runs when `HttpClient` starts its span, and it receives
-the request. Name the span after the route and add the method name.
+/// steps
+1. **Enrich HttpClient's span.** `EnrichWithHttpRequestMessage` runs when `HttpClient` starts its span, and it receives
+    the request. Name the span after the route and add the method name.
 
-```csharp
-internal static void EnrichSpans(HttpClientTraceInstrumentationOptions options) =>
-    options.EnrichWithHttpRequestMessage = static (activity, request) =>
-    {
-        if (RefitRequestLabels.RouteTemplate(request) is { } route)
+    ```csharp
+    internal static void EnrichSpans(HttpClientTraceInstrumentationOptions options) =>
+        options.EnrichWithHttpRequestMessage = static (activity, request) =>
         {
-            activity.DisplayName = $"{request.Method} {route}"; // "GET /people/{id}", not one name per person
-            activity.SetTag("url.template", route);
-        }
+            if (RefitRequestLabels.RouteTemplate(request) is { } route)
+            {
+                activity.DisplayName = $"{request.Method} {route}"; // "GET /people/{id}", not one name per person
+                activity.SetTag("url.template", route);
+            }
 
-        if (RefitRequestLabels.MethodName(request) is { } method)
-        {
-            activity.SetTag("refit.method", method);
-        }
-    };
-```
+            if (RefitRequestLabels.MethodName(request) is { } method)
+            {
+                activity.SetTag("refit.method", method);
+            }
+        };
+    ```
 
-**2. Turn on tracing.** Add the HTTP client instrumentation with that method, and your exporter.
+2. **Turn on tracing.** Add the HTTP client instrumentation with that method, and your exporter.
 
-```csharp
-using TracerProvider tracing = Sdk.CreateTracerProviderBuilder()
-    .AddHttpClientInstrumentation(EnrichSpans)
-    .AddInMemoryExporter(spans)
-    .Build();
-```
+    ```csharp
+    using TracerProvider tracing = Sdk.CreateTracerProviderBuilder()
+        .AddHttpClientInstrumentation(EnrichSpans)
+        .AddInMemoryExporter(spans)
+        .Build();
+    ```
 
-**3. Call the client as usual.** The span is `HttpClient`'s own span. Refit does not add a second one, so you never
-see the same request twice.
+3. **Call the client as usual.** The span is `HttpClient`'s own span. Refit does not add a second one, so you never
+    see the same request twice.
 
-```csharp
-Activity span = spans[0]; // HttpClient's own span: Refit adds no second one
-Console.WriteLine(span.DisplayName); // GET /people/{id}
-Console.WriteLine(span.GetTagItem("refit.method")); // GetPersonAsync
-```
+    ```csharp
+    Activity span = spans[0]; // HttpClient's own span: Refit adds no second one
+    Console.WriteLine(span.DisplayName); // GET /people/{id}
+    Console.WriteLine(span.GetTagItem("refit.method")); // GetPersonAsync
+    ```
+///
 
 In an app that uses `Microsoft.Extensions.Hosting`, call `AddOpenTelemetry().WithTracing(...)` on the services
 instead of creating the provider yourself. The builder methods are the same.
@@ -91,55 +93,57 @@ instead of creating the provider yourself. The builder methods are the same.
 The problem: the `http.client.request.duration` metric groups requests by host and status. You want the time for each
 API method.
 
-**1. Add a handler that adds the tags.** `HttpMetricsEnrichmentContext.AddCallback` is part of .NET 10 and later. The
-callback runs when `HttpClient` records the duration of that request.
+/// steps
+1. **Add a handler that adds the tags.** `HttpMetricsEnrichmentContext.AddCallback` is part of .NET 10 and later. The
+    callback runs when `HttpClient` records the duration of that request.
 
-```csharp
-internal sealed class RefitMetricsTagsHandler : DelegatingHandler
-{
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    ```csharp
+    internal sealed class RefitMetricsTagsHandler : DelegatingHandler
     {
-        HttpMetricsEnrichmentContext.AddCallback(request, static context =>
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if (RefitRequestLabels.RouteTemplate(context.Request) is { } route)
+            HttpMetricsEnrichmentContext.AddCallback(request, static context =>
             {
-                context.AddCustomTag("url.template", route);
-            }
+                if (RefitRequestLabels.RouteTemplate(context.Request) is { } route)
+                {
+                    context.AddCustomTag("url.template", route);
+                }
 
-            if (RefitRequestLabels.MethodName(context.Request) is { } method)
-            {
-                context.AddCustomTag("refit.method", method);
-            }
-        });
+                if (RefitRequestLabels.MethodName(context.Request) is { } method)
+                {
+                    context.AddCustomTag("refit.method", method);
+                }
+            });
 
-        return base.SendAsync(request, cancellationToken);
+            return base.SendAsync(request, cancellationToken);
+        }
     }
-}
-```
+    ```
 
-**2. Register it on the client.** Mark the factory lambda `static`, because it captures nothing.
+2. **Register it on the client.** Mark the factory lambda `static`, because it captures nothing.
 
-```csharp
-services.AddRefitGeneratedClient<ITelemetryPeopleApi>(SampleJsonContext.Default)
-    .ConfigureHttpClient(static client => client.BaseAddress = new Uri("https://people.example"))
-    .AddHttpMessageHandler(static () => new RefitMetricsTagsHandler());
-```
+    ```csharp
+    services.AddRefitGeneratedClient<ITelemetryPeopleApi>(SampleJsonContext.Default)
+        .ConfigureHttpClient(static client => client.BaseAddress = new Uri("https://people.example"))
+        .AddHttpMessageHandler(static () => new RefitMetricsTagsHandler());
+    ```
 
-**3. Turn on metrics.** `AddHttpClientInstrumentation` on the meter builder collects `HttpClient`'s metrics.
+3. **Turn on metrics.** `AddHttpClientInstrumentation` on the meter builder collects `HttpClient`'s metrics.
 
-```csharp
-using MeterProvider meters = Sdk.CreateMeterProviderBuilder()
-    .AddHttpClientInstrumentation()
-    .AddInMemoryExporter(metrics)
-    .Build();
-```
+    ```csharp
+    using MeterProvider meters = Sdk.CreateMeterProviderBuilder()
+        .AddHttpClientInstrumentation()
+        .AddInMemoryExporter(metrics)
+        .Build();
+    ```
 
-Two calls for different people now land in one group:
+    Two calls for different people now land in one group:
 
-```csharp
-Console.WriteLine(tags["url.template"]); // /people/{id}
-Console.WriteLine(byRoute.GetHistogramCount()); // 2
-```
+    ```csharp
+    Console.WriteLine(tags["url.template"]); // /people/{id}
+    Console.WriteLine(byRoute.GetHistogramCount()); // 2
+    ```
+///
 
 ## When the data is missing
 

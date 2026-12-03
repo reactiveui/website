@@ -14,94 +14,96 @@ The outputs assume the invariant culture, which the example project sets at star
 
 ## Write a converter and use it
 
-**1. Derive from `BindingTypeConverter`.** `BindingTypeConverter<TFrom, TTo>` is the base class for a converter between one pair of types. It supplies `FromType`, `ToType` and the boxed `TryConvertTyped` method. You write two members: `GetAffinityForObjects`, which scores the converter, and `TryConvert`, which converts one value. The converter below turns a `TodoPriority` into a colour name, the kind of text a `Label` can show.
+/// steps
+1. **Derive from `BindingTypeConverter`.** `BindingTypeConverter<TFrom, TTo>` is the base class for a converter between one pair of types. It supplies `FromType`, `ToType` and the boxed `TryConvertTyped` method. You write two members: `GetAffinityForObjects`, which scores the converter, and `TryConvert`, which converts one value. The converter below turns a `TodoPriority` into a colour name, the kind of text a `Label` can show.
 
-```csharp
-public sealed class TodoPriorityToColorConverter : BindingTypeConverter<TodoPriority, string>
-{
-    private const int ConvertorAffinity = 10;
-
-    public override int GetAffinityForObjects() => ConvertorAffinity;
-
-    public override bool TryConvert(TodoPriority from, object? conversionHint, [MaybeNullWhen(true)] out string? result)
+    ```csharp
+    public sealed class TodoPriorityToColorConverter : BindingTypeConverter<TodoPriority, string>
     {
-        result = from switch
+        private const int ConvertorAffinity = 10;
+
+        public override int GetAffinityForObjects() => ConvertorAffinity;
+
+        public override bool TryConvert(TodoPriority from, object? conversionHint, [MaybeNullWhen(true)] out string? result)
         {
-            TodoPriority.Low => "Gray",
-            TodoPriority.Normal => "Orange",
-            TodoPriority.High => "Red",
-            _ => null,
-        };
+            result = from switch
+            {
+                TodoPriority.Low => "Gray",
+                TodoPriority.Normal => "Orange",
+                TodoPriority.High => "Red",
+                _ => null,
+            };
 
-        return result is not null;
+            return result is not null;
+        }
     }
-}
-```
+    ```
 
-`TryConvert` returns `true` and sets `result` when the conversion works. It returns `false` when it cannot convert the value. The switch gives `null` for a `TodoPriority` value it does not list, so the converter reports a failure instead of inventing a colour.
+    `TryConvert` returns `true` and sets `result` when the conversion works. It returns `false` when it cannot convert the value. The switch gives `null` for a `TodoPriority` value it does not list, so the converter reports a failure instead of inventing a colour.
 
-**2. Score it.** Affinity is a number that ranks the converters for one pair of types. A positive number means the converter applies. Zero or less excludes it. The highest number wins, and the converter registered first wins a tie. The built-in converters score 2 and the equality converter scores 1, so a converter that scores 10 outranks them all.
+2. **Score it.** Affinity is a number that ranks the converters for one pair of types. A positive number means the converter applies. Zero or less excludes it. The highest number wins, and the converter registered first wins a tie. The built-in converters score 2 and the equality converter scores 1, so a converter that scores 10 outranks them all.
 
-**3. Call it on its own.** A converter is an ordinary object. You can call `TryConvert` on it without a binding, which is the easiest way to test one. The loop below converts every priority and prints whether each conversion worked.
+3. **Call it on its own.** A converter is an ordinary object. You can call `TryConvert` on it without a binding, which is the easiest way to test one. The loop below converts every priority and prints whether each conversion worked.
 
-```csharp
-TodoPriorityToColorConverter converter = new TodoPriorityToColorConverter();
+    ```csharp
+    TodoPriorityToColorConverter converter = new TodoPriorityToColorConverter();
 
-foreach (TodoPriority priority in Enum.GetValues<TodoPriority>())
-{
-    bool success = converter.TryConvert(priority, null, out var colorName);
-    Console.WriteLine($"{priority}: {success} {colorName}");
-}
-```
+    foreach (TodoPriority priority in Enum.GetValues<TodoPriority>())
+    {
+        bool success = converter.TryConvert(priority, null, out var colorName);
+        Console.WriteLine($"{priority}: {success} {colorName}");
+    }
+    ```
 
-```text
-Low: True Gray
-Normal: True Orange
-High: True Red
-```
+    ```text
+    Low: True Gray
+    Normal: True Orange
+    High: True Red
+    ```
 
-**4. Pass it to a binding.** `BindOneWay` takes the converter as its last argument. The binding writes the colour name to the label at once and again each time the priority changes. The lambdas name the source property and the target property, as they do on the [bindings page](bindings.md).
+4. **Pass it to a binding.** `BindOneWay` takes the converter as its last argument. The binding writes the colour name to the label at once and again each time the priority changes. The lambdas name the source property and the target property, as they do on the [bindings page](bindings.md).
 
-```csharp
-TodoItem item = new() { Title = CarRegistrationTitle, Priority = TodoPriority.High };
-Label badge = new();
+    ```csharp
+    TodoItem item = new() { Title = CarRegistrationTitle, Priority = TodoPriority.High };
+    Label badge = new();
 
-using IDisposable binding = item.BindOneWay(badge, x => x.Priority, x => x.Text, new TodoPriorityToColorConverter());
-Console.WriteLine(badge.Text);
+    using IDisposable binding = item.BindOneWay(badge, x => x.Priority, x => x.Text, new TodoPriorityToColorConverter());
+    Console.WriteLine(badge.Text);
 
-item.Priority = TodoPriority.Low;
-Console.WriteLine(badge.Text);
-```
+    item.Priority = TodoPriority.Low;
+    Console.WriteLine(badge.Text);
+    ```
 
-```text
-Red
-Gray
-```
+    ```text
+    Red
+    Gray
+    ```
 
-`using var` disposes the binding at the end of the method, which stops the label from following the item.
+    `using var` disposes the binding at the end of the method, which stops the label from following the item.
 
-**5. Register it once.** Passing a converter to every binding gets repetitive. Register the converter with the shared converter service instead, and every binding between the two types finds it. `BindingConverters.Current` is that service. Its `TypedConverters` registry holds converters for one exact pair of types. `TryGetConverter` returns the best one for a pair. The excerpt registers the converter, fetches it back by its two types and converts two priorities. That shows the service can find the converter without a binding.
+5. **Register it once.** Passing a converter to every binding gets repetitive. Register the converter with the shared converter service instead, and every binding between the two types finds it. `BindingConverters.Current` is that service. Its `TypedConverters` registry holds converters for one exact pair of types. `TryGetConverter` returns the best one for a pair. The excerpt registers the converter, fetches it back by its two types and converts two priorities. That shows the service can find the converter without a binding.
 
-```csharp
-BindingConverters.Current.TypedConverters.Register(new TodoPriorityToColorConverter());
+    ```csharp
+    BindingConverters.Current.TypedConverters.Register(new TodoPriorityToColorConverter());
 
-IBindingTypeConverter? converter = BindingConverters.Current.TypedConverters.TryGetConverter(typeof(TodoPriority), typeof(string));
+    IBindingTypeConverter? converter = BindingConverters.Current.TypedConverters.TryGetConverter(typeof(TodoPriority), typeof(string));
 
-bool success = converter!.TryConvertTyped(TodoPriority.High, null, out var highColor);
-Console.WriteLine(success);
-Console.WriteLine(highColor);
+    bool success = converter!.TryConvertTyped(TodoPriority.High, null, out var highColor);
+    Console.WriteLine(success);
+    Console.WriteLine(highColor);
 
-success = converter.TryConvertTyped(TodoPriority.Low, null, out var lowColor);
-Console.WriteLine(success);
-Console.WriteLine(lowColor);
-```
+    success = converter.TryConvertTyped(TodoPriority.Low, null, out var lowColor);
+    Console.WriteLine(success);
+    Console.WriteLine(lowColor);
+    ```
 
-```text
-True
-Red
-True
-Gray
-```
+    ```text
+    True
+    Red
+    True
+    Gray
+    ```
+///
 
 `TryConvertTyped` is the boxed form of `TryConvert`. It takes and returns `object`, so it works on a converter you fetched from a registry without knowing its types. The [registration section](#register-converters) below covers the registries in full.
 
@@ -755,164 +757,166 @@ public static ModernDependencyResolver Create()
 }
 ```
 
-**1. Read the converters.** `ConverterMigrationHelper.ExtractConverters` returns the typed, fallback and set-method converters that the resolver holds. It registers nothing. It skips a `null` registration and keeps the order the resolver returns. The result is an `ExtractedConverters` record with one list for each kind. The excerpt reads the resolver and prints how many converters of each kind it found and their class names.
+/// steps
+1. **Read the converters.** `ConverterMigrationHelper.ExtractConverters` returns the typed, fallback and set-method converters that the resolver holds. It registers nothing. It skips a `null` registration and keeps the order the resolver returns. The result is an `ExtractedConverters` record with one list for each kind. The excerpt reads the resolver and prints how many converters of each kind it found and their class names.
 
-```csharp
-using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
+    ```csharp
+    using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
 
-ExtractedConverters extracted = ConverterMigrationHelper.ExtractConverters(legacyResolver);
+    ExtractedConverters extracted = ConverterMigrationHelper.ExtractConverters(legacyResolver);
 
-Console.WriteLine(extracted.TypedConverters.Count);
-Console.WriteLine(extracted.FallbackConverters.Count);
-Console.WriteLine(extracted.SetMethodConverters.Count);
-Console.WriteLine(extracted.TypedConverters[0].GetType().Name);
-Console.WriteLine(extracted.FallbackConverters[0].GetType().Name);
-Console.WriteLine(extracted.SetMethodConverters[0].GetType().Name);
-```
+    Console.WriteLine(extracted.TypedConverters.Count);
+    Console.WriteLine(extracted.FallbackConverters.Count);
+    Console.WriteLine(extracted.SetMethodConverters.Count);
+    Console.WriteLine(extracted.TypedConverters[0].GetType().Name);
+    Console.WriteLine(extracted.FallbackConverters[0].GetType().Name);
+    Console.WriteLine(extracted.SetMethodConverters[0].GetType().Name);
+    ```
 
-```text
-1
-1
-1
-LegacyPriorityToColorConverter
-LegacyObjectToStringFallbackConverter
-LegacyTagListSetMethodConverter
-```
+    ```text
+    1
+    1
+    1
+    LegacyPriorityToColorConverter
+    LegacyObjectToStringFallbackConverter
+    LegacyTagListSetMethodConverter
+    ```
 
-**2. Copy them into a service.** `ImportFrom` is an extension on `ConverterService`. It extracts the three kinds and registers each converter with the matching registry. Each converter keeps its behaviour: the typed one maps `TodoPriority.High` to `#D32F2F`, the fallback one shows an `IssueState` as its text and the set-method one fills the list. The excerpt imports into a new service, then uses one converter of each kind to prove the copy worked.
+2. **Copy them into a service.** `ImportFrom` is an extension on `ConverterService`. It extracts the three kinds and registers each converter with the matching registry. Each converter keeps its behaviour: the typed one maps `TodoPriority.High` to `#D32F2F`, the fallback one shows an `IssueState` as its text and the set-method one fills the list. The excerpt imports into a new service, then uses one converter of each kind to prove the copy worked.
 
-```csharp
-using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
-ConverterService service = new();
+    ```csharp
+    using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
+    ConverterService service = new();
 
-service.ImportFrom(legacyResolver);
+    service.ImportFrom(legacyResolver);
 
-IBindingTypeConverter? typed = service.TypedConverters.TryGetConverter(typeof(TodoPriority), typeof(string));
-Console.WriteLine(typed!.TryConvertTyped(TodoPriority.High, null, out var highColour));
-Console.WriteLine(highColour);
+    IBindingTypeConverter? typed = service.TypedConverters.TryGetConverter(typeof(TodoPriority), typeof(string));
+    Console.WriteLine(typed!.TryConvertTyped(TodoPriority.High, null, out var highColour));
+    Console.WriteLine(highColour);
 
-IBindingFallbackConverter? fallback = service.FallbackConverters.TryGetConverter(typeof(IssueState), typeof(string));
-Console.WriteLine(fallback!.TryConvert(typeof(IssueState), IssueState.Closed, typeof(string), null, out var stateText));
-Console.WriteLine(stateText);
+    IBindingFallbackConverter? fallback = service.FallbackConverters.TryGetConverter(typeof(IssueState), typeof(string));
+    Console.WriteLine(fallback!.TryConvert(typeof(IssueState), IssueState.Closed, typeof(string), null, out var stateText));
+    Console.WriteLine(stateText);
 
-ISetMethodBindingConverter? setMethod = service.SetMethodConverters.TryGetConverter(typeof(IReadOnlyList<string>), typeof(List<string>));
-List<string> tagList = ["draft"];
-List<string> newTags = ["travel", "admin"];
+    ISetMethodBindingConverter? setMethod = service.SetMethodConverters.TryGetConverter(typeof(IReadOnlyList<string>), typeof(List<string>));
+    List<string> tagList = ["draft"];
+    List<string> newTags = ["travel", "admin"];
 
-_ = setMethod!.PerformSet(tagList, newTags, null);
+    _ = setMethod!.PerformSet(tagList, newTags, null);
 
-Console.WriteLine(string.Join(", ", tagList));
-```
+    Console.WriteLine(string.Join(", ", tagList));
+    ```
 
-```text
-True
-#D32F2F
-True
-Closed
-travel, admin
-```
+    ```text
+    True
+    #D32F2F
+    True
+    Closed
+    travel, admin
+    ```
 
-The import is a one-time copy. A converter that you add to the resolver later does not reach the service. Import after the resolver is complete.
+    The import is a one-time copy. A converter that you add to the resolver later does not reach the service. Import after the resolver is complete.
 
-**3. Import into the shared service.** The next two examples import into `BindingConverters.Current`, which is the service that bindings use when you do not hand them another one. The first passes the migrated converter to `BindTo` as the converter override.
+3. **Import into the shared service.** The next two examples import into `BindingConverters.Current`, which is the service that bindings use when you do not hand them another one. The first passes the migrated converter to `BindTo` as the converter override.
 
-```csharp
-using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
+    ```csharp
+    using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
 
-BindingConverters.Current.ImportFrom(legacyResolver);
+    BindingConverters.Current.ImportFrom(legacyResolver);
 
-IBindingTypeConverter? migrated = BindingConverters.Current.TypedConverters.TryGetConverter(typeof(TodoPriority), typeof(string));
-TodoItem item = new() { Title = "Renew passport", Priority = TodoPriority.High };
-Label priorityBadge = new();
+    IBindingTypeConverter? migrated = BindingConverters.Current.TypedConverters.TryGetConverter(typeof(TodoPriority), typeof(string));
+    TodoItem item = new() { Title = "Renew passport", Priority = TodoPriority.High };
+    Label priorityBadge = new();
 
-using (item.WhenChanged(x => x.Priority).BindTo(priorityBadge, x => x.Text, migrated!))
-{
-    Console.WriteLine(priorityBadge.Text);
+    using (item.WhenChanged(x => x.Priority).BindTo(priorityBadge, x => x.Text, migrated!))
+    {
+        Console.WriteLine(priorityBadge.Text);
 
-    item.Priority = TodoPriority.Low;
+        item.Priority = TodoPriority.Low;
 
-    Console.WriteLine(priorityBadge.Text);
-}
-```
+        Console.WriteLine(priorityBadge.Text);
+    }
+    ```
 
-```text
-#D32F2F
-#9E9E9E
-```
+    ```text
+    #D32F2F
+    #9E9E9E
+    ```
 
-The second leaves the converter out. The binding looks in the same service and takes the converter with the highest affinity for the two types. Prefer this form. Import once at start-up, and every binding that needs a migrated converter finds it.
+    The second leaves the converter out. The binding looks in the same service and takes the converter with the highest affinity for the two types. Prefer this form. Import once at start-up, and every binding that needs a migrated converter finds it.
 
-```csharp
-using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
+    ```csharp
+    using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
 
-BindingConverters.Current.ImportFrom(legacyResolver);
+    BindingConverters.Current.ImportFrom(legacyResolver);
 
-TodoItem item = new() { Title = "Book dentist", Priority = TodoPriority.Normal };
-Label priorityBadge = new();
+    TodoItem item = new() { Title = "Book dentist", Priority = TodoPriority.Normal };
+    Label priorityBadge = new();
 
-using (item.WhenChanged(x => x.Priority).BindTo(priorityBadge, x => x.Text))
-{
-    Console.WriteLine(priorityBadge.Text);
+    using (item.WhenChanged(x => x.Priority).BindTo(priorityBadge, x => x.Text))
+    {
+        Console.WriteLine(priorityBadge.Text);
 
-    item.Priority = TodoPriority.High;
+        item.Priority = TodoPriority.High;
 
-    Console.WriteLine(priorityBadge.Text);
-}
-```
+        Console.WriteLine(priorityBadge.Text);
+    }
+    ```
 
-```text
-#FB8C00
-#D32F2F
-```
+    ```text
+    #FB8C00
+    #D32F2F
+    ```
 
-The legacy converter scores 100, so it wins over any built-in converter for its pair.
+    The legacy converter scores 100, so it wins over any built-in converter for its pair.
 
-**4. Work with `ExtractedConverters`.** The record is public, and you can build one yourself. It deconstructs into its three lists. The excerpt builds one from three single-item lists, takes it apart again and prints the class name of each converter.
+4. **Work with `ExtractedConverters`.** The record is public, and you can build one yourself. It deconstructs into its three lists. The excerpt builds one from three single-item lists, takes it apart again and prints the class name of each converter.
 
-```csharp
-List<IBindingTypeConverter> typed = [new LegacyPriorityToColorConverter()];
-List<IBindingFallbackConverter> fallback = [new LegacyObjectToStringFallbackConverter()];
-List<ISetMethodBindingConverter> setMethod = [new LegacyTagListSetMethodConverter()];
-ExtractedConverters extracted = new(typed, fallback, setMethod);
+    ```csharp
+    List<IBindingTypeConverter> typed = [new LegacyPriorityToColorConverter()];
+    List<IBindingFallbackConverter> fallback = [new LegacyObjectToStringFallbackConverter()];
+    List<ISetMethodBindingConverter> setMethod = [new LegacyTagListSetMethodConverter()];
+    ExtractedConverters extracted = new(typed, fallback, setMethod);
 
-var (typedConverters, fallbackConverters, setMethodConverters) = extracted;
+    var (typedConverters, fallbackConverters, setMethodConverters) = extracted;
 
-Console.WriteLine(typedConverters[0].GetType().Name);
-Console.WriteLine(fallbackConverters[0].GetType().Name);
-Console.WriteLine(setMethodConverters[0].GetType().Name);
-```
+    Console.WriteLine(typedConverters[0].GetType().Name);
+    Console.WriteLine(fallbackConverters[0].GetType().Name);
+    Console.WriteLine(setMethodConverters[0].GetType().Name);
+    ```
 
-```text
-LegacyPriorityToColorConverter
-LegacyObjectToStringFallbackConverter
-LegacyTagListSetMethodConverter
-```
+    ```text
+    LegacyPriorityToColorConverter
+    LegacyObjectToStringFallbackConverter
+    LegacyTagListSetMethodConverter
+    ```
 
-It is a `record`, so two results are equal when they hold the same three lists, and `with` copies one. This excerpt compares a result with a copy and with a copy that has no fallback converters. It also checks `Equals`, `GetHashCode` and `ToString`.
+    It is a `record`, so two results are equal when they hold the same three lists, and `with` copies one. This excerpt compares a result with a copy and with a copy that has no fallback converters. It also checks `Equals`, `GetHashCode` and `ToString`.
 
-```csharp
-using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
-ExtractedConverters extracted = ConverterMigrationHelper.ExtractConverters(legacyResolver);
-ExtractedConverters same = extracted with { };
-ExtractedConverters withoutFallback = extracted with { FallbackConverters = [] };
-object boxedSame = same;
+    ```csharp
+    using Splat.ModernDependencyResolver legacyResolver = LegacyAppDependencyResolver.Create();
+    ExtractedConverters extracted = ConverterMigrationHelper.ExtractConverters(legacyResolver);
+    ExtractedConverters same = extracted with { };
+    ExtractedConverters withoutFallback = extracted with { FallbackConverters = [] };
+    object boxedSame = same;
 
-Console.WriteLine(extracted == same);
-Console.WriteLine(extracted != withoutFallback);
-Console.WriteLine(extracted.Equals(same));
-Console.WriteLine(extracted.Equals(boxedSame));
-Console.WriteLine(extracted.GetHashCode() == same.GetHashCode());
-Console.WriteLine(extracted.ToString().StartsWith(nameof(ExtractedConverters), StringComparison.Ordinal));
-```
+    Console.WriteLine(extracted == same);
+    Console.WriteLine(extracted != withoutFallback);
+    Console.WriteLine(extracted.Equals(same));
+    Console.WriteLine(extracted.Equals(boxedSame));
+    Console.WriteLine(extracted.GetHashCode() == same.GetHashCode());
+    Console.WriteLine(extracted.ToString().StartsWith(nameof(ExtractedConverters), StringComparison.Ordinal));
+    ```
 
-```text
-True
-True
-True
-True
-True
-True
-```
+    ```text
+    True
+    True
+    True
+    True
+    True
+    True
+    ```
+///
 
 ### Where this differs from ReactiveUI
 

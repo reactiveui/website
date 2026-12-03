@@ -15,70 +15,72 @@ and what to call them, while keeping the interface method convenient for your ca
 
 ## Write a service-specific mapping
 
-**1. Choose the input type.** This example sends a search name and a result limit.
+/// steps
+1. **Choose the input type.** This example sends a search name and a result limit.
 
-```csharp
-public sealed record SearchChoice(string Name, int Limit);
-```
+    ```csharp
+    public sealed record SearchChoice(string Name, int Limit);
+    ```
 
-**2. Implement `IQueryConverter<T>.Flatten`.** Add the entries to the supplied builder.
-Pass `false` for `preEncoded` to let it escape ordinary names and values.
-Use `keyPrefix` so a `Query` prefix on the argument still works.
+2. **Implement `IQueryConverter<T>.Flatten`.** Add the entries to the supplied builder.
+    Pass `false` for `preEncoded` to let it escape ordinary names and values.
+    Use `keyPrefix` so a `Query` prefix on the argument still works.
 
-```csharp
-public sealed class SearchChoiceConverter : IQueryConverter<SearchChoice>
-{
-    public void Flatten(SearchChoice value, string keyPrefix, ref GeneratedQueryStringBuilder builder, RefitSettings settings)
+    ```csharp
+    public sealed class SearchChoiceConverter : IQueryConverter<SearchChoice>
     {
-        builder.Add($"{keyPrefix}q", value.Name, false);
-        builder.Add($"{keyPrefix}limit", GeneratedRequestRunner.FormatInvariant(value.Limit, null), false);
+        public void Flatten(SearchChoice value, string keyPrefix, ref GeneratedQueryStringBuilder builder, RefitSettings settings)
+        {
+            builder.Add($"{keyPrefix}q", value.Name, false);
+            builder.Add($"{keyPrefix}limit", GeneratedRequestRunner.FormatInvariant(value.Limit, null), false);
+        }
     }
-}
-```
+    ```
 
-`GeneratedRequestRunner.FormatInvariant` renders the limit without relying on the device's language settings.
-The converter writes two entries. It does not send a request.
-The [query builder](../advanced/query-builder.md) page describes every `builder` method.
+    `GeneratedRequestRunner.FormatInvariant` renders the limit without relying on the device's language settings.
+    The converter writes two entries. It does not send a request.
+    The [query builder](../advanced/query-builder.md) page describes every `builder` method.
 
-**3. Name the converter on the argument.** The converter must implement `IQueryConverter<T>`
-for the argument's declared type. Its public parameterless constructor must be available to the generated code.
+3. **Name the converter on the argument.** The converter must implement `IQueryConverter<T>`
+    for the argument's declared type. Its public parameterless constructor must be available to the generated code.
 
-```csharp
-public interface IPeopleApi
-{
-    [Get("/people")]
-    Task<List<Person>> SearchAsync([QueryConverter(typeof(SearchChoiceConverter))] SearchChoice choice, CancellationToken cancellationToken);
+    ```csharp
+    public interface IPeopleApi
+    {
+        [Get("/people")]
+        Task<List<Person>> SearchAsync([QueryConverter(typeof(SearchChoiceConverter))] SearchChoice choice, CancellationToken cancellationToken);
 
-    [Get("/people")]
-    Task<List<Person>> FindAsync([Query(".", "person")] [QueryConverter(typeof(SystemTextJsonQueryConverter<Person>))] Person person, CancellationToken cancellationToken);
-}
-```
+        [Get("/people")]
+        Task<List<Person>> FindAsync([Query(".", "person")] [QueryConverter(typeof(SystemTextJsonQueryConverter<Person>))] Person person, CancellationToken cancellationToken);
+    }
+    ```
 
-For `SearchAsync`, Refit generates a cached converter and one `Flatten` call. This excerpt is
-trimmed from the generator's output:
+    For `SearchAsync`, Refit generates a cached converter and one `Flatten` call. This excerpt is
+    trimmed from the generator's output:
 
-```csharp
-private static readonly SearchChoiceConverter queryConverter = new SearchChoiceConverter();
+    ```csharp
+    private static readonly SearchChoiceConverter queryConverter = new SearchChoiceConverter();
 
-// Inside the generated SearchAsync:
-var query = new GeneratedQueryStringBuilder("/people", false);
-if (choice != null)
-{
-    queryConverter.Flatten(choice, "", ref query, settings);
-}
-```
+    // Inside the generated SearchAsync:
+    var query = new GeneratedQueryStringBuilder("/people", false);
+    if (choice != null)
+    {
+        queryConverter.Flatten(choice, "", ref query, settings);
+    }
+    ```
 
-The generated code keeps one converter instance per converter type, so keep per-call data in
-the method. A null argument skips the converter. For `FindAsync`, Refit passes `"person."`
-as `keyPrefix`: the prefix from `[Query]` plus its delimiter.
+    The generated code keeps one converter instance per converter type, so keep per-call data in
+    the method. A null argument skips the converter. For `FindAsync`, Refit passes `"person."`
+    as `keyPrefix`: the prefix from `[Query]` plus its delimiter.
 
-**4. Call the generated method.**
+4. **Call the generated method.**
 
-```csharp
-IPeopleApi api = RestService.ForGenerated<IPeopleApi>(httpClient, settings);
-List<Person> people = await api.SearchAsync(new SearchChoice("Ada Lovelace", 20), cancellationToken);
-// GET /people?q=Ada%20Lovelace&limit=20
-```
+    ```csharp
+    IPeopleApi api = RestService.ForGenerated<IPeopleApi>(httpClient, settings);
+    List<Person> people = await api.SearchAsync(new SearchChoice("Ada Lovelace", 20), cancellationToken);
+    // GET /people?q=Ada%20Lovelace&limit=20
+    ```
+///
 
 ## Reuse generated JSON metadata
 

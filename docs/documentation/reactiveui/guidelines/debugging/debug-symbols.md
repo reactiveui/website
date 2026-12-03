@@ -28,7 +28,7 @@ Two debugger settings unlock SourceLink stepping. Both live under
      that hosts the ReactiveUI PDBs. You usually don't need this step,
      because the embedded PDB already ships inside the .dll.
 
-Set a breakpoint, hit it, then *Step Into* (`F11`) any ReactiveUI call
+Set a breakpoint, hit it, then *Step Into* (++f11++) any ReactiveUI call
 (e.g. `this.WhenAnyValue(...)`). Visual Studio prompts once with
 *"Source Link will download <https://raw.githubusercontent.com/reactiveui/...>
 — OK?"* Accept it, and you land in the framework's source file at the exact

@@ -16,145 +16,147 @@ Start with the walkthrough, which uses Avalonia. Later sections cover the invoke
 
 ## Write to a control from any thread
 
-**1. See what the framework refuses.** Avalonia throws `InvalidOperationException` when a thread other than the UI thread sets a control property. The control stays as it was. A binding has to avoid this call. The example below sets `Text` from a worker thread and records whether Avalonia refused. It shows the failure that every later step avoids.
+/// steps
+1. **See what the framework refuses.** Avalonia throws `InvalidOperationException` when a thread other than the UI thread sets a control property. The control stays as it was. A binding has to avoid this call. The example below sets `Text` from a worker thread and records whether Avalonia refused. It shows the failure that every later step avoids.
 
-```csharp
-TextBlock titleLabel = new();
-bool refused = false;
+    ```csharp
+    TextBlock titleLabel = new();
+    bool refused = false;
 
-Thread worker = new Thread(() =>
-{
-    try
-    {
-        titleLabel.Text = RenamedTitle;
-    }
-    catch (InvalidOperationException)
-    {
-        refused = true;
-    }
-});
-worker.Start();
-worker.Join();
-
-Console.WriteLine(refused);
-Console.WriteLine(titleLabel.Text ?? NoText);
-```
-
-```text
-True
-(no text)
-```
-
-**2. Get an invoker.** An **invoker** is a small object that tells the engine which thread owns a control and how to reach it. It implements `IViewThreadInvoker`, which has three members. `Claims` says whether the object belongs to this invoker's platform. `CheckAccess` says whether the calling thread may write to the object directly. `Post` queues a callback on the owning thread. The `ReactiveUI.Binding.Avalonia` package ships the Avalonia invoker, `AvaloniaViewThreadInvoker`. It asks each control for its dispatcher, and uses that dispatcher's `AvaloniaScheduler`: the ReactiveUI.Primitives sequencer that runs work on the dispatcher's thread. The class below is the whole invoker.
-
-```csharp
-public sealed class AvaloniaViewThreadInvoker : SequencerViewThreadInvoker<AvaloniaObject, AvaloniaScheduler>
-{
-    public static AvaloniaViewThreadInvoker Instance { get; } = new();
-
-    protected override AvaloniaScheduler SequencerFor(AvaloniaObject target) => AvaloniaScheduler.For(target.Dispatcher);
-}
-```
-
-`SequencerViewThreadInvoker` supplies the three members. `Claims` accepts any `AvaloniaObject`. `CheckAccess` asks the sequencer whether the calling thread owns it. `Post` schedules the callback on the sequencer and hands `state` to it unchanged. The engine passes its own object as `state`, so the callback needs no captured variables.
-
-**3. Register the invoker.** Register one instance as an `IViewThreadInvoker` service, then call `ViewThreadInvokers.Refresh`. The engine reads the registered invokers once and keeps them. `Refresh` makes it read them again, so call it when you register an invoker after the first binding exists. The example below registers the Avalonia invoker, then asks `ForTarget` about an Avalonia control, a MAUI label and `null`. The answers show which objects the invoker claims.
-
-```csharp
-TextBlock titleLabel = new();
-MauiLabel unclaimed = new();
-AvaloniaViewThreadInvoker invoker = new();
-
-AppLocator.CurrentMutable.RegisterConstant<IViewThreadInvoker>(invoker);
-ViewThreadInvokers.Refresh();
-
-Console.WriteLine(ReferenceEquals(ViewThreadInvokers.ForTarget(titleLabel), invoker));
-Console.WriteLine(ViewThreadInvokers.ForTarget(unclaimed) is null);
-Console.WriteLine(ViewThreadInvokers.ForTarget(null) is null);
-```
-
-```text
-True
-True
-True
-```
-
-`ViewThreadInvokers.ForTarget` returns the first registered invoker that claims an object. It returns `null` when no invoker claims the object, and when the object is `null`. The engine calls it for you, so it is hidden from IntelliSense. The examples after this one run with the Avalonia invoker registered.
-
-**4. Bind as usual.** You write nothing extra in the binding. When the view model changes on the owning thread, the write runs at once and nothing waits. The example below binds a to-do title to a label and changes the title on the UI thread. It prints the label after each step, so you can see the write happen at once.
-
-```csharp
-TextBlock titleLabel = new();
-TodoItem item = new() { Title = OriginalTitle };
-
-using (item.BindOneWay(titleLabel, x => x.Title, x => x.Text))
-{
-    Console.WriteLine(titleLabel.Text);
-
-    item.Title = RenamedTitle;
-
-    Console.WriteLine(titleLabel.Text);
-}
-```
-
-```text
-Renew car registration
-Renew car registration online
-```
-
-**5. Change the value from another thread.** The binding does not write on the worker thread. It holds the value and asks the invoker to post a callback to the owning thread. The label keeps its text until the owning thread runs its queue. In Avalonia, `Dispatcher.UIThread.RunJobs()` runs that queue. The example below changes the title from a worker thread and prints the label before and after the queue runs. The two lines show the write waiting for the owning thread.
-
-```csharp
-TextBlock titleLabel = new();
-TodoItem item = new() { Title = OriginalTitle };
-
-using (item.BindOneWay(titleLabel, x => x.Title, x => x.Text))
-{
-    Thread worker = new Thread(() => item.Title = FirstSyncedTitle);
-    worker.Start();
-    worker.Join();
-
-    Console.WriteLine(titleLabel.Text);
-
-    Dispatcher.UIThread.RunJobs();
-
-    Console.WriteLine(titleLabel.Text);
-}
-```
-
-```text
-Renew car registration
-Renew car registration (draft)
-```
-
-**6. Change it more than once.** Only the newest value waits. When three values arrive before the owning thread runs, the control receives one write with the last value. The example subscribes to the label's own `Text` changes to count the writes. The first entry is the empty text the label held when the observation started.
-
-```csharp
-TextBlock titleLabel = new();
-TodoItem item = new() { Title = OriginalTitle };
-List<string?> writes = [];
-
-using (titleLabel.WhenChanged(x => x.Text).Subscribe(writes.Add))
-using (item.BindOneWay(titleLabel, x => x.Title, x => x.Text))
-{
     Thread worker = new Thread(() =>
     {
-        item.Title = FirstSyncedTitle;
-        item.Title = SecondSyncedTitle;
-        item.Title = LastSyncedTitle;
+        try
+        {
+            titleLabel.Text = RenamedTitle;
+        }
+        catch (InvalidOperationException)
+        {
+            refused = true;
+        }
     });
     worker.Start();
     worker.Join();
 
-    Dispatcher.UIThread.RunJobs();
+    Console.WriteLine(refused);
+    Console.WriteLine(titleLabel.Text ?? NoText);
+    ```
 
-    Console.WriteLine(string.Join(" | ", writes.Select(static text => text ?? NoText)));
-}
-```
+    ```text
+    True
+    (no text)
+    ```
 
-```text
-(no text) | Renew car registration | Renew car registration (final)
-```
+2. **Get an invoker.** An **invoker** is a small object that tells the engine which thread owns a control and how to reach it. It implements `IViewThreadInvoker`, which has three members. `Claims` says whether the object belongs to this invoker's platform. `CheckAccess` says whether the calling thread may write to the object directly. `Post` queues a callback on the owning thread. The `ReactiveUI.Binding.Avalonia` package ships the Avalonia invoker, `AvaloniaViewThreadInvoker`. It asks each control for its dispatcher, and uses that dispatcher's `AvaloniaScheduler`: the ReactiveUI.Primitives sequencer that runs work on the dispatcher's thread. The class below is the whole invoker.
+
+    ```csharp
+    public sealed class AvaloniaViewThreadInvoker : SequencerViewThreadInvoker<AvaloniaObject, AvaloniaScheduler>
+    {
+        public static AvaloniaViewThreadInvoker Instance { get; } = new();
+
+        protected override AvaloniaScheduler SequencerFor(AvaloniaObject target) => AvaloniaScheduler.For(target.Dispatcher);
+    }
+    ```
+
+    `SequencerViewThreadInvoker` supplies the three members. `Claims` accepts any `AvaloniaObject`. `CheckAccess` asks the sequencer whether the calling thread owns it. `Post` schedules the callback on the sequencer and hands `state` to it unchanged. The engine passes its own object as `state`, so the callback needs no captured variables.
+
+3. **Register the invoker.** Register one instance as an `IViewThreadInvoker` service, then call `ViewThreadInvokers.Refresh`. The engine reads the registered invokers once and keeps them. `Refresh` makes it read them again, so call it when you register an invoker after the first binding exists. The example below registers the Avalonia invoker, then asks `ForTarget` about an Avalonia control, a MAUI label and `null`. The answers show which objects the invoker claims.
+
+    ```csharp
+    TextBlock titleLabel = new();
+    MauiLabel unclaimed = new();
+    AvaloniaViewThreadInvoker invoker = new();
+
+    AppLocator.CurrentMutable.RegisterConstant<IViewThreadInvoker>(invoker);
+    ViewThreadInvokers.Refresh();
+
+    Console.WriteLine(ReferenceEquals(ViewThreadInvokers.ForTarget(titleLabel), invoker));
+    Console.WriteLine(ViewThreadInvokers.ForTarget(unclaimed) is null);
+    Console.WriteLine(ViewThreadInvokers.ForTarget(null) is null);
+    ```
+
+    ```text
+    True
+    True
+    True
+    ```
+
+    `ViewThreadInvokers.ForTarget` returns the first registered invoker that claims an object. It returns `null` when no invoker claims the object, and when the object is `null`. The engine calls it for you, so it is hidden from IntelliSense. The examples after this one run with the Avalonia invoker registered.
+
+4. **Bind as usual.** You write nothing extra in the binding. When the view model changes on the owning thread, the write runs at once and nothing waits. The example below binds a to-do title to a label and changes the title on the UI thread. It prints the label after each step, so you can see the write happen at once.
+
+    ```csharp
+    TextBlock titleLabel = new();
+    TodoItem item = new() { Title = OriginalTitle };
+
+    using (item.BindOneWay(titleLabel, x => x.Title, x => x.Text))
+    {
+        Console.WriteLine(titleLabel.Text);
+
+        item.Title = RenamedTitle;
+
+        Console.WriteLine(titleLabel.Text);
+    }
+    ```
+
+    ```text
+    Renew car registration
+    Renew car registration online
+    ```
+
+5. **Change the value from another thread.** The binding does not write on the worker thread. It holds the value and asks the invoker to post a callback to the owning thread. The label keeps its text until the owning thread runs its queue. In Avalonia, `Dispatcher.UIThread.RunJobs()` runs that queue. The example below changes the title from a worker thread and prints the label before and after the queue runs. The two lines show the write waiting for the owning thread.
+
+    ```csharp
+    TextBlock titleLabel = new();
+    TodoItem item = new() { Title = OriginalTitle };
+
+    using (item.BindOneWay(titleLabel, x => x.Title, x => x.Text))
+    {
+        Thread worker = new Thread(() => item.Title = FirstSyncedTitle);
+        worker.Start();
+        worker.Join();
+
+        Console.WriteLine(titleLabel.Text);
+
+        Dispatcher.UIThread.RunJobs();
+
+        Console.WriteLine(titleLabel.Text);
+    }
+    ```
+
+    ```text
+    Renew car registration
+    Renew car registration (draft)
+    ```
+
+6. **Change it more than once.** Only the newest value waits. When three values arrive before the owning thread runs, the control receives one write with the last value. The example subscribes to the label's own `Text` changes to count the writes. The first entry is the empty text the label held when the observation started.
+
+    ```csharp
+    TextBlock titleLabel = new();
+    TodoItem item = new() { Title = OriginalTitle };
+    List<string?> writes = [];
+
+    using (titleLabel.WhenChanged(x => x.Text).Subscribe(writes.Add))
+    using (item.BindOneWay(titleLabel, x => x.Title, x => x.Text))
+    {
+        Thread worker = new Thread(() =>
+        {
+            item.Title = FirstSyncedTitle;
+            item.Title = SecondSyncedTitle;
+            item.Title = LastSyncedTitle;
+        });
+        worker.Start();
+        worker.Join();
+
+        Dispatcher.UIThread.RunJobs();
+
+        Console.WriteLine(string.Join(" | ", writes.Select(static text => text ?? NoText)));
+    }
+    ```
+
+    ```text
+    (no text) | Renew car registration | Renew car registration (final)
+    ```
+///
 
 The draft and reviewed titles never reach the label. [Only the newest value waits](#only-the-newest-value-waits) explains why.
 

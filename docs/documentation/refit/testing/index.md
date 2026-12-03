@@ -34,83 +34,85 @@ and streaming data in and out.
 
 ## Make your first test
 
-**1. Reference `Refit.Testing` and Refit.** Add both NuGet packages to your test project.
-The runnable .NET 10 example, [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs),
-references their source projects instead. It needs no server and no internet connection when it runs.
+/// steps
+1. **Reference `Refit.Testing` and Refit.** Add both NuGet packages to your test project.
+    The runnable .NET 10 example, [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs),
+    references their source projects instead. It needs no server and no internet connection when it runs.
 
-**2. Declare a model and interface.** The model is the C# shape of the reply body.
-
-
-```csharp
-internal sealed record TestingPerson(int Id, string Name);
-```
+2. **Declare a model and interface.** The model is the C# shape of the reply body.
 
 
-```csharp
-internal interface ITestingApi
-{
-    [Get("/people/{id}")]
-    Task<TestingPerson> GetAsync(int id);
-
-    [Post("/people")]
-    Task<TestingPerson> CreateAsync([Body] TestingPerson person);
-}
-```
-
-**3. Generate JSON metadata.** Metadata describes how to read and write each model.
-A `JsonSerializerContext` holds that generated information. `[JsonSerializable]` registers a type.
-This context registers `TestingPerson` for both the outgoing body and typed reply.
-Register collection or generic body types separately when you add them.
+    ```csharp
+    internal sealed record TestingPerson(int Id, string Name);
+    ```
 
 
-```csharp
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(TestingPerson))]
-internal sealed partial class TestingJsonContext : JsonSerializerContext;
-```
-
-Set `TypeInfoResolver` to the context. A resolver finds a type's metadata.
-Keep this setup when you copy the standalone example. It avoids reflection-based JSON serialization.
-Native AOT needs this generated metadata for the request and reply models.
-Read [JSON configuration](../serialization/json.md) and [AOT](../aot.md) for registration limits.
-
-
-**4. Add the settings members.** Put these two members in your test class.
-`CreateSettings()` returns new settings each time.
-Give each handler its own settings, because `StubHttp` changes the settings you pass it.
-
-```csharp
-private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions(TestingJsonContext.Default.Options) { TypeInfoResolver = TestingJsonContext.Default };
-
-private static RefitSettings CreateSettings() => new RefitSettings(new SystemTextJsonContentSerializer(JsonOptions));
-```
-
-**5. Stub the calls and send them.** You want to send a real Refit request with no server, then see
-what your client sent. Fill a `StubHttp` with entries. Each entry pairs a route with a reply.
-A route is a rule that picks which requests the entry answers, here by HTTP method and path.
-A reply is what the stub sends back. By default a route is one-shot: it answers one matching request,
-then it is used up.
-
-[//]: # "excerpt:Testing/Testing.cs#ShowClientAsync"
-
-```csharp
-using StubHttp http = new StubHttp
-{
+    ```csharp
+    internal interface ITestingApi
     {
-        Route.Get("/people/{id}"),
-        Reply.With(new TestingPerson(1, "Ada"))
-    },
-    {
-        Route.Post("/people"),
-        Reply.With(new TestingPerson(2, "Grace"), HttpStatusCode.Created)
-    },
-};
-ITestingApi api = http.CreateGeneratedClient<ITestingApi>("https://api.example.com", CreateSettings());
+        [Get("/people/{id}")]
+        Task<TestingPerson> GetAsync(int id);
 
-TestingPerson person = await api.GetAsync(1); // person.Name == "Ada"
-TestingPerson created = await api.CreateAsync(new TestingPerson(2, "Grace")); // created.Name == "Grace"
-TestingPerson? sent = await http.LastRequestBodyAsync<TestingPerson>(); // sent?.Name == "Grace"
-```
+        [Post("/people")]
+        Task<TestingPerson> CreateAsync([Body] TestingPerson person);
+    }
+    ```
+
+3. **Generate JSON metadata.** Metadata describes how to read and write each model.
+    A `JsonSerializerContext` holds that generated information. `[JsonSerializable]` registers a type.
+    This context registers `TestingPerson` for both the outgoing body and typed reply.
+    Register collection or generic body types separately when you add them.
+
+
+    ```csharp
+    [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+    [JsonSerializable(typeof(TestingPerson))]
+    internal sealed partial class TestingJsonContext : JsonSerializerContext;
+    ```
+
+    Set `TypeInfoResolver` to the context. A resolver finds a type's metadata.
+    Keep this setup when you copy the standalone example. It avoids reflection-based JSON serialization.
+    Native AOT needs this generated metadata for the request and reply models.
+    Read [JSON configuration](../serialization/json.md) and [AOT](../aot.md) for registration limits.
+
+
+4. **Add the settings members.** Put these two members in your test class.
+    `CreateSettings()` returns new settings each time.
+    Give each handler its own settings, because `StubHttp` changes the settings you pass it.
+
+    ```csharp
+    private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions(TestingJsonContext.Default.Options) { TypeInfoResolver = TestingJsonContext.Default };
+
+    private static RefitSettings CreateSettings() => new RefitSettings(new SystemTextJsonContentSerializer(JsonOptions));
+    ```
+
+5. **Stub the calls and send them.** You want to send a real Refit request with no server, then see
+    what your client sent. Fill a `StubHttp` with entries. Each entry pairs a route with a reply.
+    A route is a rule that picks which requests the entry answers, here by HTTP method and path.
+    A reply is what the stub sends back. By default a route is one-shot: it answers one matching request,
+    then it is used up.
+
+    [//]: # "excerpt:Testing/Testing.cs#ShowClientAsync"
+
+    ```csharp
+    using StubHttp http = new StubHttp
+    {
+        {
+            Route.Get("/people/{id}"),
+            Reply.With(new TestingPerson(1, "Ada"))
+        },
+        {
+            Route.Post("/people"),
+            Reply.With(new TestingPerson(2, "Grace"), HttpStatusCode.Created)
+        },
+    };
+    ITestingApi api = http.CreateGeneratedClient<ITestingApi>("https://api.example.com", CreateSettings());
+
+    TestingPerson person = await api.GetAsync(1); // person.Name == "Ada"
+    TestingPerson created = await api.CreateAsync(new TestingPerson(2, "Grace")); // created.Name == "Grace"
+    TestingPerson? sent = await http.LastRequestBodyAsync<TestingPerson>(); // sent?.Name == "Grace"
+    ```
+///
 
 `Reply.With` turns a model into a JSON body. It uses the serializer from the settings you passed to
 `CreateGeneratedClient`. The client calls go through the stub, so Refit builds real requests.

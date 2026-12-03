@@ -15,42 +15,44 @@ Refit sends that request when the loop starts enumerating the sequence.
 
 ## Read your first stream
 
-**1. Declare a streaming method.** Use the item type as `T`, rather than a list type.
-`Person` is the type from [the first request](../index.md#your-first-request).
+/// steps
+1. **Declare a streaming method.** Use the item type as `T`, rather than a list type.
+    `Person` is the type from [the first request](../index.md#your-first-request).
 
-```csharp
-internal interface IStreamingApi
-{
-    [Get("/people")]
-    IAsyncEnumerable<Person> ReadPeopleAsync(CancellationToken cancellationToken);
-}
-```
+    ```csharp
+    internal interface IStreamingApi
+    {
+        [Get("/people")]
+        IAsyncEnumerable<Person> ReadPeopleAsync(CancellationToken cancellationToken);
+    }
+    ```
 
-**2. Create the client.** Pass your HTTP client and the generated JSON context from
-[the first request](../index.md#your-first-request) to `RestService.ForGenerated<IStreamingApi>`.
-The default `SystemTextJsonContentSerializer` supports streamed replies.
-In this example `httpClient` has a base address of `https://people.example`.
+2. **Create the client.** Pass your HTTP client and the generated JSON context from
+    [the first request](../index.md#your-first-request) to `RestService.ForGenerated<IStreamingApi>`.
+    The default `SystemTextJsonContentSerializer` supports streamed replies.
+    In this example `httpClient` has a base address of `https://people.example`.
 
-```csharp
-IStreamingApi api = RestService.ForGenerated<IStreamingApi>(httpClient, SampleJsonContext.Default);
-```
+    ```csharp
+    IStreamingApi api = RestService.ForGenerated<IStreamingApi>(httpClient, SampleJsonContext.Default);
+    ```
 
-To pass settings that you built yourself, hand them to the same call.
+    To pass settings that you built yourself, hand them to the same call.
 
-```csharp
-IStreamingApi withSettings = RestService.ForGenerated<IStreamingApi>(httpClient, settings);
-```
+    ```csharp
+    IStreamingApi withSettings = RestService.ForGenerated<IStreamingApi>(httpClient, settings);
+    ```
 
-**3. Read the items.** This example stops the request if it takes longer than 10 seconds.
-In your app, pass the caller's cancellation token when the caller controls the request lifetime.
+3. **Read the items.** This example stops the request if it takes longer than 10 seconds.
+    In your app, pass the caller's cancellation token when the caller controls the request lifetime.
 
-```csharp
-using CancellationTokenSource cancellation = new(TimeSpan.FromSeconds(10));
-await foreach (Person person in api.ReadPeopleAsync(cancellation.Token))
-{
-    Console.WriteLine(person.Name); // Ada, then Grace
-}
-```
+    ```csharp
+    using CancellationTokenSource cancellation = new(TimeSpan.FromSeconds(10));
+    await foreach (Person person in api.ReadPeopleAsync(cancellation.Token))
+    {
+        Console.WriteLine(person.Name); // Ada, then Grace
+    }
+    ```
+///
 
 Breaking out of `await foreach` closes the response and its body stream.
 Refit also disposes the request when enumeration ends or fails.

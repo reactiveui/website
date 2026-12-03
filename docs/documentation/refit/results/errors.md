@@ -15,85 +15,87 @@ reach your callers. Register error models alongside successful reply models in y
 
 ## Read an error body
 
-**1. Declare the server's error model.** This example's server sends a code and a message on status 400.
+/// steps
+1. **Declare the server's error model.** This example's server sends a code and a message on status 400.
 
-```csharp
-internal sealed record Failure(string Code, string Message);
-```
+    ```csharp
+    internal sealed record Failure(string Code, string Message);
+    ```
 
-**2. Register success and error shapes.** `ProblemDetails` covers the standard validation format used below.
-The [first-request model](../index.md#your-first-request) supplies `Person`.
-Include every error model your app deserializes. An AOT build needs these registrations too.
+2. **Register success and error shapes.** `ProblemDetails` covers the standard validation format used below.
+    The [first-request model](../index.md#your-first-request) supplies `Person`.
+    Include every error model your app deserializes. An AOT build needs these registrations too.
 
-```csharp
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(Person))]
-[JsonSerializable(typeof(Failure))]
-[JsonSerializable(typeof(ProblemDetails))]
-internal sealed partial class ErrorJsonContext : JsonSerializerContext;
-```
+    ```csharp
+    [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+    [JsonSerializable(typeof(Person))]
+    [JsonSerializable(typeof(Failure))]
+    [JsonSerializable(typeof(ProblemDetails))]
+    internal sealed partial class ErrorJsonContext : JsonSerializerContext;
+    ```
 
-**3. Reuse options and settings.** Keep one options object in a field, and build `settings` from it.
-They keep JSON metadata available without a reflection resolver.
+3. **Reuse options and settings.** Keep one options object in a field, and build `settings` from it.
+    They keep JSON metadata available without a reflection resolver.
 
-```csharp
-private static readonly JsonSerializerOptions Options = new(ErrorJsonContext.Default.Options) { TypeInfoResolver = ErrorJsonContext.Default };
-```
+    ```csharp
+    private static readonly JsonSerializerOptions Options = new(ErrorJsonContext.Default.Options) { TypeInfoResolver = ErrorJsonContext.Default };
+    ```
 
-```csharp
-RefitSettings settings = new(new SystemTextJsonContentSerializer(Options));
-```
+    ```csharp
+    RefitSettings settings = new(new SystemTextJsonContentSerializer(Options));
+    ```
 
-**4. Declare the calls.** Create the client with
-`RestService.ForGenerated<IErrorsApi>(httpClient, settings)`.
-Give your `httpClient` the server's base address. The runnable example uses a local message handler.
+4. **Declare the calls.** Create the client with
+    `RestService.ForGenerated<IErrorsApi>(httpClient, settings)`.
+    Give your `httpClient` the server's base address. The runnable example uses a local message handler.
 
-```csharp
-internal interface IErrorsApi
-{
-    [Get("/failures/rejected")]
-    Task<Person> GetRejectedAsync(CancellationToken cancellationToken);
+    ```csharp
+    internal interface IErrorsApi
+    {
+        [Get("/failures/rejected")]
+        Task<Person> GetRejectedAsync(CancellationToken cancellationToken);
 
-    [Get("/failures/rejected")]
-    Task<ApiResponse<Person>> GetRejectedResponseAsync(CancellationToken cancellationToken);
+        [Get("/failures/rejected")]
+        Task<ApiResponse<Person>> GetRejectedResponseAsync(CancellationToken cancellationToken);
 
-    [Get("/failures/malformed")]
-    Task<ApiResponse<Person>> GetMalformedAsync(CancellationToken cancellationToken);
+        [Get("/failures/malformed")]
+        Task<ApiResponse<Person>> GetMalformedAsync(CancellationToken cancellationToken);
 
-    [Get("/failures/problem")]
-    Task<Person> GetProblemAsync(CancellationToken cancellationToken);
-}
-```
+        [Get("/failures/problem")]
+        Task<Person> GetProblemAsync(CancellationToken cancellationToken);
+    }
+    ```
 
-**5. Read the rejected reply.** A `Task<Person>` call throws the default response error.
-A wrapped call records that error in `Error` instead.
+5. **Read the rejected reply.** A `Task<Person>` call throws the default response error.
+    A wrapped call records that error in `Error` instead.
 
-```csharp
-try
-{
-    await api.GetRejectedAsync(cancellationToken);
-}
-catch (ApiException error)
-{
-    Console.WriteLine(error.StatusCode); // BadRequest
-    Failure? failure = await error.GetContentAsAsync<Failure>();
-    Console.WriteLine(failure?.Code); // name_taken
-}
-```
+    ```csharp
+    try
+    {
+        await api.GetRejectedAsync(cancellationToken);
+    }
+    catch (ApiException error)
+    {
+        Console.WriteLine(error.StatusCode); // BadRequest
+        Failure? failure = await error.GetContentAsAsync<Failure>();
+        Console.WriteLine(failure?.Code); // name_taken
+    }
+    ```
 
-`GetContentAsAsync<T>()` reads the buffered text through the configured `IHttpContentSerializer`.
-It returns default when `HasContent` is false. Invalid JSON or missing type metadata can throw.
-`GetContentAs<T>()` uses `ISynchronousContentDeserializer` and returns default for absent content.
-It throws `NotSupportedException` if the configured serializer lacks that capability.
-System.Text.Json supports both paths.
+    `GetContentAsAsync<T>()` reads the buffered text through the configured `IHttpContentSerializer`.
+    It returns default when `HasContent` is false. Invalid JSON or missing type metadata can throw.
+    `GetContentAs<T>()` uses `ISynchronousContentDeserializer` and returns default for absent content.
+    It throws `NotSupportedException` if the configured serializer lacks that capability.
+    System.Text.Json supports both paths.
 
-Use the synchronous method when your caller must remain synchronous. This helper reads the buffered text:
+    Use the synchronous method when your caller must remain synchronous. This helper reads the buffered text:
 
-```csharp
-Failure? synchronous = error.GetContentAs<Failure>();
-bool read = error.TryGetContentAs(out Failure? attempted);
-Console.WriteLine(attempted?.Code); // name_taken
-```
+    ```csharp
+    Failure? synchronous = error.GetContentAs<Failure>();
+    bool read = error.TryGetContentAs(out Failure? attempted);
+    Console.WriteLine(attempted?.Code); // name_taken
+    ```
+///
 
 `TryGetContentAs<T>(out T?)` returns false for absent content, an unsupported synchronous serializer,
 a deserialization error, or a null result. It assigns default on failure.

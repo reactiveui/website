@@ -13,31 +13,33 @@ that subscription is how you cancel.
 
 ## Cancel by disposing the execution
 
-**1. Keep the disposable that `Subscribe` returns.** `Search` runs a slow GitHub lookup. Disposing the
-subscription tears down the execution before it produces a result.
+/// steps
+1. **Keep the disposable that `Subscribe` returns.** `Search` runs a slow GitHub lookup. Disposing the
+    subscription tears down the execution before it produces a result.
 
-```csharp
-InMemoryGitHubApi api = new() { Latency = _slowNetwork };
-using RepositorySearchViewModel viewModel = new(api);
-Task<bool> stopped = viewModel.Search.IsExecuting.Where(static executing => !executing).Skip(1).FirstAsync().ToTask();
+    ```csharp
+    InMemoryGitHubApi api = new() { Latency = _slowNetwork };
+    using RepositorySearchViewModel viewModel = new(api);
+    Task<bool> stopped = viewModel.Search.IsExecuting.Where(static executing => !executing).Skip(1).FirstAsync().ToTask();
 
-IDisposable execution = viewModel.Search.Execute("platform").Subscribe(static _ => { }, static _ => { });
-Console.WriteLine(viewModel.IsSearching);
+    IDisposable execution = viewModel.Search.Execute("platform").Subscribe(static _ => { }, static _ => { });
+    Console.WriteLine(viewModel.IsSearching);
 
-execution.Dispose();
-_ = await stopped;
+    execution.Dispose();
+    _ = await stopped;
 
-Console.WriteLine(viewModel.IsSearching);
-Console.WriteLine(viewModel.Results.Count);
+    Console.WriteLine(viewModel.IsSearching);
+    Console.WriteLine(viewModel.Results.Count);
 
-// Output:
-// True
-// False
-// 0
-```
+    // Output:
+    // True
+    // False
+    // 0
+    ```
 
-**2. Watch `IsExecuting` go back to `false`.** Disposing stops the execution immediately: `IsExecuting` turns
-`false` and no result ever reaches `Results`, so `viewModel.Results.Count` stays at `0`.
+2. **Watch `IsExecuting` go back to `false`.** Disposing stops the execution immediately: `IsExecuting` turns
+    `false` and no result ever reaches `Results`, so `viewModel.Results.Count` stays at `0`.
+///
 
 The command itself is unaffected. It stays subscribable and can be executed again.
 
@@ -101,112 +103,114 @@ subscription down from there.
 subscription cancels that token, so an `async` method that honors it stops early, the same way `TakeUntil` stops
 an observable pipeline.
 
-**1. Take the token with no parameter of your own.** `CreateFromTask(Func<CancellationToken, Task>, ...)` covers a
-method with nothing to pass in besides the token; `RefreshLocalCacheAsync` takes only the token.
+/// steps
+1. **Take the token with no parameter of your own.** `CreateFromTask(Func<CancellationToken, Task>, ...)` covers a
+    method with nothing to pass in besides the token; `RefreshLocalCacheAsync` takes only the token.
 
-```csharp
-LibraryDesk desk = new();
+    ```csharp
+    LibraryDesk desk = new();
 
-using ReactiveCommand<RxVoid, RxVoid> refresh = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync);
-using ReactiveCommand<RxVoid, RxVoid> refreshWhileOpen = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync, desk.WhenAnyValue(d => d.IsOpen));
-using ReactiveCommand<RxVoid, RxVoid> refreshImmediate = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync, Sequencer.Immediate);
-using ReactiveCommand<RxVoid, RxVoid> refreshGuarded = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
+    using ReactiveCommand<RxVoid, RxVoid> refresh = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync);
+    using ReactiveCommand<RxVoid, RxVoid> refreshWhileOpen = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync, desk.WhenAnyValue(d => d.IsOpen));
+    using ReactiveCommand<RxVoid, RxVoid> refreshImmediate = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync, Sequencer.Immediate);
+    using ReactiveCommand<RxVoid, RxVoid> refreshGuarded = ReactiveCommand.CreateFromTask(desk.RefreshLocalCacheAsync, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
 
-_ = await refresh.Execute();
-_ = await refreshWhileOpen.Execute();
-_ = await refreshImmediate.Execute();
-_ = await refreshGuarded.Execute();
+    _ = await refresh.Execute();
+    _ = await refreshWhileOpen.Execute();
+    _ = await refreshImmediate.Execute();
+    _ = await refreshGuarded.Execute();
 
-Console.WriteLine("Local cache refreshed 4 times");
+    Console.WriteLine("Local cache refreshed 4 times");
 
-// Output:
-// Local cache refreshed 4 times
-```
+    // Output:
+    // Local cache refreshed 4 times
+    ```
 
-`CreateFromTask<TResult>(Func<CancellationToken, Task<TResult>>, ...)` adds a result. `SyncWithCentralCatalogueAsync`
-counts the books it synced, and disposing its execution cancels the token exactly as in the first example on this
-page.
+    `CreateFromTask<TResult>(Func<CancellationToken, Task<TResult>>, ...)` adds a result. `SyncWithCentralCatalogueAsync`
+    counts the books it synced, and disposing its execution cancels the token exactly as in the first example on this
+    page.
 
-```csharp
-LibraryDesk desk = new();
+    ```csharp
+    LibraryDesk desk = new();
 
-using ReactiveCommand<RxVoid, int> sync = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync);
-using ReactiveCommand<RxVoid, int> syncWhileOpen = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync, desk.WhenAnyValue(d => d.IsOpen));
-using ReactiveCommand<RxVoid, int> syncImmediate = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync, Sequencer.Immediate);
-using ReactiveCommand<RxVoid, int> syncGuarded = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
+    using ReactiveCommand<RxVoid, int> sync = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync);
+    using ReactiveCommand<RxVoid, int> syncWhileOpen = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync, desk.WhenAnyValue(d => d.IsOpen));
+    using ReactiveCommand<RxVoid, int> syncImmediate = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync, Sequencer.Immediate);
+    using ReactiveCommand<RxVoid, int> syncGuarded = ReactiveCommand.CreateFromTask(desk.SyncWithCentralCatalogueAsync, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
 
-Console.WriteLine(await sync.Execute());
-Console.WriteLine(await syncWhileOpen.Execute());
-Console.WriteLine(await syncImmediate.Execute());
-Console.WriteLine(await syncGuarded.Execute());
+    Console.WriteLine(await sync.Execute());
+    Console.WriteLine(await syncWhileOpen.Execute());
+    Console.WriteLine(await syncImmediate.Execute());
+    Console.WriteLine(await syncGuarded.Execute());
 
-Task<bool> stopped = sync.IsExecuting.Where(static executing => !executing).Skip(1).FirstAsync().ToTask();
-IDisposable execution = sync.Execute().Subscribe(static _ => { }, static _ => { });
-execution.Dispose();
-_ = await stopped;
+    Task<bool> stopped = sync.IsExecuting.Where(static executing => !executing).Skip(1).FirstAsync().ToTask();
+    IDisposable execution = sync.Execute().Subscribe(static _ => { }, static _ => { });
+    execution.Dispose();
+    _ = await stopped;
 
-Console.WriteLine("Sync cancelled");
+    Console.WriteLine("Sync cancelled");
 
-// Output:
-// 4
-// 4
-// 4
-// 4
-// Sync cancelled
-```
+    // Output:
+    // 4
+    // 4
+    // 4
+    // 4
+    // Sync cancelled
+    ```
 
-**2. Take the token alongside your own parameter.** `SendRenewalReceiptAsync` and `BorrowAsync` both take a
-`CancellationToken` alongside their parameter, and pass it on to whatever they `await`.
+2. **Take the token alongside your own parameter.** `SendRenewalReceiptAsync` and `BorrowAsync` both take a
+    `CancellationToken` alongside their parameter, and pass it on to whatever they `await`.
 
-```csharp
-LibraryDesk desk = new();
+    ```csharp
+    LibraryDesk desk = new();
 
-Func<int, CancellationToken, Task> sendReceipt = desk.SendRenewalReceiptAsync;
-using ReactiveCommand<int, RxVoid> receipt = ReactiveCommand.CreateFromTask(sendReceipt);
-using ReactiveCommand<int, RxVoid> receiptWhileOpen = ReactiveCommand.CreateFromTask(sendReceipt, desk.WhenAnyValue(d => d.IsOpen));
-using ReactiveCommand<int, RxVoid> receiptImmediate = ReactiveCommand.CreateFromTask(sendReceipt, Sequencer.Immediate);
-using ReactiveCommand<int, RxVoid> receiptGuarded = ReactiveCommand.CreateFromTask(sendReceipt, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
+    Func<int, CancellationToken, Task> sendReceipt = desk.SendRenewalReceiptAsync;
+    using ReactiveCommand<int, RxVoid> receipt = ReactiveCommand.CreateFromTask(sendReceipt);
+    using ReactiveCommand<int, RxVoid> receiptWhileOpen = ReactiveCommand.CreateFromTask(sendReceipt, desk.WhenAnyValue(d => d.IsOpen));
+    using ReactiveCommand<int, RxVoid> receiptImmediate = ReactiveCommand.CreateFromTask(sendReceipt, Sequencer.Immediate);
+    using ReactiveCommand<int, RxVoid> receiptGuarded = ReactiveCommand.CreateFromTask(sendReceipt, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
 
-_ = await receipt.Execute(1);
-_ = await receiptWhileOpen.Execute(2);
-_ = await receiptImmediate.Execute(3);
-_ = await receiptGuarded.Execute(4);
+    _ = await receipt.Execute(1);
+    _ = await receiptWhileOpen.Execute(2);
+    _ = await receiptImmediate.Execute(3);
+    _ = await receiptGuarded.Execute(4);
 
-Console.WriteLine(string.Join(", ", desk.RenewalReceipts));
+    Console.WriteLine(string.Join(", ", desk.RenewalReceipts));
 
-// Output:
-// 1, 2, 3, 4
-```
+    // Output:
+    // 1, 2, 3, 4
+    ```
 
-`CreateFromTask<TParam, TResult>(Func<TParam, CancellationToken, Task<TResult>>, ...)` is the same idea with a
-result: `BorrowAsync` takes a book id and a token, and returns the `Book` it lent out.
+    `CreateFromTask<TParam, TResult>(Func<TParam, CancellationToken, Task<TResult>>, ...)` is the same idea with a
+    result: `BorrowAsync` takes a book id and a token, and returns the `Book` it lent out.
 
-```csharp
-LibraryDesk desk = new();
+    ```csharp
+    LibraryDesk desk = new();
 
-using ReactiveCommand<int, Book> borrow = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync);
-using ReactiveCommand<int, Book> borrowWhileOpen = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync, desk.WhenAnyValue(d => d.IsOpen));
-using ReactiveCommand<int, Book> borrowImmediate = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync, Sequencer.Immediate);
-using ReactiveCommand<int, Book> borrowGuarded = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
+    using ReactiveCommand<int, Book> borrow = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync);
+    using ReactiveCommand<int, Book> borrowWhileOpen = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync, desk.WhenAnyValue(d => d.IsOpen));
+    using ReactiveCommand<int, Book> borrowImmediate = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync, Sequencer.Immediate);
+    using ReactiveCommand<int, Book> borrowGuarded = ReactiveCommand.CreateFromTask<int, Book>(desk.BorrowAsync, desk.WhenAnyValue(d => d.IsOpen), Sequencer.Immediate);
 
-Book first = await borrow.Execute(1);
-Book second = await borrowWhileOpen.Execute(2);
-Book third = await borrowImmediate.Execute(3);
-Book fourth = await borrowGuarded.Execute(4);
+    Book first = await borrow.Execute(1);
+    Book second = await borrowWhileOpen.Execute(2);
+    Book third = await borrowImmediate.Execute(3);
+    Book fourth = await borrowGuarded.Execute(4);
 
-Console.WriteLine(first.Title);
-Console.WriteLine(second.Title);
-Console.WriteLine(third.Title);
-Console.WriteLine(fourth.Title);
-Console.WriteLine(desk.LoanCount);
+    Console.WriteLine(first.Title);
+    Console.WriteLine(second.Title);
+    Console.WriteLine(third.Title);
+    Console.WriteLine(fourth.Title);
+    Console.WriteLine(desk.LoanCount);
 
-// Output:
-// Clean Code
-// The Pragmatic Programmer
-// Design Patterns
-// Refactoring
-// 4
-```
+    // Output:
+    // Clean Code
+    // The Pragmatic Programmer
+    // Design Patterns
+    // Refactoring
+    // 4
+    ```
+///
 
 Both overloads follow the pattern `CreateFromTask` already uses on the [basics page](index.md): the parameter
 comes first, then the optional `canExecute` and `outputScheduler` arguments, in either order or together. Every

@@ -1,4 +1,4 @@
-﻿---
+---
 Order: 20
 ---
 # Presentations
@@ -7,12 +7,12 @@ Order: 20
 
 ## There is a better way
 There is a better way - Geoffrey Huntley at NDC Sydney
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/4inY7TFEVT0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![There is a better way](https://www.youtube.com/watch?v=4inY7TFEVT0)
 
 ## ReactiveUI with Michael Stonis
 
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/GSKFk-A4omo" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![ReactiveUI with Michael Stonis](https://www.youtube.com/watch?v=GSKFk-A4omo)
 
 ## 2016
 
@@ -20,20 +20,20 @@ There is a better way - Geoffrey Huntley at NDC Sydney
 
 Michael Stonis & Geoffrey Huntley
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/vydDJ9CaIug" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![ReactiveUI guest lecture](https://www.youtube.com/watch?v=vydDJ9CaIug)
 
 ## Why You Should Be Building Better Mobile Apps with Reactive Programming 
 
 Michael Stonis
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/DYEbUF4xs1Q" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Why You Should Be Building Better Mobile Apps with Reactive Programming](https://www.youtube.com/watch?v=DYEbUF4xs1Q)
 
 ## 2015
 
 ## Reactive UI - It's pretty neat
 By Brendan Forster
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/HPyKHxy7X0w" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Reactive UI - It's pretty neat](https://www.youtube.com/watch?v=HPyKHxy7X0w)
 
 ## 2014
 
@@ -41,13 +41,13 @@ By Brendan Forster
 
 Anaïs Betts
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/5DZ8nC0ENdg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![Awaiting for Rx: A Play in Four Acts](https://www.youtube.com/watch?v=5DZ8nC0ENdg)
 
 ## FRP In Practice: Taking a look at Reactive[UI/Cocoa]
 
 Anaïs Betts at Strange Loop
 
-<div class="youtube-video-container"><iframe src="https://www.youtube.com/embed/1XNATGjqM6U" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+![FRP In Practice: Taking a look at Reactive\[UI/Cocoa\]](https://www.youtube.com/watch?v=1XNATGjqM6U)
 
 ## 2012
 

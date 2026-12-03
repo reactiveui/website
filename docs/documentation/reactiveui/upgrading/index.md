@@ -45,8 +45,10 @@ for the mechanics.
 `PackageReference` no longer needs an explicit entry for every dependency. Reference `ReactiveUI` and the
 [platform package](../getting-started/installation/index.md) your app needs, and let NuGet pull in the rest.
 
-TIP: if Visual Studio does not offer to upgrade a `packages.config` file, set "Default package management format"
-to "PackageReference" under Tools → Options → NuGet Package Manager → General.
+!!! tip
+
+    If Visual Studio does not offer to upgrade a `packages.config` file, set "Default package management format"
+    to "PackageReference" under Tools → Options → NuGet Package Manager → General.
 
 ## Reference the platform package for your UI framework
 
@@ -60,17 +62,17 @@ core. [Platform packages](../getting-started/installation/index.md) lists them.
 behind reactive programming, does no work until something subscribes to it. Calling `Execute` builds the
 stream; it does not run the command by itself.
 
-**Before**
+=== "Before"
 
-```csharp
-someCommand.Execute();
-```
+    ```csharp
+    someCommand.Execute();
+    ```
 
-**After**
+=== "After"
 
-```csharp
-using IDisposable execution = details.OpenPage.Execute().Subscribe();
-```
+    ```csharp
+    using IDisposable execution = details.OpenPage.Execute().Subscribe();
+    ```
 
 A view's command binding, `BindCommand` and `this.Command = ...` bindings, subscribes for you. Call `Execute`
 directly only outside a binding, such as from a test or from another command's implementation.

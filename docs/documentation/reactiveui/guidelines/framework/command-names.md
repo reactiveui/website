@@ -8,33 +8,35 @@ a reader can tell which is which without opening the constructor, and give the m
 
 ## Name the command and its method
 
-**1. Suffix the command property with `Command`, and its method with `Impl`.** `SaveImplAsync` does the work;
-`saveCommand` is the property a view binds to.
+/// steps
+1. **Suffix the command property with `Command`, and its method with `Impl`.** `SaveImplAsync` does the work;
+    `saveCommand` is the property a view binds to.
 
-```csharp
-Enrollment enrollment = new("Robotics Club") { IsEnabled = true };
-IObservable<bool> canSave = enrollment.WhenAnyValue(static x => x.IsEnabled);
+    ```csharp
+    Enrollment enrollment = new("Robotics Club") { IsEnabled = true };
+    IObservable<bool> canSave = enrollment.WhenAnyValue(static x => x.IsEnabled);
 
-using ReactiveCommand<RxVoid, RxVoid> saveCommand = ReactiveCommand.CreateFromTask(SaveImplAsync, canSave);
-using ReactiveCommand<string, RxVoid> searchCommand = ReactiveCommand.CreateFromTask<string, RxVoid>(SearchImplAsync);
+    using ReactiveCommand<RxVoid, RxVoid> saveCommand = ReactiveCommand.CreateFromTask(SaveImplAsync, canSave);
+    using ReactiveCommand<string, RxVoid> searchCommand = ReactiveCommand.CreateFromTask<string, RxVoid>(SearchImplAsync);
 
-_ = await saveCommand.Execute();
-_ = await searchCommand.Execute("Robotics");
+    _ = await saveCommand.Execute();
+    _ = await searchCommand.Execute("Robotics");
 
-enrollment.IsEnabled = false;
-Console.WriteLine(await saveCommand.CanExecute.FirstAsync());
-```
+    enrollment.IsEnabled = false;
+    Console.WriteLine(await saveCommand.CanExecute.FirstAsync());
+    ```
 
-```text
-Saved
-Searched for Robotics
-False
-```
+    ```text
+    Saved
+    Searched for Robotics
+    False
+    ```
 
-**2. Read `CanExecute` after the condition changes.** `saveCommand` takes `canSave`, a stream of
-`enrollment.IsEnabled`, as its `canExecute` argument. Setting `IsEnabled` to `false` after the command already ran
-makes `CanExecute` read `false` on the next check. `searchCommand` takes a `string` parameter and needs no
-`canExecute` argument to run.
+2. **Read `CanExecute` after the condition changes.** `saveCommand` takes `canSave`, a stream of
+    `enrollment.IsEnabled`, as its `canExecute` argument. Setting `IsEnabled` to `false` after the command already ran
+    makes `CanExecute` read `false` on the next check. `searchCommand` takes a `string` parameter and needs no
+    `canExecute` argument to run.
+///
 
 Name the property itself after the action it performs, with `Command` as the suffix: `SaveCommand`, `DeleteCommand`,
 `RefreshCommand`, `SearchCommand`. Avoid a property with no suffix, such as `Save`, and avoid a name that describes

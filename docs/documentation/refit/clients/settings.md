@@ -35,26 +35,28 @@ IClientApi api = RestService.ForGenerated<IClientApi>(httpClient, settings);
 
 ## Set the serializer and formatters
 
-**1. Prepare the JSON serializer.** Build it from the JSON context described in
-[client creation](creation.md#use-settings-instead-of-a-context).
+/// steps
+1. **Prepare the JSON serializer.** Build it from the JSON context described in
+    [client creation](creation.md#use-settings-instead-of-a-context).
 
-**2. Choose the settings constructor.** The serializer is required in these constructor overloads.
-A null formatter selects the default formatter. Each line below is a separate choice; pick the one you need.
+2. **Choose the settings constructor.** The serializer is required in these constructor overloads.
+    A null formatter selects the default formatter. Each line below is a separate choice; pick the one you need.
 
-```csharp
-SystemTextJsonContentSerializer serializer = SystemTextJsonContentSerializer.ForContext(SampleJsonContext.Default);
+    ```csharp
+    SystemTextJsonContentSerializer serializer = SystemTextJsonContentSerializer.ForContext(SampleJsonContext.Default);
 
-RefitSettings serializerOnly = new(serializer);
-RefitSettings values = new(serializer, new DefaultUrlParameterFormatter());
-RefitSettings forms = new(serializer, null, new DefaultFormUrlEncodedParameterFormatter());
-RefitSettings keys = new(serializer, null, null, new CamelCaseUrlParameterKeyFormatter()); // keys "PageSize" as "pageSize"
-RefitSettings initialized = new() { ContentSerializer = serializer };
-```
+    RefitSettings serializerOnly = new(serializer);
+    RefitSettings values = new(serializer, new DefaultUrlParameterFormatter());
+    RefitSettings forms = new(serializer, null, new DefaultFormUrlEncodedParameterFormatter());
+    RefitSettings keys = new(serializer, null, null, new CamelCaseUrlParameterKeyFormatter()); // keys "PageSize" as "pageSize"
+    RefitSettings initialized = new() { ContentSerializer = serializer };
+    ```
 
-**3. Pass the settings to client creation or registration.** Reuse the configured serializer.
-The parameterless constructor creates a System.Text.Json serializer with Refit's defaults and no context.
-Add a context before using that serializer in an AOT app. The next section shows how.
-A null serializer passed to a constructor throws `ArgumentNullException`.
+3. **Pass the settings to client creation or registration.** Reuse the configured serializer.
+    The parameterless constructor creates a System.Text.Json serializer with Refit's defaults and no context.
+    Add a context before using that serializer in an AOT app. The next section shows how.
+    A null serializer passed to a constructor throws `ArgumentNullException`.
+///
 
 A production client commonly keeps one `RefitSettings` instance with its generated JSON context
 and assigns an asynchronous `ExceptionFactory` when the service has a typed error envelope.

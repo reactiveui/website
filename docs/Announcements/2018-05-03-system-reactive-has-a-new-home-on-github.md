@@ -13,8 +13,13 @@ One of the items that everyone agreed upon almost instantaneously was that react
 
 Today the community, in conjunction with Microsoft shipped the first milestone on [our initial roadmap](https://reactiveui.net/blog/2018/04/the-future-of-system-reactive).
 
-<blockquote class="twitter-tweet" data-lang="en"><p lang="en" dir="ltr"><a href="https://twitter.com/hashtag/Rx?src=hash&amp;ref_src=twsrc%5Etfw">#Rx</a>.NET is moving under <a href="https://t.co/4piNpJ5uOx">https://t.co/4piNpJ5uOx</a><br>Huge milestone, amazing achievement<br>A huge round of applause for <a href="https://twitter.com/onovotny?ref_src=twsrc%5Etfw">@onovotny</a> and <a href="https://twitter.com/GeoffreyHuntley?ref_src=twsrc%5Etfw">@GeoffreyHuntley</a></p>&mdash; Emil Petro (@petroemil) <a href="https://twitter.com/petroemil/status/992142750509355008?ref_src=twsrc%5Etfw">May 3, 2018</a></blockquote>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+/// quote | Emil Petro (@petroemil)
+    when: May 3, 2018
+    source: https://twitter.com/petroemil/status/992142750509355008
+\#Rx.NET is moving under the .NET Foundation.
+Huge milestone, amazing achievement.
+A huge round of applause for @onovotny and @GeoffreyHuntley.
+///
 
 
 This is big news because `System.Reactive` for .NET is the OG and original implementation of the Reactive Extensions. Sadly it's potential was artificially limited over the years while other ecosystems saw massive growth. It's time to put that narrative to bed though. It's time to move on. Thank you Jon Galloway, Phil Carter, Bart de Smet, Immo Landwerth for your help with advancing the community past [this historical narrative](https://twitter.com/GeoffreyHuntley/status/992486450733178887?s=09).

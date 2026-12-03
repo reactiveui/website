@@ -16,24 +16,26 @@ The source generator reads each property path while your project builds and writ
 
 ## Observe one property
 
-**1. Call `WhenChanged` on the object.** The lambda `x => x.Title` names the property. The object must be a reference type that announces changes, for example through `PropertyChanged`.
+/// steps
+1. **Call `WhenChanged` on the object.** The lambda `x => x.Title` names the property. The object must be a reference type that announces changes, for example through `PropertyChanged`.
 
-**2. Subscribe.** The stream delivers the current title as soon as you subscribe. `using` disposes the subscription at the end of the method. `CreateRegistrationTask` is a helper in the example that returns the sample to-do item.
+2. **Subscribe.** The stream delivers the current title as soon as you subscribe. `using` disposes the subscription at the end of the method. `CreateRegistrationTask` is a helper in the example that returns the sample to-do item.
 
-**3. Change the property.** The subscriber receives the new title right after the setter runs. The example below performs all three steps and prints every title the subscriber receives.
+3. **Change the property.** The subscriber receives the new title right after the setter runs. The example below performs all three steps and prints every title the subscriber receives.
 
-```csharp
-TodoItem item = CreateRegistrationTask();
+    ```csharp
+    TodoItem item = CreateRegistrationTask();
 
-using IDisposable subscription = item.WhenChanged(x => x.Title).Subscribe(Console.WriteLine);
+    using IDisposable subscription = item.WhenChanged(x => x.Title).Subscribe(Console.WriteLine);
 
-item.Title = RenamedTitle;
-```
+    item.Title = RenamedTitle;
+    ```
 
-```text
-Renew car registration
-Renew car registration online
-```
+    ```text
+    Renew car registration
+    Renew car registration online
+    ```
+///
 
 The stream delivered two values: the title when you subscribed, and the title after the change. `WhenChanged` delivers a value only when the property changes to a different value. Setting a property to the value it holds delivers nothing.
 

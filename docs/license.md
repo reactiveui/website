@@ -38,13 +38,8 @@ These ship to the browser as part of the rendered site:
 
 ## Icons & emoji
 
-- **[Material Symbols](https://fonts.google.com/icons)** — Apache-2.0; the
-  icon font used throughout the theme shell, navigation, and admonition
-  headings.
 - **[Material Design Icons](https://pictogrammers.com/library/mdi/)** —
-  Apache-2.0; the `:material-…:` icon shortcodes.
-- **[FontAwesome Free](https://fontawesome.com/)** brand icons for the social
-  links in the footer — [FontAwesome Free License](https://fontawesome.com/license/free).
+  Apache-2.0; the `:material-…:` icon shortcodes, drawn as inline SVG.
 - **[Twemoji](https://github.com/jdecked/twemoji)** SVG emoji set rendered
   through the emoji extension — graphics CC-BY 4.0, code MIT.
 

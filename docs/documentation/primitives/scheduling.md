@@ -18,31 +18,33 @@ using ReactiveUI.Primitives.Concurrency;
 
 You want to save a file 200 ms after the user stops typing, and cancel the save if they type again.
 
-**1. Pick a sequencer.** `Sequencer.Default` runs work on the thread pool.
+/// steps
+1. **Pick a sequencer.** `Sequencer.Default` runs work on the thread pool.
 
-```csharp
-ISequencer sequencer = Sequencer.Default;
-```
+    ```csharp
+    ISequencer sequencer = Sequencer.Default;
+    ```
 
-**2. Schedule the work.** `Schedule` with a `TimeSpan` runs your lambda after that delay. It hands back an
-`IDisposable`.
+2. **Schedule the work.** `Schedule` with a `TimeSpan` runs your lambda after that delay. It hands back an
+    `IDisposable`.
 
-```csharp
-IDisposable pending = sequencer.Schedule(TimeSpan.FromMilliseconds(200), () => Console.WriteLine("saved"));
-```
+    ```csharp
+    IDisposable pending = sequencer.Schedule(TimeSpan.FromMilliseconds(200), () => Console.WriteLine("saved"));
+    ```
 
-Output, 200 ms later:
+    Output, 200 ms later:
 
-```text
-saved
-```
+    ```text
+    saved
+    ```
 
-**3. Dispose to cancel.** Disposing before the delay ends stops the work from running.
+3. **Dispose to cancel.** Disposing before the delay ends stops the work from running.
 
-```csharp
-IDisposable cancelled = sequencer.Schedule(TimeSpan.FromMilliseconds(200), () => Console.WriteLine("never printed"));
-cancelled.Dispose();
-```
+    ```csharp
+    IDisposable cancelled = sequencer.Schedule(TimeSpan.FromMilliseconds(200), () => Console.WriteLine("never printed"));
+    cancelled.Dispose();
+    ```
+///
 
 Nothing is printed. Disposing after the work has run does nothing.
 

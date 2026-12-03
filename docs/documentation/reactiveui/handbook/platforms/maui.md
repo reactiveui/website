@@ -12,88 +12,90 @@ The example project is a recipe book: a shell lists recipes, and opening one nav
 
 ## Configure the app in MauiProgram
 
-**1. Start from `MauiApp.CreateBuilder()`.** This gives you the `MauiAppBuilder` MAUI itself expects.
+/// steps
+1. **Start from `MauiApp.CreateBuilder()`.** This gives you the `MauiAppBuilder` MAUI itself expects.
 
-**2. Call `UseReactiveUI`, and give it a dispatcher.** `MauiAppBuilder.UseReactiveUI` configures ReactiveUI for MAUI and builds the app in one call. Passing a dispatcher lets it build a main-thread scheduler without asking the calling thread for MAUI's own dispatcher, which only exists once the app is running.
+2. **Call `UseReactiveUI`, and give it a dispatcher.** `MauiAppBuilder.UseReactiveUI` configures ReactiveUI for MAUI and builds the app in one call. Passing a dispatcher lets it build a main-thread scheduler without asking the calling thread for MAUI's own dispatcher, which only exists once the app is running.
 
-```csharp
-MauiAppBuilder mauiBuilder = MauiApp.CreateBuilder();
+    ```csharp
+    MauiAppBuilder mauiBuilder = MauiApp.CreateBuilder();
 
-MauiAppBuilder configured = mauiBuilder.UseReactiveUI(new ImmediateDispatcher());
+    MauiAppBuilder configured = mauiBuilder.UseReactiveUI(new ImmediateDispatcher());
 
-Console.WriteLine(ReferenceEquals(mauiBuilder, configured));
+    Console.WriteLine(ReferenceEquals(mauiBuilder, configured));
 
-// Output:
-// True
-```
+    // Output:
+    // True
+    ```
 
-**3. Add your own registrations with the delegate overload.** This overload lets the app add views, view models and other registrations after ReactiveUI's own core services are built. Call `WithMauiConverters`, `WithMauiScheduler` or `WithMaui` inside it, the same members [RxAppBuilder](../rxappbuilder.md) exposes for every platform.
+3. **Add your own registrations with the delegate overload.** This overload lets the app add views, view models and other registrations after ReactiveUI's own core services are built. Call `WithMauiConverters`, `WithMauiScheduler` or `WithMaui` inside it, the same members [RxAppBuilder](../rxappbuilder.md) exposes for every platform.
 
-```csharp
-MauiAppBuilder mauiBuilder = MauiApp.CreateBuilder();
-bool delegateRan = false;
+    ```csharp
+    MauiAppBuilder mauiBuilder = MauiApp.CreateBuilder();
+    bool delegateRan = false;
 
-_ = mauiBuilder.UseReactiveUI(builder =>
-{
-    _ = builder.WithMauiConverters();
-    delegateRan = true;
-});
+    _ = mauiBuilder.UseReactiveUI(builder =>
+    {
+        _ = builder.WithMauiConverters();
+        delegateRan = true;
+    });
 
-Console.WriteLine(delegateRan);
+    Console.WriteLine(delegateRan);
 
-// Output:
-// True
-```
+    // Output:
+    // True
+    ```
 
-`WithMauiConverters`, `WithMauiScheduler` and `WithMaui` each work directly on an `IReactiveUIBuilder`, the object `RxAppBuilder.CreateReactiveUIBuilder()` returns, for an app that builds its own chain of `With...` calls instead of using `UseReactiveUI`.
+    `WithMauiConverters`, `WithMauiScheduler` and `WithMaui` each work directly on an `IReactiveUIBuilder`, the object `RxAppBuilder.CreateReactiveUIBuilder()` returns, for an app that builds its own chain of `With...` calls instead of using `UseReactiveUI`.
 
-- **`WithMauiConverters`** registers `BooleanToVisibilityTypeConverter` and `VisibilityToBooleanTypeConverter` with the binding [converter service](../../../binding/converters.md).
+    - **`WithMauiConverters`** registers `BooleanToVisibilityTypeConverter` and `VisibilityToBooleanTypeConverter` with the binding [converter service](../../../binding/converters.md).
 
-```csharp
-IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
+    ```csharp
+    IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
 
-IReactiveUIBuilder configured = builder.WithMauiConverters();
+    IReactiveUIBuilder configured = builder.WithMauiConverters();
 
-Console.WriteLine(ReferenceEquals(builder, configured));
+    Console.WriteLine(ReferenceEquals(builder, configured));
 
-// Output:
-// True
-```
+    // Output:
+    // True
+    ```
 
-- **`WithMauiScheduler`**, given a dispatcher, points the main-thread scheduler at a sequencer built from it.
+    - **`WithMauiScheduler`**, given a dispatcher, points the main-thread scheduler at a sequencer built from it.
 
-```csharp
-IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder()
-    .WithMauiScheduler(new ImmediateDispatcher());
+    ```csharp
+    IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder()
+        .WithMauiScheduler(new ImmediateDispatcher());
 
-Console.WriteLine(builder is not null);
+    Console.WriteLine(builder is not null);
 
-// Output:
-// True
-```
+    // Output:
+    // True
+    ```
 
-- **`WithMaui`**, given a dispatcher, registers MAUI's platform module, the converters and the scheduler in one call.
+    - **`WithMaui`**, given a dispatcher, registers MAUI's platform module, the converters and the scheduler in one call.
 
-```csharp
-IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder()
-    .WithMaui(new ImmediateDispatcher());
+    ```csharp
+    IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder()
+        .WithMaui(new ImmediateDispatcher());
 
-Console.WriteLine(builder is not null);
+    Console.WriteLine(builder is not null);
 
-// Output:
-// True
-```
+    // Output:
+    // True
+    ```
 
-Each of `WithMauiScheduler`, `WithMaui` and `UseReactiveUI` also has an overload that takes no dispatcher. With no dispatcher, it asks the calling thread for `Microsoft.Maui.Dispatching.Dispatcher.Current`, which only exists once a MAUI app is running. **These overloads need a running app to call**; the example only builds them, reading the result back from the static `MauiReactiveUIBuilderExtensions.MauiMainThreadScheduler` property:
+    Each of `WithMauiScheduler`, `WithMaui` and `UseReactiveUI` also has an overload that takes no dispatcher. With no dispatcher, it asks the calling thread for `Microsoft.Maui.Dispatching.Dispatcher.Current`, which only exists once a MAUI app is running. **These overloads need a running app to call**; the example only builds them, reading the result back from the static `MauiReactiveUIBuilderExtensions.MauiMainThreadScheduler` property:
 
-```csharp
-IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
+    ```csharp
+    IReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
 
-_ = builder.WithMauiScheduler();
-_ = builder.WithMaui();
+    _ = builder.WithMauiScheduler();
+    _ = builder.WithMaui();
 
-Console.WriteLine(MauiReactiveUIBuilderExtensions.MauiMainThreadScheduler.GetType().Name);
-```
+    Console.WriteLine(MauiReactiveUIBuilderExtensions.MauiMainThreadScheduler.GetType().Name);
+    ```
+///
 
 ## Bind a page or view to its view model
 
@@ -738,60 +740,62 @@ A view registered only in the service locator, whose class the generator never s
 
 The generic hosts, `ViewModelViewHost<TViewModel>` and `RoutedViewHost<TViewModel>`, have no twin. The example's shopping plug-in supplies `ShoppingListView` and `ShoppingListPage`, registered only with the service locator. `[ExcludeFromViewRegistration]` keeps them out of the generated lookup, the way a view from a library built without the generator is.
 
-**1. Host it with `ViewModelViewHostUnsafe`.** The default host throws; the twin shows the view:
+/// steps
+1. **Host it with `ViewModelViewHostUnsafe`.** The default host throws; the twin shows the view:
 
-```csharp
-AppLocator.CurrentMutable.Register<IViewFor<ShoppingListViewModel>>(static () => new ShoppingListView());
-ShoppingListViewModel shopping = new(new RecipeBookScreen());
+    ```csharp
+    AppLocator.CurrentMutable.Register<IViewFor<ShoppingListViewModel>>(static () => new ShoppingListView());
+    ShoppingListViewModel shopping = new(new RecipeBookScreen());
 
-ViewModelViewHost host = new();
-try
-{
-    host.ViewModel = shopping;
-}
-catch (InvalidOperationException exception)
-{
-    Console.WriteLine(exception.GetType().Name);
-}
+    ViewModelViewHost host = new();
+    try
+    {
+        host.ViewModel = shopping;
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.WriteLine(exception.GetType().Name);
+    }
 
-ViewModelViewHostUnsafe unsafeHost = new() { ViewModel = shopping };
-Console.WriteLine(unsafeHost.Content?.GetType().Name);
+    ViewModelViewHostUnsafe unsafeHost = new() { ViewModel = shopping };
+    Console.WriteLine(unsafeHost.Content?.GetType().Name);
 
-// Output:
-// InvalidOperationException
-// ShoppingListView
-```
+    // Output:
+    // InvalidOperationException
+    // ShoppingListView
+    ```
 
-**2. Push its page with `RoutedViewHostUnsafe`.**
+2. **Push its page with `RoutedViewHostUnsafe`.**
 
-```csharp
-RecipeBookScreen screen = new();
-AppLocator.CurrentMutable.RegisterConstant<IScreen>(screen);
-AppLocator.CurrentMutable.Register<IViewFor<ShoppingListViewModel>>(static () => new ShoppingListPage());
+    ```csharp
+    RecipeBookScreen screen = new();
+    AppLocator.CurrentMutable.RegisterConstant<IScreen>(screen);
+    AppLocator.CurrentMutable.Register<IViewFor<ShoppingListViewModel>>(static () => new ShoppingListPage());
 
-RoutedViewHostUnsafe host = new();
-_ = await screen.Router.Navigate.Execute(new ShoppingListViewModel(screen));
+    RoutedViewHostUnsafe host = new();
+    _ = await screen.Router.Navigate.Execute(new ShoppingListViewModel(screen));
 
-Console.WriteLine(host.Navigation.NavigationStack[0].GetType().Name);
+    Console.WriteLine(host.Navigation.NavigationStack[0].GetType().Name);
 
-// Output:
-// ShoppingListPage
-```
+    // Output:
+    // ShoppingListPage
+    ```
 
-**3. Or keep the default host and bridge the registration.** `MapFromServiceLocator` adds a `Map` entry whose view comes from the service locator. The default host finds it in its second step, and the app stays safe to compile ahead of time. `TView` is the type the view is registered under. Prefer this to the twins.
+3. **Or keep the default host and bridge the registration.** `MapFromServiceLocator` adds a `Map` entry whose view comes from the service locator. The default host finds it in its second step, and the app stays safe to compile ahead of time. `TView` is the type the view is registered under. Prefer this to the twins.
 
-```csharp
-AppLocator.CurrentMutable.Register<IViewFor<ShoppingListViewModel>>(static () => new ShoppingListView());
-DefaultViewLocator locator = new();
-_ = locator.CreateMappingBuilder().MapFromServiceLocator<ShoppingListViewModel, IViewFor<ShoppingListViewModel>>();
+    ```csharp
+    AppLocator.CurrentMutable.Register<IViewFor<ShoppingListViewModel>>(static () => new ShoppingListView());
+    DefaultViewLocator locator = new();
+    _ = locator.CreateMappingBuilder().MapFromServiceLocator<ShoppingListViewModel, IViewFor<ShoppingListViewModel>>();
 
-ViewModelViewHost host = new() { ViewLocator = locator, ViewModel = new ShoppingListViewModel(new RecipeBookScreen()) };
+    ViewModelViewHost host = new() { ViewLocator = locator, ViewModel = new ShoppingListViewModel(new RecipeBookScreen()) };
 
-Console.WriteLine(host.Content?.GetType().Name);
+    Console.WriteLine(host.Content?.GetType().Name);
 
-// Output:
-// ShoppingListView
-```
+    // Output:
+    // ShoppingListView
+    ```
+///
 
 The example uses a view locator of its own. In your own app, make the same call inside `ConfigureViewLocator(static locator => ...)` on the builder, so every host uses it. When the service locator holds more than one registration of the same `IViewFor<TViewModel>` type, [the contracted overload](../../../binding/views.md#reach-two-contracted-views-registered-in-the-service-locator) tells them apart.
 

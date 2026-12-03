@@ -16,46 +16,48 @@ using ReactiveUI.Primitives.Signals;
 You have built a chain of operators, and the result is not what you expected. You want to see what goes
 through each step, without changing anything.
 
-**1. Build the chain.** This one keeps the odd numbers and doubles them.
+/// steps
+1. **Build the chain.** This one keeps the odd numbers and doubles them.
 
-```csharp
-IObservable<int> doubledOdds = Signal.Range(1, 5)
-    .Where(x => x % 2 == 1)
-    .Select(x => x * 2);
-```
+    ```csharp
+    IObservable<int> doubledOdds = Signal.Range(1, 5)
+        .Where(x => x % 2 == 1)
+        .Select(x => x * 2);
+    ```
 
-**2. Add a `Tap` wherever you want to look.** `Tap` runs your code for each value, then passes the value on
-unchanged. It is like holding a window open onto the chain.
+2. **Add a `Tap` wherever you want to look.** `Tap` runs your code for each value, then passes the value on
+    unchanged. It is like holding a window open onto the chain.
 
-```csharp
-IObservable<int> doubledOdds = Signal.Range(1, 5)
-    .Tap(x => Console.WriteLine($"in:   {x}"))
-    .Where(x => x % 2 == 1)
-    .Tap(x => Console.WriteLine($"kept: {x}"))
-    .Select(x => x * 2);
-```
+    ```csharp
+    IObservable<int> doubledOdds = Signal.Range(1, 5)
+        .Tap(x => Console.WriteLine($"in:   {x}"))
+        .Where(x => x % 2 == 1)
+        .Tap(x => Console.WriteLine($"kept: {x}"))
+        .Select(x => x * 2);
+    ```
 
-**3. Subscribe.**
+3. **Subscribe.**
 
-```csharp
-doubledOdds.Subscribe(x => Console.WriteLine($"out:  {x}"));
-```
+    ```csharp
+    doubledOdds.Subscribe(x => Console.WriteLine($"out:  {x}"));
+    ```
 
-Output:
+    Output:
 
-```text
-in:   1
-kept: 1
-out:  2
-in:   2
-in:   3
-kept: 3
-out:  6
-in:   4
-in:   5
-kept: 5
-out:  10
-```
+    ```text
+    in:   1
+    kept: 1
+    out:  2
+    in:   2
+    in:   3
+    kept: 3
+    out:  6
+    in:   4
+    in:   5
+    kept: 5
+    out:  10
+    ```
+///
 
 Each value travels the whole chain before the next one starts. `2` and `4` went in, but never got past `Where`,
 so no `kept` line follows them. When you have found the problem, delete the `Tap` calls. The chain works the

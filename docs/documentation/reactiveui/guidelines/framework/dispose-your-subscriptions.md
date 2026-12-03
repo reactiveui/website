@@ -9,35 +9,37 @@ a view or view model's activation, so it closes when the screen does.
 
 ## Tie a subscription to activation
 
-**1. Wrap the subscription in `WhenActivated`.** The example below subscribes to a student's grade inside it.
+/// steps
+1. **Wrap the subscription in `WhenActivated`.** The example below subscribes to a student's grade inside it.
 
-**2. Dispose the activation with `DisposeWith`.** Activating the object below prints the grade at once, the way a
-label bound to it would refresh.
+2. **Dispose the activation with `DisposeWith`.** Activating the object below prints the grade at once, the way a
+    label bound to it would refresh.
 
-```csharp
-public PreferGradeAnnouncer(Student student) =>
-    this.WhenActivated(disposables =>
-        student.WhenAnyValue(static x => x.Grade)
-            .Subscribe(grade => Console.WriteLine($"Prefer: {student.Name}'s grade is now {grade}"))
-            .DisposeWith(disposables));
-```
+    ```csharp
+    public PreferGradeAnnouncer(Student student) =>
+        this.WhenActivated(disposables =>
+            student.WhenAnyValue(static x => x.Grade)
+                .Subscribe(grade => Console.WriteLine($"Prefer: {student.Name}'s grade is now {grade}"))
+                .DisposeWith(disposables));
+    ```
 
-Activating and then deactivating stops the subscription:
+    Activating and then deactivating stops the subscription:
 
-```csharp
-Student student = new("Grace", "Robotics Club") { Grade = 88 };
-using PreferGradeAnnouncer announcer = new(student);
-IDisposable activation = announcer.Activator.Activate(); // prints the current grade immediately: 88
+    ```csharp
+    Student student = new("Grace", "Robotics Club") { Grade = 88 };
+    using PreferGradeAnnouncer announcer = new(student);
+    IDisposable activation = announcer.Activator.Activate(); // prints the current grade immediately: 88
 
-student.Grade = 95;
-activation.Dispose(); // stops the subscription WhenActivated set up
-student.Grade = 99; // not announced
-```
+    student.Grade = 95;
+    activation.Dispose(); // stops the subscription WhenActivated set up
+    student.Grade = 99; // not announced
+    ```
 
-```text
-Prefer: Grace's grade is now 88
-Prefer: Grace's grade is now 95
-```
+    ```text
+    Prefer: Grace's grade is now 88
+    Prefer: Grace's grade is now 95
+    ```
+///
 
 Deactivating disposes everything `WhenActivated`'s lambda added to `disposables`, so the grade set after that,
 `99`, is never announced. [When activated](../../handbook/when-activated.md) covers `IActivatableViewModel` and

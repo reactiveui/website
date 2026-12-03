@@ -27,58 +27,60 @@ It cannot stand in where the code needs a concrete `ApiResponse<T>`, because it 
 
 How do you build an `IApiResponse<T>` by hand for code that never calls through a stub HTTP client?
 
-**1. Set the content and the flags.** Every property is init-only and separate from the others.
-Setting `Content` does not set `HasContent`. Setting status 200 does not set `IsSuccessful`.
+/// steps
+1. **Set the content and the flags.** Every property is init-only and separate from the others.
+    Setting `Content` does not set `HasContent`. Setting status 200 does not set `IsSuccessful`.
 
-**2. Set `Error` for a failure.** An `ApiRequestException` means the call failed before any reply arrived.
-An `ApiException` means the server replied with a failure.
+2. **Set `Error` for a failure.** An `ApiRequestException` means the call failed before any reply arrived.
+    An `ApiException` means the server replied with a failure.
 
-**3. Pass the stub to the code under test.** Read it through `IApiResponse<T>`, as your app code does.
+3. **Pass the stub to the code under test.** Read it through `IApiResponse<T>`, as your app code does.
 
-Source: [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs).
+    Source: [`Testing.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Testing/Testing.cs).
 
-[//]: # "excerpt:Testing/Testing.cs#ShowResponseStubsAsync"
+    [//]: # "excerpt:Testing/Testing.cs#ShowResponseStubsAsync"
 
-```csharp
-using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, "https://api.example.com/people/1");
-using HttpResponseMessage message = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request, Content = new StringContent("{\"id\":1,\"name\":\"Ada\"}") };
-using StubApiResponse<TestingPerson> stub = new StubApiResponse<TestingPerson>
-{
-    Content = new TestingPerson(1, "Ada"),
-    HasContent = true,
-    StatusCode = message.StatusCode,
-    Headers = message.Headers,
-    ContentHeaders = message.Content.Headers,
-    Version = message.Version,
-    IsSuccessStatusCode = true,
-    IsSuccessful = true,
-    IsSuccessfulWithContent = true,
-    IsReceived = true,
-};
-string? name = stub.Content?.Name; // "Ada"
+    ```csharp
+    using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, "https://api.example.com/people/1");
+    using HttpResponseMessage message = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request, Content = new StringContent("{\"id\":1,\"name\":\"Ada\"}") };
+    using StubApiResponse<TestingPerson> stub = new StubApiResponse<TestingPerson>
+    {
+        Content = new TestingPerson(1, "Ada"),
+        HasContent = true,
+        StatusCode = message.StatusCode,
+        Headers = message.Headers,
+        ContentHeaders = message.Content.Headers,
+        Version = message.Version,
+        IsSuccessStatusCode = true,
+        IsSuccessful = true,
+        IsSuccessfulWithContent = true,
+        IsReceived = true,
+    };
+    string? name = stub.Content?.Name; // "Ada"
 
-ApiRequestException sendError = new ApiRequestException("Connection failed.", request, request.Method, CreateSettings());
-using StubApiResponse<TestingPerson> failed = new StubApiResponse<TestingPerson> { Error = sendError };
-bool hasRequestError = failed.HasRequestError(out ApiRequestException? captured); // true, captured == sendError
+    ApiRequestException sendError = new ApiRequestException("Connection failed.", request, request.Method, CreateSettings());
+    using StubApiResponse<TestingPerson> failed = new StubApiResponse<TestingPerson> { Error = sendError };
+    bool hasRequestError = failed.HasRequestError(out ApiRequestException? captured); // true, captured == sendError
 
-using HttpResponseMessage rejected = new HttpResponseMessage(HttpStatusCode.BadRequest) { RequestMessage = request };
-ApiException replyError = await ApiException.Create(request, request.Method, rejected, CreateSettings());
-using StubApiResponse<TestingPerson> refused = new StubApiResponse<TestingPerson>
-{
-    Error = replyError,
-    IsReceived = true,
-    StatusCode = HttpStatusCode.BadRequest,
-    Headers = rejected.Headers,
-    ContentHeaders = rejected.Content.Headers,
-    Version = rejected.Version,
-    ReasonPhrase = rejected.ReasonPhrase,
-    RequestMessage = request,
-};
-bool hasResponseError = refused.HasResponseError(out ApiException? capturedReply); // true, capturedReply == replyError
+    using HttpResponseMessage rejected = new HttpResponseMessage(HttpStatusCode.BadRequest) { RequestMessage = request };
+    ApiException replyError = await ApiException.Create(request, request.Method, rejected, CreateSettings());
+    using StubApiResponse<TestingPerson> refused = new StubApiResponse<TestingPerson>
+    {
+        Error = replyError,
+        IsReceived = true,
+        StatusCode = HttpStatusCode.BadRequest,
+        Headers = rejected.Headers,
+        ContentHeaders = rejected.Content.Headers,
+        Version = rejected.Version,
+        ReasonPhrase = rejected.ReasonPhrase,
+        RequestMessage = request,
+    };
+    bool hasResponseError = refused.HasResponseError(out ApiException? capturedReply); // true, capturedReply == replyError
 
-using ApiResponse<TestingPerson> real = new ApiResponse<TestingPerson>(message, new TestingPerson(1, "Ada"), CreateSettings());
-string? realName = real.Content?.Name; // the same code reads a stub and a real ApiResponse: "Ada"
-```
+    using ApiResponse<TestingPerson> real = new ApiResponse<TestingPerson>(message, new TestingPerson(1, "Ada"), CreateSettings());
+    string? realName = real.Content?.Name; // the same code reads a stub and a real ApiResponse: "Ada"
+    ```
+///
 
 The sample builds three stubs and one real response.
 

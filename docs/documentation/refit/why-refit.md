@@ -23,40 +23,42 @@ The [AOT page](aot.md#where-this-helps-in-real-apps) shows how this helps contai
 
 ## Let Refit write the HTTP glue
 
-**1. Describe the call you need.** The interface from [the first request](index.md#your-first-request)
-says to send a GET to `/people/{id}` and return a `Person`.
-An endpoint is a service operation at a particular URL.
-The attribute describes the endpoint. The method describes what your app passes in and gets back.
+/// steps
+1. **Describe the call you need.** The interface from [the first request](index.md#your-first-request)
+    says to send a GET to `/people/{id}` and return a `Person`.
+    An endpoint is a service operation at a particular URL.
+    The attribute describes the endpoint. The method describes what your app passes in and gets back.
 
-```csharp
-internal interface IPeopleApi
-{
-    [Get("/people/{id}")]
-    Task<Person> GetPersonAsync(int id, CancellationToken cancellationToken);
-}
-```
+    ```csharp
+    internal interface IPeopleApi
+    {
+        [Get("/people/{id}")]
+        Task<Person> GetPersonAsync(int id, CancellationToken cancellationToken);
+    }
+    ```
 
-**2. Create the client and call the method.** Follow the [first request](index.md#your-first-request)
-to create the generated client with your shared `HttpClient`.
-Refit fills `{id}`, builds and sends the request, reads the reply and handles cleanup.
-You do not have to write that method body.
+2. **Create the client and call the method.** Follow the [first request](index.md#your-first-request)
+    to create the generated client with your shared `HttpClient`.
+    Refit fills `{id}`, builds and sends the request, reads the reply and handles cleanup.
+    You do not have to write that method body.
 
-**3. See the work the declaration replaces.** Here is a handwritten method for the same request.
-It builds the route, creates the request, sends it, checks the status and reads JSON.
-It also disposes the request and reply.
-The JSON context comes from the [AOT page](aot.md).
-The file imports `System.Globalization` and `System.Net.Http.Json`.
+3. **See the work the declaration replaces.** Here is a handwritten method for the same request.
+    It builds the route, creates the request, sends it, checks the status and reads JSON.
+    It also disposes the request and reply.
+    The JSON context comes from the [AOT page](aot.md).
+    The file imports `System.Globalization` and `System.Net.Http.Json`.
 
-```csharp
-internal static async Task<Person?> GetPersonAsync(HttpClient client, int id, CancellationToken cancellationToken)
-{
-    string path = string.Create(CultureInfo.InvariantCulture, $"/people/{id}");
-    using HttpRequestMessage request = new(HttpMethod.Get, path);
-    using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-    response.EnsureSuccessStatusCode();
-    return await response.Content.ReadFromJsonAsync(SampleJsonContext.Default.Person, cancellationToken);
-}
-```
+    ```csharp
+    internal static async Task<Person?> GetPersonAsync(HttpClient client, int id, CancellationToken cancellationToken)
+    {
+        string path = string.Create(CultureInfo.InvariantCulture, $"/people/{id}");
+        using HttpRequestMessage request = new(HttpMethod.Get, path);
+        using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync(SampleJsonContext.Default.Person, cancellationToken);
+    }
+    ```
+///
 
 That is manageable for one request. A service may also let you search, create, edit and delete people.
 Each call needs its own route, argument mapping and reply handling.

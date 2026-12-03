@@ -27,62 +27,64 @@ dotnet add package Refit
 
 ## Your first request
 
-**1. Choose a reply type.** This service returns a person's ID and name as JSON.
-JSON is a text format for objects, lists and values.
+/// steps
+1. **Choose a reply type.** This service returns a person's ID and name as JSON.
+    JSON is a text format for objects, lists and values.
 
-```csharp
-internal sealed record Person(int Id, string Name);
-```
+    ```csharp
+    internal sealed record Person(int Id, string Name);
+    ```
 
-**2. Describe the request.** `[Get]` selects the HTTP `GET` method. A GET asks a service to read data.
-The `{id}` part is a route placeholder. Refit replaces it with the method's `id` argument.
-An interface like this is the contract between your app and the service.
+2. **Describe the request.** `[Get]` selects the HTTP `GET` method. A GET asks a service to read data.
+    The `{id}` part is a route placeholder. Refit replaces it with the method's `id` argument.
+    An interface like this is the contract between your app and the service.
 
-```csharp
-internal interface IPeopleApi
-{
-    [Get("/people/{id}")]
-    Task<Person> GetPersonAsync(int id, CancellationToken cancellationToken);
-}
-```
+    ```csharp
+    internal interface IPeopleApi
+    {
+        [Get("/people/{id}")]
+        Task<Person> GetPersonAsync(int id, CancellationToken cancellationToken);
+    }
+    ```
 
-**3. Register the JSON types.** Refit reads and writes JSON with System.Text.Json, and takes advantage of its
-[source generation](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/source-generation).
-You declare a *JSON context*: a `partial` class that derives from `JsonSerializerContext` and lists your model types.
-The System.Text.Json source generator fills it in when you build, so nothing inspects your models through reflection
-at runtime. `SampleJsonContext` is only the name this example gives its class. Give yours any name.
-Use the same context when you publish a Native AOT app.
-Add `using System.Text.Json;` and `using System.Text.Json.Serialization;` for the JSON types.
-Keep the `JsonSerializerDefaults.Web` line. It makes the context read the camelCase names that most services send.
-[JSON and generated metadata](serialization/json.md#add-the-web-defaults) explains what goes wrong without it.
+3. **Register the JSON types.** Refit reads and writes JSON with System.Text.Json, and takes advantage of its
+    [source generation](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/source-generation).
+    You declare a *JSON context*: a `partial` class that derives from `JsonSerializerContext` and lists your model types.
+    The System.Text.Json source generator fills it in when you build, so nothing inspects your models through reflection
+    at runtime. `SampleJsonContext` is only the name this example gives its class. Give yours any name.
+    Use the same context when you publish a Native AOT app.
+    Add `using System.Text.Json;` and `using System.Text.Json.Serialization;` for the JSON types.
+    Keep the `JsonSerializerDefaults.Web` line. It makes the context read the camelCase names that most services send.
+    [JSON and generated metadata](serialization/json.md#add-the-web-defaults) explains what goes wrong without it.
 
-```csharp
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
-[JsonSerializable(typeof(Person))]
-[JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(Person[]))]
-[JsonSerializable(typeof(List<Person>))]
-internal sealed partial class SampleJsonContext : JsonSerializerContext;
-```
+    ```csharp
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+    [JsonSerializable(typeof(Person))]
+    [JsonSerializable(typeof(string))]
+    [JsonSerializable(typeof(Person[]))]
+    [JsonSerializable(typeof(List<Person>))]
+    internal sealed partial class SampleJsonContext : JsonSerializerContext;
+    ```
 
-**4. Reuse one HTTP client.** Create the HTTP client when your app starts and reuse it for calls.
-Set its `BaseAddress` to the root of the API. The examples on these pages call this client `httpClient`.
+4. **Reuse one HTTP client.** Create the HTTP client when your app starts and reuse it for calls.
+    Set its `BaseAddress` to the root of the API. The examples on these pages call this client `httpClient`.
 
-```csharp
-HttpClient httpClient = new() { BaseAddress = new Uri("https://people.example") };
-```
+    ```csharp
+    HttpClient httpClient = new() { BaseAddress = new Uri("https://people.example") };
+    ```
 
-The runnable samples supply a local client that answers each request, so they run without a web server.
+    The runnable samples supply a local client that answers each request, so they run without a web server.
 
-**5. Create the implementation and call it.** `RestService.ForGenerated<T>` uses the implementation
-that Refit generated during the build. Pass your context's `Default` instance as the second argument.
-This call asks for `https://people.example/people/1`. Add `using Refit;` to use Refit's types.
+5. **Create the implementation and call it.** `RestService.ForGenerated<T>` uses the implementation
+    that Refit generated during the build. Pass your context's `Default` instance as the second argument.
+    This call asks for `https://people.example/people/1`. Add `using Refit;` to use Refit's types.
 
-```csharp
-IPeopleApi api = RestService.ForGenerated<IPeopleApi>(httpClient, SampleJsonContext.Default);
-Person person = await api.GetPersonAsync(1, cancellationToken);
-Console.WriteLine(person.Name); // Ada
-```
+    ```csharp
+    IPeopleApi api = RestService.ForGenerated<IPeopleApi>(httpClient, SampleJsonContext.Default);
+    Person person = await api.GetPersonAsync(1, cancellationToken);
+    Console.WriteLine(person.Name); // Ada
+    ```
+///
 
 Pass the caller's `CancellationToken` so the request stops when a screen closes or the user cancels.
 Pass `CancellationToken.None` when nothing can cancel the call.

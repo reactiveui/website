@@ -33,50 +33,52 @@ using ReactiveUI.Primitives.Async.Signals;
 
 You save each order to a database. Each save takes time, and you want to save one at a time.
 
-**1. Make a signal.** `Signal.Create<T>` in `ReactiveUI.Primitives.Async.Signals` builds an async signal.
+/// steps
+1. **Make a signal.** `Signal.Create<T>` in `ReactiveUI.Primitives.Async.Signals` builds an async signal.
 
-```csharp
-ISignalAsync<int> orders = Signal.Create<int>();
-```
+    ```csharp
+    ISignalAsync<int> orders = Signal.Create<int>();
+    ```
 
-**2. Shape it and subscribe.** Operators work as they do on `IObservable<T>`. `SubscribeAsync` takes an async lambda
-that gets a `CancellationToken`. Pass the token on to the async methods you call. `await using` disposes the
-subscription at the end of the block.
+2. **Shape it and subscribe.** Operators work as they do on `IObservable<T>`. `SubscribeAsync` takes an async lambda
+    that gets a `CancellationToken`. Pass the token on to the async methods you call. `await using` disposes the
+    subscription at the end of the block.
 
-```csharp
-await using IAsyncDisposable subscription = await orders
-    .Where(static id => id > 0)
-    .SubscribeAsync(static async (id, cancellationToken) =>
-    {
-        await Task.Delay(100, cancellationToken);   // stands in for the database write
-        Console.WriteLine($"saved order {id}");
-    });
-```
+    ```csharp
+    await using IAsyncDisposable subscription = await orders
+        .Where(static id => id > 0)
+        .SubscribeAsync(static async (id, cancellationToken) =>
+        {
+            await Task.Delay(100, cancellationToken);   // stands in for the database write
+            Console.WriteLine($"saved order {id}");
+        });
+    ```
 
-**3. Send values, and await each one.**
+3. **Send values, and await each one.**
 
-```csharp
-await orders.OnNextAsync(1, CancellationToken.None);
-Console.WriteLine("sent 1");
+    ```csharp
+    await orders.OnNextAsync(1, CancellationToken.None);
+    Console.WriteLine("sent 1");
 
-await orders.OnNextAsync(-5, CancellationToken.None);
-Console.WriteLine("sent -5");
+    await orders.OnNextAsync(-5, CancellationToken.None);
+    Console.WriteLine("sent -5");
 
-await orders.OnNextAsync(2, CancellationToken.None);
-Console.WriteLine("sent 2");
+    await orders.OnNextAsync(2, CancellationToken.None);
+    Console.WriteLine("sent 2");
 
-await orders.OnCompletedAsync(Result.Success);
-```
+    await orders.OnCompletedAsync(Result.Success);
+    ```
 
-Output:
+    Output:
 
-```text
-saved order 1
-sent 1
-sent -5
-saved order 2
-sent 2
-```
+    ```text
+    saved order 1
+    sent 1
+    sent -5
+    saved order 2
+    sent 2
+    ```
+///
 
 `sent 1` printed only after order 1 was saved. The sender waited for the subscriber. `-5` did not pass `Where`, so
 nothing waited.

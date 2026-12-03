@@ -21,39 +21,41 @@ They use runtime metadata and runtime generic compilation, so they belong to the
 Source-generated clients can build requests inline, but these APIs inspect interface and method metadata at runtime.
 They carry both trimming and dynamic-code requirements, so keep them out of Native AOT paths.
 
-**1. Define the methods.** The two `BuildAsync` methods differ by parameter type.
-`Task<HttpRequestMessage>` returns a request without sending it.
-The generic method attaches a local property.
+/// steps
+1. **Define the methods.** The two `BuildAsync` methods differ by parameter type.
+    `Task<HttpRequestMessage>` returns a request without sending it.
+    The generic method attaches a local property.
 
 
-```csharp
-internal interface IRequestLookupApi
-{
-    [Get("/lookup/{id}")]
-    Task<HttpRequestMessage> BuildAsync(int id);
+    ```csharp
+    internal interface IRequestLookupApi
+    {
+        [Get("/lookup/{id}")]
+        Task<HttpRequestMessage> BuildAsync(int id);
 
-    [Get("/lookup/{id}")]
-    Task<HttpRequestMessage> BuildAsync(string id);
+        [Get("/lookup/{id}")]
+        Task<HttpRequestMessage> BuildAsync(string id);
 
-    [Get("/lookup")]
-    Task<HttpRequestMessage> GenericAsync<T>([Property("value")] T value);
-}
-```
+        [Get("/lookup")]
+        Task<HttpRequestMessage> GenericAsync<T>([Property("value")] T value);
+    }
+    ```
 
-**2. Create the builder with your settings.** `IRequestBuilder<T>` identifies the API interface.
-Its `Settings` property returns the settings used by the builder.
+2. **Create the builder with your settings.** `IRequestBuilder<T>` identifies the API interface.
+    Its `Settings` property returns the settings used by the builder.
 
-**3. Select the numeric overload.** Pass parameter types in declaration order.
-The delegate takes the HTTP client and an `object[]` of arguments.
-Its result follows the method's declared return type, so this example casts it to `Task<HttpRequestMessage>`.
+3. **Select the numeric overload.** Pass parameter types in declaration order.
+    The delegate takes the HTTP client and an `object[]` of arguments.
+    Its result follows the method's declared return type, so this example casts it to `Task<HttpRequestMessage>`.
 
 
-```csharp
-IRequestBuilder<IRequestLookupApi> lookup = RequestBuilder.ForType<IRequestLookupApi>(settings);
-Func<HttpClient, object[], object?> invoke = lookup.BuildRestResultFuncForMethod(nameof(IRequestLookupApi.BuildAsync), [typeof(int)]);
-using HttpRequestMessage request = await (Task<HttpRequestMessage>)invoke(httpClient, [1])!;
-Console.WriteLine(request.RequestUri); // /lookup/1
-```
+    ```csharp
+    IRequestBuilder<IRequestLookupApi> lookup = RequestBuilder.ForType<IRequestLookupApi>(settings);
+    Func<HttpClient, object[], object?> invoke = lookup.BuildRestResultFuncForMethod(nameof(IRequestLookupApi.BuildAsync), [typeof(int)]);
+    using HttpRequestMessage request = await (Task<HttpRequestMessage>)invoke(httpClient, [1])!;
+    Console.WriteLine(request.RequestUri); // /lookup/1
+    ```
+///
 
 Dispose a request returned without sending it.
 For a normal `Task<Person>` method, invoking the delegate sends the request and returns that task.

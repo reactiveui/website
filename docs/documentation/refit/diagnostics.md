@@ -13,36 +13,38 @@ package's build step instead.
 
 ## Fix a diagnostic
 
-**1. Find the ID.** Build the project. The build output and your editor show the ID, the file and the line.
-Most diagnostics sit on the declaration to change, such as a parameter or the text of a route.
+/// steps
+1. **Find the ID.** Build the project. The build output and your editor show the ID, the file and the line.
+    Most diagnostics sit on the declaration to change, such as a parameter or the text of a route.
 
-**2. Look up the ID.** Find it in [the diagnostics table](#all-diagnostics). The table gives the meaning and the fix.
-The message itself names the method and, often, the parameter.
+2. **Look up the ID.** Find it in [the diagnostics table](#all-diagnostics). The table gives the meaning and the fix.
+    The message itself names the method and, often, the parameter.
 
-**3. Change the declaration and build again.** Two diagnostics offer a code fix in the editor.
-`RF003` offers `Use forward slashes in Refit route`. `RF005` offers `Use IDictionary<string, string> for HeaderCollection`.
+3. **Change the declaration and build again.** Two diagnostics offer a code fix in the editor.
+    `RF003` offers `Use forward slashes in Refit route`. `RF005` offers `Use IDictionary<string, string> for HeaderCollection`.
 
-Take this method. The route has a `{id}` placeholder, but no parameter supplies it:
+    Take this method. The route has a `{id}` placeholder, but no parameter supplies it:
 
-```csharp
-[Get("/users/{id}")]
-Task<User> GetUser(int userId);
-```
+    ```csharp
+    [Get("/users/{id}")]
+    Task<User> GetUser(int userId);
+    ```
 
-The build reports `RF015` on the `{id}` text:
+    The build reports `RF015` on the `{id}` text:
 
-```text
-Route placeholder '{id}' in method IUsersApi.GetUser matches no parameter, so the request throws
-ArgumentException unless RefitSettings.AllowUnmatchedRouteParameters is enabled. Add a parameter named 'id'
-or use [AliasAs("id")] on an existing one.
-```
+    ```text
+    Route placeholder '{id}' in method IUsersApi.GetUser matches no parameter, so the request throws
+    ArgumentException unless RefitSettings.AllowUnmatchedRouteParameters is enabled. Add a parameter named 'id'
+    or use [AliasAs("id")] on an existing one.
+    ```
 
-Rename the parameter to `id`, or keep the name and add `[AliasAs("id")]`:
+    Rename the parameter to `id`, or keep the name and add `[AliasAs("id")]`:
 
-```csharp
-[Get("/users/{id}")]
-Task<User> GetUser([AliasAs("id")] int userId);
-```
+    ```csharp
+    [Get("/users/{id}")]
+    Task<User> GetUser([AliasAs("id")] int userId);
+    ```
+///
 
 ## All diagnostics
 

@@ -25,7 +25,7 @@ We believe that code is communication between people, that also happens to run o
 
 We believe that only the power of the Reactive Extensions allows you to express the idea around a feature in one readable place. 
 
-![Even Miguel de Icaza agrees](https://i.imgur.com/mCYZ2M4.png)
+![Even Miguel de Icaza agrees](https://i.imgur.com/mCYZ2M4.png "Even Miguel de Icaza agrees")
 
 Think about your typical user interface? It's a mutable bag of sadness with code all over the place. Instead of telling a computer how to do its job, why not define what the computers job is and get out of its way? If that sounds odd, let us re-introduce you to Microsoft Excel. 
 

@@ -19,31 +19,33 @@ using ReactiveUI.Primitives.Signals;
 
 You have the prices of the items in a shopping basket. You want the total.
 
-**1. Start with the prices.**
+/// steps
+1. **Start with the prices.**
 
-```csharp
-IObservable<decimal> prices = Signal.FromEnumerable([3.50m, 5.00m, 2.25m]);
-```
+    ```csharp
+    IObservable<decimal> prices = Signal.FromEnumerable([3.50m, 5.00m, 2.25m]);
+    ```
 
-**2. Add them up.** `Aggregate` starts from a value you give it, called the **seed**. For each price, it calls
-your lambda with the total so far and the new price, and keeps what the lambda returns. When the stream
-completes, it sends the final total.
+2. **Add them up.** `Aggregate` starts from a value you give it, called the **seed**. For each price, it calls
+    your lambda with the total so far and the new price, and keeps what the lambda returns. When the stream
+    completes, it sends the final total.
 
-```csharp
-IObservable<decimal> total = prices.Aggregate(0m, (sum, price) => sum + price);
-```
+    ```csharp
+    IObservable<decimal> total = prices.Aggregate(0m, (sum, price) => sum + price);
+    ```
 
-**3. Subscribe.**
+3. **Subscribe.**
 
-```csharp
-total.Subscribe(x => Console.WriteLine($"total {x}"));
-```
+    ```csharp
+    total.Subscribe(x => Console.WriteLine($"total {x}"));
+    ```
 
-Output:
+    Output:
 
-```text
-total 10.75
-```
+    ```text
+    total 10.75
+    ```
+///
 
 Trace it one price at a time:
 

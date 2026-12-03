@@ -132,20 +132,19 @@ Xamarin is no longer supported. See [Xamarin to MAUI](../../upgrading/xamarin-to
 
 ## A typical solution
 
-```text
-.
-├── MyApp.Core (class library)
-│   └── ReactiveUI
-├── MyApp.Wpf
-│   └── ReactiveUI.WPF
-├── MyApp.WinUI
-│   └── ReactiveUI.WinUI
-├── MyApp.Maui
-│   └── ReactiveUI.Maui
-├── MyApp.Avalonia
-│   └── ReactiveUI.Avalonia
-└── MyApp.Tests
-    └── ReactiveUI.Testing
-```
+/// file-tree
+- MyApp.Core (class library)
+  - ReactiveUI
+- MyApp.Wpf
+  - ReactiveUI.WPF
+- MyApp.WinUI
+  - ReactiveUI.WinUI
+- MyApp.Maui
+  - ReactiveUI.Maui
+- MyApp.Avalonia
+  - ReactiveUI.Avalonia
+- MyApp.Tests
+  - ReactiveUI.Testing
+///
 
 [Minimum versions](../minimum-versions.md) lists the platform versions ReactiveUI needs.

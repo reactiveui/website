@@ -16,62 +16,64 @@ Use the plain method whenever you can write the lambda in the call. It is faster
 
 The examples use a small to-do app. `OriginalTitle` holds the text `Renew car registration`, and the other constants hold sample text of the same kind.
 
-**1. See what a plain call needs.** The generator reads a property path only when the lambda is written in the call, such as `x => x.Title`. A path held in a variable, as in `item.WhenChanged(titleColumn)`, is not readable, so the plain method has nothing to run and throws when it runs. RXUIBIND021 reports that call at build time.
+/// steps
+1. **See what a plain call needs.** The generator reads a property path only when the lambda is written in the call, such as `x => x.Title`. A path held in a variable, as in `item.WhenChanged(titleColumn)`, is not readable, so the plain method has nothing to run and throws when it runs. RXUIBIND021 reports that call at build time.
 
-```csharp
-TodoItem item = new TodoItem { Title = OriginalTitle };
+    ```csharp
+    TodoItem item = new TodoItem { Title = OriginalTitle };
 
-using IDisposable subscription = item.WhenChanged(x => x.Title).Subscribe(Console.WriteLine);
-```
+    using IDisposable subscription = item.WhenChanged(x => x.Title).Subscribe(Console.WriteLine);
+    ```
 
-```text
-Renew car registration
-```
+    ```text
+    Renew car registration
+    ```
 
-**2. Call the twin before the app is built.** `WhenChangedUnsafe` reads the path at run time. It then asks the registered services how to observe `Title`. The app has registered none, so the call fails. The example prints the first sentence of the message.
+2. **Call the twin before the app is built.** `WhenChangedUnsafe` reads the path at run time. It then asks the registered services how to observe `Title`. The app has registered none, so the call fails. The example prints the first sentence of the message.
 
-```csharp
-TodoItem item = new TodoItem { Title = OriginalTitle };
-Expression<Func<TodoItem, string>> titleColumn = x => x.Title;
+    ```csharp
+    TodoItem item = new TodoItem { Title = OriginalTitle };
+    Expression<Func<TodoItem, string>> titleColumn = x => x.Title;
 
-try
-{
+    try
+    {
+        using IDisposable subscription = item.WhenChangedUnsafe(titleColumn).Subscribe(Console.WriteLine);
+    }
+    catch (InvalidOperationException ex)
+    {
+        Console.WriteLine(ex.Message.Split(". ")[0]);
+    }
+    ```
+
+    ```text
+    Could not find a ICreatesObservableForProperty for ReactiveUI.Binding.Documentation.Todo.TodoItem property Title
+    ```
+
+3. **Build the application once, at startup.** `WithCoreServices` registers the default ways to observe a property and to convert a value. `WithConverter` adds a converter, and `WithCommandBinder` adds a binder that connects a command to a control. Later sections use both. [Setup](setup.md) explains the builder, [Custom converters](custom-converters.md) covers converters, and [Mechanisms](mechanisms.md) covers binders and observation providers.
+
+    ```csharp
+    IReactiveUIBindingBuilder builder = RxBindingBuilder.CreateReactiveUIBindingBuilder();
+
+    _ = builder
+        .WithCoreServices()
+        .WithConverter(new TodoItemTitleConverter())
+        .WithCommandBinder(new ButtonClickCommandBinder())
+        .BuildApp();
+    ```
+
+4. **Call the twin again.** The services are registered, so the twin reads the path and observes the property. It delivers the current title when you subscribe.
+
+    ```csharp
+    TodoItem item = new TodoItem { Title = OriginalTitle };
+    Expression<Func<TodoItem, string>> titleColumn = x => x.Title;
+
     using IDisposable subscription = item.WhenChangedUnsafe(titleColumn).Subscribe(Console.WriteLine);
-}
-catch (InvalidOperationException ex)
-{
-    Console.WriteLine(ex.Message.Split(". ")[0]);
-}
-```
+    ```
 
-```text
-Could not find a ICreatesObservableForProperty for ReactiveUI.Binding.Documentation.Todo.TodoItem property Title
-```
-
-**3. Build the application once, at startup.** `WithCoreServices` registers the default ways to observe a property and to convert a value. `WithConverter` adds a converter, and `WithCommandBinder` adds a binder that connects a command to a control. Later sections use both. [Setup](setup.md) explains the builder, [Custom converters](custom-converters.md) covers converters, and [Mechanisms](mechanisms.md) covers binders and observation providers.
-
-```csharp
-IReactiveUIBindingBuilder builder = RxBindingBuilder.CreateReactiveUIBindingBuilder();
-
-_ = builder
-    .WithCoreServices()
-    .WithConverter(new TodoItemTitleConverter())
-    .WithCommandBinder(new ButtonClickCommandBinder())
-    .BuildApp();
-```
-
-**4. Call the twin again.** The services are registered, so the twin reads the path and observes the property. It delivers the current title when you subscribe.
-
-```csharp
-TodoItem item = new TodoItem { Title = OriginalTitle };
-Expression<Func<TodoItem, string>> titleColumn = x => x.Title;
-
-using IDisposable subscription = item.WhenChangedUnsafe(titleColumn).Subscribe(Console.WriteLine);
-```
-
-```text
-Renew car registration
-```
+    ```text
+    Renew car registration
+    ```
+///
 
 ## What a twin costs
 

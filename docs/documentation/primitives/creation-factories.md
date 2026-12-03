@@ -21,35 +21,37 @@ using ReactiveUI.Primitives.Signals;
 
 Say you have an async method that fetches a price. You want it as a stream.
 
-**1. Pick the factory that matches what you have.** You have a method that returns a task, so use `FromAsync`.
+/// steps
+1. **Pick the factory that matches what you have.** You have a method that returns a task, so use `FromAsync`.
 
-```csharp
-IObservable<decimal> prices = Signal.FromAsync(() => FetchPriceAsync());
-```
+    ```csharp
+    IObservable<decimal> prices = Signal.FromAsync(() => FetchPriceAsync());
+    ```
 
-**2. Nothing has run yet.** Building a stream does not start it. `FetchPriceAsync` has not been called.
+2. **Nothing has run yet.** Building a stream does not start it. `FetchPriceAsync` has not been called.
 
-**3. Subscribe.** This starts the work.
+3. **Subscribe.** This starts the work.
 
-```csharp
-IDisposable subscription = prices.Subscribe(
-    price => Console.WriteLine($"price: {price}"),
-    error => Console.WriteLine($"failed: {error.Message}"),
-    () => Console.WriteLine("done"));
-```
+    ```csharp
+    IDisposable subscription = prices.Subscribe(
+        price => Console.WriteLine($"price: {price}"),
+        error => Console.WriteLine($"failed: {error.Message}"),
+        () => Console.WriteLine("done"));
+    ```
 
-Output:
+    Output:
 
-```text
-price: 42.50
-done
-```
+    ```text
+    price: 42.50
+    done
+    ```
 
-**4. Dispose when you are finished.** Disposing stops you listening. Here it also cancels the fetch.
+4. **Dispose when you are finished.** Disposing stops you listening. Here it also cancels the fetch.
 
-```csharp
-subscription.Dispose();
-```
+    ```csharp
+    subscription.Dispose();
+    ```
+///
 
 That is the whole shape. The rest of this page is one section per factory.
 

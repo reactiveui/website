@@ -17,34 +17,36 @@ For a new client, start with [System.Text.Json and generated metadata](json.md).
 
 `NewtonsoftJsonContentSerializer` uses runtime reflection. These examples do not establish Native AOT compatibility.
 
-**1. Choose a public model.** The runnable example uses `WirePerson`, with `Id` and `Name`
-properties. `[JsonProperty("display_name")]` maps `Name` to the service's JSON field.
-Add `using Newtonsoft.Json;` for that attribute and the settings below.
+/// steps
+1. **Choose a public model.** The runnable example uses `WirePerson`, with `Id` and `Name`
+    properties. `[JsonProperty("display_name")]` maps `Name` to the service's JSON field.
+    Add `using Newtonsoft.Json;` for that attribute and the settings below.
 
-**2. Give Refit the serializer.** The parameterless constructor uses default settings.
-The other constructor accepts `JsonSerializerSettings`, or null for those defaults.
-Reuse the configured serializer and `RefitSettings` for your client.
+2. **Give Refit the serializer.** The parameterless constructor uses default settings.
+    The other constructor accepts `JsonSerializerSettings`, or null for those defaults.
+    Reuse the configured serializer and `RefitSettings` for your client.
 
-```csharp
-NewtonsoftJsonContentSerializer defaults = new();
-JsonSerializerSettings jsonSettings = new() { NullValueHandling = NullValueHandling.Ignore, TypeNameHandling = TypeNameHandling.None };
-NewtonsoftJsonContentSerializer serializer = new(jsonSettings);
-RefitSettings settings = new(serializer);
-```
+    ```csharp
+    NewtonsoftJsonContentSerializer defaults = new();
+    JsonSerializerSettings jsonSettings = new() { NullValueHandling = NullValueHandling.Ignore, TypeNameHandling = TypeNameHandling.None };
+    NewtonsoftJsonContentSerializer serializer = new(jsonSettings);
+    RefitSettings settings = new(serializer);
+    ```
 
-Pass `settings` to a [client-creation method](../clients/creation.md).
-Request generation and JSON serialization are separate jobs. A generated request client
-does not replace Newtonsoft.Json's reflected model handling.
+    Pass `settings` to a [client-creation method](../clients/creation.md).
+    Request generation and JSON serialization are separate jobs. A generated request client
+    does not replace Newtonsoft.Json's reflected model handling.
 
-**3. Read a reply.** This direct round trip shows the serializer methods that Refit calls.
-The returned `HttpContent` belongs to the caller. Dispose it when you finish.
+3. **Read a reply.** This direct round trip shows the serializer methods that Refit calls.
+    The returned `HttpContent` belongs to the caller. Dispose it when you finish.
 
-```csharp
-using HttpContent content = serializer.ToHttpContent(new WirePerson { Id = 1, Name = "Ada" });
-Console.WriteLine(content.Headers.ContentType?.MediaType); // application/json
-WirePerson? person = await serializer.FromHttpContentAsync<WirePerson>(content, cancellationToken);
-Console.WriteLine(person?.Name); // Ada
-```
+    ```csharp
+    using HttpContent content = serializer.ToHttpContent(new WirePerson { Id = 1, Name = "Ada" });
+    Console.WriteLine(content.Headers.ContentType?.MediaType); // application/json
+    WirePerson? person = await serializer.FromHttpContentAsync<WirePerson>(content, cancellationToken);
+    Console.WriteLine(person?.Name); // Ada
+    ```
+///
 
 ## Buffered error bodies and field names
 

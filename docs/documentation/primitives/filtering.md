@@ -19,37 +19,39 @@ using ReactiveUI.Primitives.Signals;
 You have a stream of temperature readings. You only care about the ones above freezing, and only when the
 reading actually changes.
 
-**1. Start with the stream.**
+/// steps
+1. **Start with the stream.**
 
-```csharp
-IObservable<int> readings = Signal.FromEnumerable([-5, 3, 3, 8, -1, 8]);
-```
+    ```csharp
+    IObservable<int> readings = Signal.FromEnumerable([-5, 3, 3, 8, -1, 8]);
+    ```
 
-**2. Drop the ones you do not want.** `Where` passes through only the values your test accepts.
+2. **Drop the ones you do not want.** `Where` passes through only the values your test accepts.
 
-```csharp
-IObservable<int> aboveFreezing = readings.Where(x => x > 0);
-```
+    ```csharp
+    IObservable<int> aboveFreezing = readings.Where(x => x > 0);
+    ```
 
-After this step the stream carries `3, 3, 8, 8`.
+    After this step the stream carries `3, 3, 8, 8`.
 
-**3. Drop repeats.** `Unique` drops a value when it is the same as the one just before it.
+3. **Drop repeats.** `Unique` drops a value when it is the same as the one just before it.
 
-```csharp
-IObservable<int> changes = aboveFreezing.Unique();
-```
+    ```csharp
+    IObservable<int> changes = aboveFreezing.Unique();
+    ```
 
-**4. Subscribe.**
+4. **Subscribe.**
 
-```csharp
-changes.Subscribe(x => Console.Write($"{x} "));
-```
+    ```csharp
+    changes.Subscribe(x => Console.Write($"{x} "));
+    ```
 
-Output:
+    Output:
 
-```text
-3 8
-```
+    ```text
+    3 8
+    ```
+///
 
 Trace it one step at a time:
 

@@ -16,43 +16,45 @@ The observable sections explain how that works without assuming you already know
 
 ## Read one reply
 
-**1. Pick the return type.** All the person methods below read the same resource.
-`Person` is the type from [the first request](../index.md#your-first-request).
+/// steps
+1. **Pick the return type.** All the person methods below read the same resource.
+    `Person` is the type from [the first request](../index.md#your-first-request).
 
-```csharp
-internal interface IReturnTypesApi
-{
-    [Get("/person")]
-    Task<Person> GetTaskAsync(CancellationToken cancellationToken);
+    ```csharp
+    internal interface IReturnTypesApi
+    {
+        [Get("/person")]
+        Task<Person> GetTaskAsync(CancellationToken cancellationToken);
 
-    [Get("/person")]
-    ValueTask<Person> GetValueTaskAsync(CancellationToken cancellationToken);
+        [Get("/person")]
+        ValueTask<Person> GetValueTaskAsync(CancellationToken cancellationToken);
 
-    [Get("/person")]
-    IObservable<Person> GetPerson(CancellationToken cancellationToken);
+        [Get("/person")]
+        IObservable<Person> GetPerson(CancellationToken cancellationToken);
 
-    [Get("/person")]
-    Task<ApiResponse<Person>> GetResponseAsync(CancellationToken cancellationToken);
+        [Get("/person")]
+        Task<ApiResponse<Person>> GetResponseAsync(CancellationToken cancellationToken);
 
-    [Get("/ping")]
-    Task PingAsync(CancellationToken cancellationToken);
-}
-```
+        [Get("/ping")]
+        Task PingAsync(CancellationToken cancellationToken);
+    }
+    ```
 
-**2. Create the client.** The runnable example passes the sample host's shared HTTP client to
-`RestService.ForGenerated<IReturnTypesApi>`. The client has a base address of `https://people.example`.
-Use your app's HTTP client in the same way.
+2. **Create the client.** The runnable example passes the sample host's shared HTTP client to
+    `RestService.ForGenerated<IReturnTypesApi>`. The client has a base address of `https://people.example`.
+    Use your app's HTTP client in the same way.
 
-**3. Await the result.** The calling code stays much the same for `Task<T>` and `ValueTask<T>`.
-Use `Task` for a call that has no result value.
+3. **Await the result.** The calling code stays much the same for `Task<T>` and `ValueTask<T>`.
+    Use `Task` for a call that has no result value.
 
-```csharp
-Person fromTask = await api.GetTaskAsync(cancellationToken);
-Person fromValueTask = await api.GetValueTaskAsync(cancellationToken);
-Console.WriteLine(fromTask.Name); // Ada
-Console.WriteLine(fromValueTask.Name); // Ada
-await api.PingAsync(cancellationToken);
-```
+    ```csharp
+    Person fromTask = await api.GetTaskAsync(cancellationToken);
+    Person fromValueTask = await api.GetValueTaskAsync(cancellationToken);
+    Console.WriteLine(fromTask.Name); // Ada
+    Console.WriteLine(fromValueTask.Name); // Ada
+    await api.PingAsync(cancellationToken);
+    ```
+///
 
 As a general rule, await a `ValueTask<T>` once. If several callers need the same operation,
 convert it to a `Task<T>` with `AsTask()` and share that task.

@@ -19,52 +19,54 @@ For provider-specific wait times and replay settings, see [HTTP-aware retries](r
 The problem: a read fails because the service is briefly unavailable. You want the call to try again, but you never
 want a create or an update to run twice.
 
-**1. Declare the interface.** Nothing on the interface mentions retries. A `CancellationToken` parameter lets the
-caller stop the call, including a retry that is waiting.
+/// steps
+1. **Declare the interface.** Nothing on the interface mentions retries. A `CancellationToken` parameter lets the
+    caller stop the call, including a retry that is waiting.
 
-```csharp
-internal interface IResilientPeopleApi
-{
-    [Get("/people/{id}")]
-    Task<Person> GetPersonAsync(int id, CancellationToken cancellationToken);
-
-    [Post("/people")]
-    Task<Person> CreatePersonAsync([Body] Person person, CancellationToken cancellationToken);
-}
-```
-
-**2. Choose the retry options.** The handler retries safe methods such as GET by default.
-A POST that timed out may already have created a person. Leave replay of unsafe methods disabled for that endpoint.
-
-```csharp
-internal static HttpRetryHandler CreateRetryHandler() => new(new HttpRetryOptions
-{
-    MaxRetries = 3,
-    BaseDelay = TimeSpan.FromMilliseconds(100),
-});
-```
-
-**3. Add the handler to the registration.** Call `AddHttpMessageHandler` on the builder that
-`AddRefitGeneratedClient<T>` returns.
-
-```csharp
-services.AddRefitGeneratedClient<IResilientPeopleApi>(SampleJsonContext.Default)
-    .ConfigureHttpClient(static client =>
+    ```csharp
+    internal interface IResilientPeopleApi
     {
-        client.BaseAddress = new Uri("https://people.example");
-        client.Timeout = TimeSpan.FromSeconds(20);
-    })
-    .AddHttpMessageHandler(CreateRetryHandler);
-```
+        [Get("/people/{id}")]
+        Task<Person> GetPersonAsync(int id, CancellationToken cancellationToken);
 
-**4. Call the client.** The first try gets `503 Service Unavailable`. The handler waits, tries again and gets the
-person. Your code sees one successful call.
+        [Post("/people")]
+        Task<Person> CreatePersonAsync([Body] Person person, CancellationToken cancellationToken);
+    }
+    ```
 
-```csharp
-Person person = await api.GetPersonAsync(1, CancellationToken.None); // the first try gets 503; the retry gets Ada
-Console.WriteLine(person.Name); // Ada
-Console.WriteLine(http.Requests.Count); // 2
-```
+2. **Choose the retry options.** The handler retries safe methods such as GET by default.
+    A POST that timed out may already have created a person. Leave replay of unsafe methods disabled for that endpoint.
+
+    ```csharp
+    internal static HttpRetryHandler CreateRetryHandler() => new(new HttpRetryOptions
+    {
+        MaxRetries = 3,
+        BaseDelay = TimeSpan.FromMilliseconds(100),
+    });
+    ```
+
+3. **Add the handler to the registration.** Call `AddHttpMessageHandler` on the builder that
+    `AddRefitGeneratedClient<T>` returns.
+
+    ```csharp
+    services.AddRefitGeneratedClient<IResilientPeopleApi>(SampleJsonContext.Default)
+        .ConfigureHttpClient(static client =>
+        {
+            client.BaseAddress = new Uri("https://people.example");
+            client.Timeout = TimeSpan.FromSeconds(20);
+        })
+        .AddHttpMessageHandler(CreateRetryHandler);
+    ```
+
+4. **Call the client.** The first try gets `503 Service Unavailable`. The handler waits, tries again and gets the
+    person. Your code sees one successful call.
+
+    ```csharp
+    Person person = await api.GetPersonAsync(1, CancellationToken.None); // the first try gets 503; the retry gets Ada
+    Console.WriteLine(person.Name); // Ada
+    Console.WriteLine(http.Requests.Count); // 2
+    ```
+///
 
 The sample answers with a local `StubHttp` handler from `Refit.Testing`, so it shows both tries without a server.
 

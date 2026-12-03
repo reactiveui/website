@@ -18,20 +18,20 @@ code, the view base classes and navigation.
 
 ## Update the package reference
 
-**Before**
+=== "Before"
 
-```xml
-<PackageReference Include="Xamarin.Forms" />
-<PackageReference Include="Xamarin.Essentials" />
-<PackageReference Include="ReactiveUI.XamForms" />
-```
+    ```xml
+    <PackageReference Include="Xamarin.Forms" />
+    <PackageReference Include="Xamarin.Essentials" />
+    <PackageReference Include="ReactiveUI.XamForms" />
+    ```
 
-**After**
+=== "After"
 
-```xml
-<PackageReference Include="Microsoft.Maui.Controls" Version="*" />
-<PackageReference Include="ReactiveUI.Maui" Version="*" />
-```
+    ```xml
+    <PackageReference Include="Microsoft.Maui.Controls" Version="*" />
+    <PackageReference Include="ReactiveUI.Maui" Version="*" />
+    ```
 
 `ReactiveUI.Maui` brings `ReactiveUI` and MAUI's `ReactiveUI.Binding` platform package with it, so `WhenAnyValue`,
 `Bind` and `ToProperty` are ready to use with no extra package.
@@ -43,33 +43,33 @@ code, the view base classes and navigation.
 Xamarin.Forms configured ReactiveUI in the `App` constructor. MAUI configures it in `MauiProgram.CreateMauiApp`,
 through `MauiAppBuilder.UseReactiveUI`.
 
-**Before**
+=== "Before"
 
-```csharp
-public partial class App : Application
-{
-    public App()
+    ```csharp
+    public partial class App : Application
     {
-        InitializeComponent();
+        public App()
+        {
+            InitializeComponent();
 
-        Locator.CurrentMutable.RegisterLazySingleton<IScreen>(() => new MainViewModel());
-        Locator.CurrentMutable.Register<IViewFor<MainViewModel>>(() => new MainPage());
+            Locator.CurrentMutable.RegisterLazySingleton<IScreen>(() => new MainViewModel());
+            Locator.CurrentMutable.Register<IViewFor<MainViewModel>>(() => new MainPage());
 
-        MainPage = new NavigationPage(new MainPage());
+            MainPage = new NavigationPage(new MainPage());
+        }
     }
-}
-```
+    ```
 
-**After**
+=== "After"
 
-```csharp
-MauiAppBuilder mauiBuilder = MauiApp.CreateBuilder();
+    ```csharp
+    MauiAppBuilder mauiBuilder = MauiApp.CreateBuilder();
 
-_ = mauiBuilder.UseReactiveUI(builder =>
-{
-    _ = builder.WithMauiConverters();
-});
-```
+    _ = mauiBuilder.UseReactiveUI(builder =>
+    {
+        _ = builder.WithMauiConverters();
+    });
+    ```
 
 `UseReactiveUI` takes either a `Action<IReactiveUIBuilder>`, as above, or a MAUI `IDispatcher` and configures the
 builder for you:
@@ -186,25 +186,25 @@ Xamarin.Forms code that called `Navigation.PushAsync`, `PopAsync` or `PushModalA
 router: a `RoutingState` that holds a stack of view models, and a `RoutedViewHost` that keeps a MAUI
 `NavigationPage` in step with it. Both types ship in `ReactiveUI` itself; no extra package is needed.
 
-**Before**
+=== "Before"
 
-```csharp
-await Navigation.PushAsync(new DetailsPage());
-await Navigation.PopAsync();
-```
+    ```csharp
+    await Navigation.PushAsync(new DetailsPage());
+    await Navigation.PopAsync();
+    ```
 
-**After**
+=== "After"
 
-A page implements `IRoutableViewModel` and navigates through its `HostScreen`'s router:
+    A page implements `IRoutableViewModel` and navigates through its `HostScreen`'s router:
 
-```csharp
-public RecipeListViewModel(IScreen hostScreen)
-{
-    HostScreen = hostScreen;
-    Open = ReactiveCommand.CreateFromObservable<RecipeItem, IRoutableViewModel>(
-        recipe => HostScreen.Router.Navigate.Execute(new RecipeDetailViewModel(HostScreen, recipe)));
-}
-```
+    ```csharp
+    public RecipeListViewModel(IScreen hostScreen)
+    {
+        HostScreen = hostScreen;
+        Open = ReactiveCommand.CreateFromObservable<RecipeItem, IRoutableViewModel>(
+            recipe => HostScreen.Router.Navigate.Execute(new RecipeDetailViewModel(HostScreen, recipe)));
+    }
+    ```
 
 `RoutedViewHost` needs a registered `IScreen` before it can find the router, and its `SyncAsync()` pushes the
 router's stack onto the host's own `Navigation.NavigationStack`:
@@ -236,27 +236,27 @@ Shell's own `Routing.RegisterRoute` and `GoToAsync`; the two stacks do not know 
 Xamarin.Forms's `MessagingCenter` is gone in MAUI. ReactiveUI's `MessageBus` sends a typed message to every
 subscriber, and works the same way it did on Xamarin.Forms:
 
-**Before**
+=== "Before"
 
-```csharp
-MessagingCenter.Send(this, "Message", data);
-MessagingCenter.Subscribe<T>(this, "Message", callback);
-```
+    ```csharp
+    MessagingCenter.Send(this, "Message", data);
+    MessagingCenter.Subscribe<T>(this, "Message", callback);
+    ```
 
-**After**
+=== "After"
 
-```csharp
-IMessageBus original = MessageBus.Current;
-MessageBus.Current = new MessageBus();
+    ```csharp
+    IMessageBus original = MessageBus.Current;
+    MessageBus.Current = new MessageBus();
 
-using IDisposable subscription = MessageBus.Current.Listen<Announcement>().Subscribe(static announcement => Console.WriteLine(announcement.Text));
-MessageBus.Current.SendMessage(new Announcement("Assembly starts at 9am"));
+    using IDisposable subscription = MessageBus.Current.Listen<Announcement>().Subscribe(static announcement => Console.WriteLine(announcement.Text));
+    MessageBus.Current.SendMessage(new Announcement("Assembly starts at 9am"));
 
-MessageBus.Current = original;
+    MessageBus.Current = original;
 
-// Output:
-// Assembly starts at 9am
-```
+    // Output:
+    // Assembly starts at 9am
+    ```
 
 [Message bus](../handbook/message-bus.md) covers scoped instances, contracts and the delivery scheduler.
 

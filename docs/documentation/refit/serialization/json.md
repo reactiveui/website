@@ -27,45 +27,47 @@ The compiler runs Refit's generator and the JSON generator separately, and neith
 
 ## Register a context
 
-**1. Declare the models.** This example uses the same `Person` as the first-request walkthrough.
+/// steps
+1. **Declare the models.** This example uses the same `Person` as the first-request walkthrough.
 
-```csharp
-internal sealed record Person(int Id, string Name);
-```
+    ```csharp
+    internal sealed record Person(int Id, string Name);
+    ```
 
-**2. Declare the context.** Derive a partial class from `JsonSerializerContext`.
-The class name is your choice. This page calls it `SampleJsonContext`.
-Add `JsonSerializable` for each root type you send and receive.
-Register a collection or closed generic shape when that is the request or reply type.
-Add `JsonSourceGenerationOptions(JsonSerializerDefaults.Web)` too. [The next section](#add-the-web-defaults) explains why.
+2. **Declare the context.** Derive a partial class from `JsonSerializerContext`.
+    The class name is your choice. This page calls it `SampleJsonContext`.
+    Add `JsonSerializable` for each root type you send and receive.
+    Register a collection or closed generic shape when that is the request or reply type.
+    Add `JsonSourceGenerationOptions(JsonSerializerDefaults.Web)` too. [The next section](#add-the-web-defaults) explains why.
 
-```csharp
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
-[JsonSerializable(typeof(Person))]
-[JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(Person[]))]
-[JsonSerializable(typeof(List<Person>))]
-internal sealed partial class SampleJsonContext : JsonSerializerContext;
-```
+    ```csharp
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+    [JsonSerializable(typeof(Person))]
+    [JsonSerializable(typeof(string))]
+    [JsonSerializable(typeof(Person[]))]
+    [JsonSerializable(typeof(List<Person>))]
+    internal sealed partial class SampleJsonContext : JsonSerializerContext;
+    ```
 
-Here `Person`, `Person[]` and `List<Person>` are separate JSON roots.
-Model properties also contribute their declared types. An `object` property needs each possible runtime type
-registered too. The System.Text.Json source generator fills in the context when you build.
-[Microsoft's source-generation guide](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/source-generation)
-describes these registrations.
+    Here `Person`, `Person[]` and `List<Person>` are separate JSON roots.
+    Model properties also contribute their declared types. An `object` property needs each possible runtime type
+    registered too. The System.Text.Json source generator fills in the context when you build.
+    [Microsoft's source-generation guide](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/source-generation)
+    describes these registrations.
 
-**3. Give the context to Refit.** `RestService.ForGenerated<T>` takes the context.
-Refit reads and writes JSON with the context's own options. Those options hold whatever
-`JsonSourceGenerationOptions` sets: the naming, the converters and the number handling.
-Refit adds no converters of its own.
+3. **Give the context to Refit.** `RestService.ForGenerated<T>` takes the context.
+    Refit reads and writes JSON with the context's own options. Those options hold whatever
+    `JsonSourceGenerationOptions` sets: the naming, the converters and the number handling.
+    Refit adds no converters of its own.
 
-**4. Call the API.** `client` is your `HttpClient` with its `BaseAddress` set.
+4. **Call the API.** `client` is your `HttpClient` with its `BaseAddress` set.
 
-```csharp
-IPeopleApi api = RestService.ForGenerated<IPeopleApi>(client, SampleJsonContext.Default);
-Person person = await api.GetPersonAsync(1, cancellationToken);
-Console.WriteLine(person.Name); // Ada
-```
+    ```csharp
+    IPeopleApi api = RestService.ForGenerated<IPeopleApi>(client, SampleJsonContext.Default);
+    Person person = await api.GetPersonAsync(1, cancellationToken);
+    Console.WriteLine(person.Name); // Ada
+    ```
+///
 
 Every place that creates or registers a generated client has an overload that takes a context.
 

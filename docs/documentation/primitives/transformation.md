@@ -28,39 +28,41 @@ using ReactiveUI.Primitives.Core;
 
 You have a stream of orders. You want a stream of their totals, formatted for display.
 
-**1. Start with the stream.**
+/// steps
+1. **Start with the stream.**
 
-```csharp
-IObservable<Order> orders = Signal.FromEnumerable([
-    new Order("Ada", 3, 10m),
-    new Order("Grace", 1, 25m),
-]);
-```
+    ```csharp
+    IObservable<Order> orders = Signal.FromEnumerable([
+        new Order("Ada", 3, 10m),
+        new Order("Grace", 1, 25m),
+    ]);
+    ```
 
-**2. Turn each order into a total.** `Select` runs a lambda on each value and sends what the lambda returns.
+2. **Turn each order into a total.** `Select` runs a lambda on each value and sends what the lambda returns.
 
-```csharp
-IObservable<decimal> totals = orders.Select(order => order.Quantity * order.Price);
-```
+    ```csharp
+    IObservable<decimal> totals = orders.Select(order => order.Quantity * order.Price);
+    ```
 
-**3. Turn each total into text.** `Select` again. Each call adds one step.
+3. **Turn each total into text.** `Select` again. Each call adds one step.
 
-```csharp
-IObservable<string> lines = totals.Select(total => $"{total:C}");
-```
+    ```csharp
+    IObservable<string> lines = totals.Select(total => $"{total:C}");
+    ```
 
-**4. Subscribe.**
+4. **Subscribe.**
 
-```csharp
-lines.Subscribe(line => Console.WriteLine(line));
-```
+    ```csharp
+    lines.Subscribe(line => Console.WriteLine(line));
+    ```
 
-Output:
+    Output:
 
-```text
-$30.00
-$25.00
-```
+    ```text
+    $30.00
+    $25.00
+    ```
+///
 
 Two values went in and two came out. `Select` never adds or drops values. It only changes them.
 

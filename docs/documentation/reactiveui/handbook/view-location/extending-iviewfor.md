@@ -32,188 +32,190 @@ is the bridge you write once; every concrete dialog then derives from it the way
 
 ## Bridge a third-party base
 
-**1. Give the vendor base its own context object.** `VendorDialog` is the stand-in third-party base: an app
-must derive from it to show a dialog, and it exposes a loosely typed context, the way a host framework's
-`DataContext` or `BindingContext` works.
+/// steps
+1. **Give the vendor base its own context object.** `VendorDialog` is the stand-in third-party base: an app
+    must derive from it to show a dialog, and it exposes a loosely typed context, the way a host framework's
+    `DataContext` or `BindingContext` works.
 
-```csharp
-[System.Diagnostics.DebuggerDisplay("VendorDialog DialogContext = {DialogContext}")]
-public class VendorDialog
-{
-    /// <summary>Raised when <see cref="DialogContext"/> changes.</summary>
-    public event EventHandler? DialogContextChanged;
-
-    /// <summary>Raised when the dialog is shown.</summary>
-    public event EventHandler? Opened;
-
-    /// <summary>Raised when the dialog is closed.</summary>
-    public event EventHandler? Closed;
-
-    /// <summary>Gets or sets the context object the dialog's controls bind against.</summary>
-    public object? DialogContext
+    ```csharp
+    [System.Diagnostics.DebuggerDisplay("VendorDialog DialogContext = {DialogContext}")]
+    public class VendorDialog
     {
-        get;
-        set
-        {
-            if (ReferenceEquals(field, value))
-            {
-                return;
-            }
+        /// <summary>Raised when <see cref="DialogContext"/> changes.</summary>
+        public event EventHandler? DialogContextChanged;
 
-            field = value;
-            DialogContextChanged?.Invoke(this, EventArgs.Empty);
+        /// <summary>Raised when the dialog is shown.</summary>
+        public event EventHandler? Opened;
+
+        /// <summary>Raised when the dialog is closed.</summary>
+        public event EventHandler? Closed;
+
+        /// <summary>Gets or sets the context object the dialog's controls bind against.</summary>
+        public object? DialogContext
+        {
+            get;
+            set
+            {
+                if (ReferenceEquals(field, value))
+                {
+                    return;
+                }
+
+                field = value;
+                DialogContextChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        /// <summary>Shows the dialog, raising <see cref="Opened"/>.</summary>
+        public void Show() => Opened?.Invoke(this, EventArgs.Empty);
+
+        /// <summary>Closes the dialog, raising <see cref="Closed"/>.</summary>
+        public void Close() => Closed?.Invoke(this, EventArgs.Empty);
+    }
+    ```
+
+2. **Write the bridge once, as a generic base.** `ReactiveVendorDialog<TViewModel>` derives from `VendorDialog`
+    and implements `IViewFor<TViewModel>`. It keeps `ViewModel` and `DialogContext` in step in both directions.
+    `ReactiveContentPage<TViewModel>` does the same for `ViewModel` and `BindingContext`.
+    `ReactiveUserControl<TViewModel>` skips that step and exposes `ViewModel` directly, because WinForms has no
+    separate context object to sync with. Setting `ViewModel` also raises `PropertyChanged`. `WhenAnyValue` and the
+    binding methods read a property's changes through `INotifyPropertyChanged`. `VendorDialog` is a plain class
+    with no change notification of its own, so the bridge has to raise it.
+
+    ```csharp
+    [System.Diagnostics.DebuggerDisplay("ReactiveVendorDialog ViewModel = {ViewModel}")]
+    public class ReactiveVendorDialog<TViewModel> : VendorDialog, IViewFor<TViewModel>, INotifyPropertyChanged
+        where TViewModel : class
+    {
+        /// <summary>Initializes a new instance of the <see cref="ReactiveVendorDialog{TViewModel}"/> class.</summary>
+        protected ReactiveVendorDialog() => DialogContextChanged += (_, _) => ViewModel = DialogContext as TViewModel;
+
+        /// <inheritdoc/>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>Gets or sets the view model the dialog displays.</summary>
+        public TViewModel? ViewModel
+        {
+            get;
+            set
+            {
+                if (ReferenceEquals(field, value))
+                {
+                    return;
+                }
+
+                field = value;
+                DialogContext = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ViewModel)));
+            }
+        }
+
+        /// <inheritdoc/>
+        object? IViewFor.ViewModel
+        {
+            get => ViewModel;
+            set => ViewModel = (TViewModel?)value;
         }
     }
+    ```
 
-    /// <summary>Shows the dialog, raising <see cref="Opened"/>.</summary>
-    public void Show() => Opened?.Invoke(this, EventArgs.Empty);
+    `IViewFor<T>` requires the explicit `object? IViewFor.ViewModel` property alongside the typed one: code that
+    only knows it has an `IViewFor`, such as the view locator, reads and sets the view model through that member.
+    `IViewFor<T>` extends `IViewFor`, which extends `IActivatableView`, a marker interface with no members of its
+    own. Implementing `IViewFor<T>` is what makes `ReactiveVendorDialog<TViewModel>` an `IActivatableView` too, so
+    `WhenActivated` accepts it without any extra work.
 
-    /// <summary>Closes the dialog, raising <see cref="Closed"/>.</summary>
-    public void Close() => Closed?.Invoke(this, EventArgs.Empty);
-}
-```
+3. **Derive a concrete dialog.** `BookReturnDialog`, a library app's book-return confirmation dialog, derives
+    from `ReactiveVendorDialog<BookReturnViewModel>` and binds the way any ReactiveUI view does.
 
-**2. Write the bridge once, as a generic base.** `ReactiveVendorDialog<TViewModel>` derives from `VendorDialog`
-and implements `IViewFor<TViewModel>`. It keeps `ViewModel` and `DialogContext` in step in both directions.
-`ReactiveContentPage<TViewModel>` does the same for `ViewModel` and `BindingContext`.
-`ReactiveUserControl<TViewModel>` skips that step and exposes `ViewModel` directly, because WinForms has no
-separate context object to sync with. Setting `ViewModel` also raises `PropertyChanged`. `WhenAnyValue` and the
-binding methods read a property's changes through `INotifyPropertyChanged`. `VendorDialog` is a plain class
-with no change notification of its own, so the bridge has to raise it.
-
-```csharp
-[System.Diagnostics.DebuggerDisplay("ReactiveVendorDialog ViewModel = {ViewModel}")]
-public class ReactiveVendorDialog<TViewModel> : VendorDialog, IViewFor<TViewModel>, INotifyPropertyChanged
-    where TViewModel : class
-{
-    /// <summary>Initializes a new instance of the <see cref="ReactiveVendorDialog{TViewModel}"/> class.</summary>
-    protected ReactiveVendorDialog() => DialogContextChanged += (_, _) => ViewModel = DialogContext as TViewModel;
-
-    /// <inheritdoc/>
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    /// <summary>Gets or sets the view model the dialog displays.</summary>
-    public TViewModel? ViewModel
+    ```csharp
+    [System.Diagnostics.DebuggerDisplay("BookReturnDialog ViewModel = {ViewModel}")]
+    public sealed class BookReturnDialog : ReactiveVendorDialog<BookReturnViewModel>
     {
-        get;
-        set
-        {
-            if (ReferenceEquals(field, value))
-            {
-                return;
-            }
+        /// <summary>Initializes a new instance of the <see cref="BookReturnDialog"/> class.</summary>
+        public BookReturnDialog() =>
+            this.WhenActivated(
+                disposables =>
+                {
+                    disposables(this.OneWayBind(ViewModel, x => x.BookTitle, v => v.TitleLabel.Text));
+                    disposables(this.Bind(ViewModel, x => x.IsDamaged, v => v.DamagedCheckBox.IsChecked));
+                },
+                this.WhenAnyValue(x => x.ViewModel));
 
-            field = value;
-            DialogContext = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ViewModel)));
-        }
+        /// <summary>Gets the label that shows the title of the book being returned.</summary>
+        public Label TitleLabel { get; } = new();
+
+        /// <summary>Gets the check box the librarian ticks when the book comes back damaged.</summary>
+        public CheckBox DamagedCheckBox { get; } = new();
     }
+    ```
 
-    /// <inheritdoc/>
-    object? IViewFor.ViewModel
+4. **Tell ReactiveUI how the dialog activates.** `WhenActivated` needs to know when a view turns on and off.
+    ReactiveUI's MAUI package ships an `IActivationForViewFetcher` that watches a page's `Appearing` and
+    `Disappearing` events, which is what makes `WhenActivated` work on `ReactiveContentPage<TViewModel>`.
+    `VendorDialog` is not a platform type ReactiveUI already knows. Nothing recognizes it until you write the same
+    kind of fetcher, translating `Opened` and `Closed` into the stream `WhenActivated` reads.
+
+    ```csharp
+    public sealed class VendorDialogActivationFetcher : IActivationForViewFetcher
     {
-        get => ViewModel;
-        set => ViewModel = (TViewModel?)value;
-    }
-}
-```
+        /// <inheritdoc/>
+        public int GetAffinityForView(Type view) => typeof(VendorDialog).IsAssignableFrom(view) ? BindingAffinity.ExactType : 0;
 
-`IViewFor<T>` requires the explicit `object? IViewFor.ViewModel` property alongside the typed one: code that
-only knows it has an `IViewFor`, such as the view locator, reads and sets the view model through that member.
-`IViewFor<T>` extends `IViewFor`, which extends `IActivatableView`, a marker interface with no members of its
-own. Implementing `IViewFor<T>` is what makes `ReactiveVendorDialog<TViewModel>` an `IActivatableView` too, so
-`WhenActivated` accepts it without any extra work.
-
-**3. Derive a concrete dialog.** `BookReturnDialog`, a library app's book-return confirmation dialog, derives
-from `ReactiveVendorDialog<BookReturnViewModel>` and binds the way any ReactiveUI view does.
-
-```csharp
-[System.Diagnostics.DebuggerDisplay("BookReturnDialog ViewModel = {ViewModel}")]
-public sealed class BookReturnDialog : ReactiveVendorDialog<BookReturnViewModel>
-{
-    /// <summary>Initializes a new instance of the <see cref="BookReturnDialog"/> class.</summary>
-    public BookReturnDialog() =>
-        this.WhenActivated(
-            disposables =>
-            {
-                disposables(this.OneWayBind(ViewModel, x => x.BookTitle, v => v.TitleLabel.Text));
-                disposables(this.Bind(ViewModel, x => x.IsDamaged, v => v.DamagedCheckBox.IsChecked));
-            },
-            this.WhenAnyValue(x => x.ViewModel));
-
-    /// <summary>Gets the label that shows the title of the book being returned.</summary>
-    public Label TitleLabel { get; } = new();
-
-    /// <summary>Gets the check box the librarian ticks when the book comes back damaged.</summary>
-    public CheckBox DamagedCheckBox { get; } = new();
-}
-```
-
-**4. Tell ReactiveUI how the dialog activates.** `WhenActivated` needs to know when a view turns on and off.
-ReactiveUI's MAUI package ships an `IActivationForViewFetcher` that watches a page's `Appearing` and
-`Disappearing` events, which is what makes `WhenActivated` work on `ReactiveContentPage<TViewModel>`.
-`VendorDialog` is not a platform type ReactiveUI already knows. Nothing recognizes it until you write the same
-kind of fetcher, translating `Opened` and `Closed` into the stream `WhenActivated` reads.
-
-```csharp
-public sealed class VendorDialogActivationFetcher : IActivationForViewFetcher
-{
-    /// <inheritdoc/>
-    public int GetAffinityForView(Type view) => typeof(VendorDialog).IsAssignableFrom(view) ? BindingAffinity.ExactType : 0;
-
-    /// <inheritdoc/>
-    public IObservable<bool> GetActivationForView(IActivatableView view)
-    {
-        VendorDialog dialog = (VendorDialog)view;
-        return Signal.Create<bool>(witness =>
+        /// <inheritdoc/>
+        public IObservable<bool> GetActivationForView(IActivatableView view)
         {
-            EventHandler onOpened = (_, _) => witness.OnNext(true);
-            EventHandler onClosed = (_, _) => witness.OnNext(false);
-
-            dialog.Opened += onOpened;
-            dialog.Closed += onClosed;
-
-            return new ActionDisposable(() =>
+            VendorDialog dialog = (VendorDialog)view;
+            return Signal.Create<bool>(witness =>
             {
-                dialog.Opened -= onOpened;
-                dialog.Closed -= onClosed;
+                EventHandler onOpened = (_, _) => witness.OnNext(true);
+                EventHandler onClosed = (_, _) => witness.OnNext(false);
+
+                dialog.Opened += onOpened;
+                dialog.Closed += onClosed;
+
+                return new ActionDisposable(() =>
+                {
+                    dialog.Opened -= onOpened;
+                    dialog.Closed -= onClosed;
+                });
             });
-        });
+        }
     }
-}
-```
+    ```
 
-Register it once, when the app starts, the way a platform package registers its own fetcher:
+    Register it once, when the app starts, the way a platform package registers its own fetcher:
 
-```csharp
-ExampleApp.Start(static builder => builder
-    .WithViewModule<GitHubViewModule>()
-    .WithRegistration(static resolver => resolver.RegisterConstant<IActivationForViewFetcher>(new VendorDialogActivationFetcher())));
-```
+    ```csharp
+    ExampleApp.Start(static builder => builder
+        .WithViewModule<GitHubViewModule>()
+        .WithRegistration(static resolver => resolver.RegisterConstant<IActivationForViewFetcher>(new VendorDialogActivationFetcher())));
+    ```
 
-**5. Show the dialog.** Setting `ViewModel` binds the controls straight away; `Show` and `Close` drive
-activation through the fetcher.
+5. **Show the dialog.** Setting `ViewModel` binds the controls straight away; `Show` and `Close` drive
+    activation through the fetcher.
 
-```csharp
-BookReturnViewModel viewModel = new("Clean Code");
-BookReturnDialog dialog = new() { ViewModel = viewModel };
+    ```csharp
+    BookReturnViewModel viewModel = new("Clean Code");
+    BookReturnDialog dialog = new() { ViewModel = viewModel };
 
-dialog.Show();
-Console.WriteLine(dialog.TitleLabel.Text);
+    dialog.Show();
+    Console.WriteLine(dialog.TitleLabel.Text);
 
-dialog.DamagedCheckBox.IsChecked = true;
-Console.WriteLine(viewModel.IsDamaged);
+    dialog.DamagedCheckBox.IsChecked = true;
+    Console.WriteLine(viewModel.IsDamaged);
 
-dialog.Close();
-dialog.DamagedCheckBox.IsChecked = false;
-Console.WriteLine(viewModel.IsDamaged);
-```
+    dialog.Close();
+    dialog.DamagedCheckBox.IsChecked = false;
+    Console.WriteLine(viewModel.IsDamaged);
+    ```
 
-```text
-Clean Code
-True
-True
-```
+    ```text
+    Clean Code
+    True
+    True
+    ```
+///
 
 `viewModel.IsDamaged` stays `True` after `Close`. `Close` raises `false` through `VendorDialogActivationFetcher`,
 which deactivates `WhenActivated`'s block and disposes the `Bind` subscription set up inside it. The check box

@@ -15,48 +15,50 @@ rule or date format, then add your own formatter when the service needs somethin
 
 ## Set shared date rules
 
-**1. Describe the inputs.** The sample builds a report request with one date argument and two object properties.
+/// steps
+1. **Describe the inputs.** The sample builds a report request with one date argument and two object properties.
 
-```csharp
-internal interface IFormatterApi
-{
-    [Get("/reports")]
-    Task<HttpRequestMessage> DatesAsync(DateTime day, DateFilter dates);
+    ```csharp
+    internal interface IFormatterApi
+    {
+        [Get("/reports")]
+        Task<HttpRequestMessage> DatesAsync(DateTime day, DateFilter dates);
 
-    [Get("/reports")]
-    Task<HttpRequestMessage> ActiveAsync(bool active);
-}
-```
+        [Get("/reports")]
+        Task<HttpRequestMessage> ActiveAsync(bool active);
+    }
+    ```
 
-```csharp
-internal sealed class DateFilter
-{
-    public DateTime Started { get; init; }
+    ```csharp
+    internal sealed class DateFilter
+    {
+        public DateTime Started { get; init; }
 
-    [Query(Format = "yyyy")]
-    public DateTime End { get; init; }
-}
-```
+        [Query(Format = "yyyy")]
+        public DateTime End { get; init; }
+    }
+    ```
 
-**2. Register formats on the default value formatter.** `AddFormat<DateTime>` supplies a rule for dates.
-`AddFormat<DateFilter, DateTime>` supplies a more specific rule for dates inside `DateFilter`.
-Pass that formatter through `RefitSettings` when creating the client.
+2. **Register formats on the default value formatter.** `AddFormat<DateTime>` supplies a rule for dates.
+    `AddFormat<DateFilter, DateTime>` supplies a more specific rule for dates inside `DateFilter`.
+    Pass that formatter through `RefitSettings` when creating the client.
 
-```csharp
-DefaultUrlParameterFormatter values = new();
-values.AddFormat<DateTime>("yyyy-MM");
-values.AddFormat<DateFilter, DateTime>("yyyy-MM-dd");
-RefitSettings settings = RefitSettings.ForJsonContext(SampleJsonContext.Default);
-settings.UrlParameterFormatter = values;
-IFormatterApi api = RestService.ForGenerated<IFormatterApi>(httpClient, settings);
+    ```csharp
+    DefaultUrlParameterFormatter values = new();
+    values.AddFormat<DateTime>("yyyy-MM");
+    values.AddFormat<DateFilter, DateTime>("yyyy-MM-dd");
+    RefitSettings settings = RefitSettings.ForJsonContext(SampleJsonContext.Default);
+    settings.UrlParameterFormatter = values;
+    IFormatterApi api = RestService.ForGenerated<IFormatterApi>(httpClient, settings);
 
-DateTime day = new(2026, 9, 17);
-using HttpRequestMessage dates = await api.DatesAsync(day, new() { Started = day, End = day });
-// dates.RequestUri: "/reports?day=2026-09&Started=2026-09-17&End=2026"
-```
+    DateTime day = new(2026, 9, 17);
+    using HttpRequestMessage dates = await api.DatesAsync(day, new() { Started = day, End = day });
+    // dates.RequestUri: "/reports?day=2026-09&Started=2026-09-17&End=2026"
+    ```
 
-**3. Keep an attribute for a local exception.** `End` keeps its `Query(Format = "yyyy")` rule.
-A property's explicit format wins over a container rule. A container rule wins over a general type rule.
+3. **Keep an attribute for a local exception.** `End` keeps its `Query(Format = "yyyy")` rule.
+    A property's explicit format wins over a container rule. A container rule wins over a general type rule.
+///
 
 Run the complete [formatter example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Queries/Formatters.cs)
 to check the names and values. The [query example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Queries/Queries.cs)

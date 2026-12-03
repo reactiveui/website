@@ -24,33 +24,35 @@ step.
 You have a form with a first name box and a last name box. You want a full name that updates whenever either
 box changes.
 
-**1. Make a stream for each box.**
+/// steps
+1. **Make a stream for each box.**
 
-```csharp
-var first = new Signal<string>();
-var last = new Signal<string>();
-```
+    ```csharp
+    var first = new Signal<string>();
+    var last = new Signal<string>();
+    ```
 
-**2. Combine them.** `SyncLatest` keeps the newest value from each side. Whenever either side sends a value, it
-calls your lambda with both newest values.
+2. **Combine them.** `SyncLatest` keeps the newest value from each side. Whenever either side sends a value, it
+    calls your lambda with both newest values.
 
-```csharp
-IObservable<string> fullName = first.SyncLatest(last, (f, l) => $"{f} {l}");
-```
+    ```csharp
+    IObservable<string> fullName = first.SyncLatest(last, (f, l) => $"{f} {l}");
+    ```
 
-**3. Subscribe.**
+3. **Subscribe.**
 
-```csharp
-fullName.Subscribe(name => Console.WriteLine(name));
-```
+    ```csharp
+    fullName.Subscribe(name => Console.WriteLine(name));
+    ```
 
-**4. Push values and watch.**
+4. **Push values and watch.**
 
-```csharp
-first.OnNext("Ada");         // prints nothing
-last.OnNext("Lovelace");     // prints Ada Lovelace
-first.OnNext("Augusta");     // prints Augusta Lovelace
-```
+    ```csharp
+    first.OnNext("Ada");         // prints nothing
+    last.OnNext("Lovelace");     // prints Ada Lovelace
+    first.OnNext("Augusta");     // prints Augusta Lovelace
+    ```
+///
 
 Trace it one push at a time:
 

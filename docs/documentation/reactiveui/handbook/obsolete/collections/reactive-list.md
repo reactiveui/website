@@ -4,8 +4,10 @@ Title: ReactiveList
 Order: 3
 ---
 
-> **Obsolete:** `ReactiveList` was removed in ReactiveUI 9. Use [DynamicData](../../collections.md) for reactive
-> collections.
+!!! warning "Obsolete"
+
+    `ReactiveList` was removed in ReactiveUI 9. Use [DynamicData](../../collections.md) for reactive
+    collections.
 
 `ReactiveList` was an `ObservableCollection<T>` with extra Rx-flavored notifications: streams for items added,
 removed or moved, a `Changed` stream of `NotifyCollectionChangedEventArgs`, per-item change tracking through

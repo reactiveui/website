@@ -30,7 +30,7 @@ Notice that the view model never touches the view directly. It only exposes prop
 
 Say you have a text field. You want to search a service each time the user types. Your designer wants the search to fire automatically as the user types. Your operations team wants only one search request in flight at a time. They also want no more than one request roughly every second.
 
-![Search results updating live as the user types in a search box](../../images/search-autocomplete.gif)
+![Search results updating live as the user types in a search box](../../images/search-autocomplete.gif "Search results updating live as the user types in a search box")
 
 Most code today is imperative. An imperative program runs one instruction, then the next, then the next. This is much like how a CPU works through its fetch-execute cycle. This style has shaped how programmers write code since the early 1980s.
 
@@ -44,7 +44,7 @@ ReactiveUI models the text field's input as a stream. A stream is a sequence of 
 
 Reactive programming can look strange at first. The easiest way to picture it is a spreadsheet:
 
-![A spreadsheet where cell C recalculates automatically when cell A or cell B changes](../../images/frp-excel.gif)
+![A spreadsheet where cell C recalculates automatically when cell A or cell B changes](../../images/frp-excel.gif "A spreadsheet where cell C recalculates automatically when cell A or cell B changes")
 
 - Three cells, A, B, and C.
 - C is defined as the sum of A and B.

@@ -3,7 +3,9 @@ NoTitle: true
 Order: 2
 ---
 
-> **Obsolete:** `ReactiveList` and its `CreateDerivedCollection` method were removed in ReactiveUI 9.
+!!! warning "Obsolete"
+
+    `ReactiveList` and its `CreateDerivedCollection` method were removed in ReactiveUI 9.
 
 ## CreateDerivedCollection
 

@@ -26,33 +26,33 @@ maps the old calls to the new ones. [RxAppBuilder](../handbook/rxappbuilder.md) 
 
 ## Start the app
 
-**Before**
+=== "Before"
 
-```csharp
-public partial class App : Application
-{
-    public App()
+    ```csharp
+    public partial class App : Application
     {
-        InitializeComponent();
+        public App()
+        {
+            InitializeComponent();
 
-        RxApp.MainThreadScheduler = new DispatcherScheduler(Dispatcher.CurrentDispatcher);
+            RxApp.MainThreadScheduler = new DispatcherScheduler(Dispatcher.CurrentDispatcher);
 
-        Locator.CurrentMutable.RegisterLazySingleton<IScreen>(() => new MainViewModel());
-        Locator.CurrentMutable.Register<IViewFor<MainViewModel>>(() => new MainWindow());
+            Locator.CurrentMutable.RegisterLazySingleton<IScreen>(() => new MainViewModel());
+            Locator.CurrentMutable.Register<IViewFor<MainViewModel>>(() => new MainWindow());
 
-        MainWindow = new MainWindow();
+            MainWindow = new MainWindow();
+        }
     }
-}
-```
+    ```
 
-**After**
+=== "After"
 
-A WPF app's `OnStartup` calls `WithWpf()`. It registers WPF's binding converters, points the main-thread scheduler
-at the dispatcher, and applies the task-pool scheduler. `BuildApp()` then applies it all:
+    A WPF app's `OnStartup` calls `WithWpf()`. It registers WPF's binding converters, points the main-thread scheduler
+    at the dispatcher, and applies the task-pool scheduler. `BuildApp()` then applies it all:
 
-```csharp
-_ = RxAppBuilder.CreateReactiveUIBuilder().WithWpf().BuildApp();
-```
+    ```csharp
+    _ = RxAppBuilder.CreateReactiveUIBuilder().WithWpf().BuildApp();
+    ```
 
 `CreateReactiveUIBuilder()` builds against Splat's own resolver, the one `AppLocator` reads from by default.
 MAUI, Blazor Server and Blazor WebAssembly have the same shape: `.WithMaui()`, `.WithBlazor()`, and
@@ -160,24 +160,24 @@ receives an error when an observable pipeline breaks and nothing else observes i
 
 ## Register every view in an assembly
 
-**Before**
+=== "Before"
 
-```csharp
-Locator.CurrentMutable.Register<IViewFor<MainViewModel>>(() => new MainView());
-Locator.CurrentMutable.Register<IViewFor<DetailsViewModel>>(() => new DetailsView());
-Locator.CurrentMutable.Register<IViewFor<SettingsViewModel>>(() => new SettingsView());
-```
+    ```csharp
+    Locator.CurrentMutable.Register<IViewFor<MainViewModel>>(() => new MainView());
+    Locator.CurrentMutable.Register<IViewFor<DetailsViewModel>>(() => new DetailsView());
+    Locator.CurrentMutable.Register<IViewFor<SettingsViewModel>>(() => new SettingsView());
+    ```
 
-**After**
+=== "After"
 
-`WithViewsFromAssembly` runs the same reflection scan as `RegisterViewsForViewModels`, but as part of the
-builder chain while the app starts:
+    `WithViewsFromAssembly` runs the same reflection scan as `RegisterViewsForViewModels`, but as part of the
+    builder chain while the app starts:
 
-```csharp
-ReactiveUIBuilder builder = resolver.CreateReactiveUIBuilder();
-_ = builder.WithCoreServices().BuildApp();
-_ = builder.WithViewsFromAssembly(typeof(MusicPlayerScreen).Assembly);
-```
+    ```csharp
+    ReactiveUIBuilder builder = resolver.CreateReactiveUIBuilder();
+    _ = builder.WithCoreServices().BuildApp();
+    _ = builder.WithViewsFromAssembly(typeof(MusicPlayerScreen).Assembly);
+    ```
 
 Neither call is safe to trim, because both find views by scanning types at run time. `RegisterView<TView,
 TViewModel>()` registers one view without scanning anything, and is the trim- and AOT-safe alternative. A view

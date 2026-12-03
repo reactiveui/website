@@ -19,27 +19,29 @@ New to streams, or wondering why ReactiveUI uses this library? Start with [why P
 
 ## Your first stream
 
-**1. Make a stream.** `Signal` holds the factories that build one.
+/// steps
+1. **Make a stream.** `Signal` holds the factories that build one.
 
-```csharp
-using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Signals;
+    ```csharp
+    using ReactiveUI.Primitives;
+    using ReactiveUI.Primitives.Signals;
 
-IObservable<int> numbers = Signal.FromEnumerable([1, 2, 3, 4, 5]);
-```
+    IObservable<int> numbers = Signal.FromEnumerable([1, 2, 3, 4, 5]);
+    ```
 
-**2. Shape it.** `Where` passes through the values a test accepts. `Select` runs a lambda on each value.
+2. **Shape it.** `Where` passes through the values a test accepts. `Select` runs a lambda on each value.
 
-```csharp
-IObservable<int> odds = numbers.Where(x => x % 2 == 1)
-                               .Select(x => x * 10);
-```
+    ```csharp
+    IObservable<int> odds = numbers.Where(x => x % 2 == 1)
+                                   .Select(x => x * 10);
+    ```
 
-**3. Subscribe.** Nothing runs until you do.
+3. **Subscribe.** Nothing runs until you do.
 
-```csharp
-using var subscription = odds.Subscribe(static x => Console.WriteLine(x));   // 10, 30, 50
-```
+    ```csharp
+    using var subscription = odds.Subscribe(static x => Console.WriteLine(x));   // 10, 30, 50
+    ```
+///
 
 `Subscribe` hands back an `IDisposable`. Dispose it to stop listening.
 

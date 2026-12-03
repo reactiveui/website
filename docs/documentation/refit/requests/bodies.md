@@ -15,112 +15,114 @@ when a service or a larger upload needs them.
 
 ## Send data in the body
 
-**1. Register the JSON types.** Use generated metadata so the same client can work with AOT.
-Metadata describes the JSON names and readers for a type. Refit's generated client and the JSON
-generator do separate jobs: one builds HTTP requests, and the other writes and reads JSON.
+/// steps
+1. **Register the JSON types.** Use generated metadata so the same client can work with AOT.
+    Metadata describes the JSON names and readers for a type. Refit's generated client and the JSON
+    generator do separate jobs: one builds HTTP requests, and the other writes and reads JSON.
 
-```csharp
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
-[JsonSerializable(typeof(Person))]
-[JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(Person[]))]
-[JsonSerializable(typeof(List<Person>))]
-internal sealed partial class SampleJsonContext : JsonSerializerContext;
-```
+    ```csharp
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+    [JsonSerializable(typeof(Person))]
+    [JsonSerializable(typeof(string))]
+    [JsonSerializable(typeof(Person[]))]
+    [JsonSerializable(typeof(List<Person>))]
+    internal sealed partial class SampleJsonContext : JsonSerializerContext;
+    ```
 
-Hand the context to `RestService.ForGenerated` in step 4. To build the serializer and settings yourself instead,
-see the [JSON guide](../serialization/json.md#build-the-options-yourself).
+    Hand the context to `RestService.ForGenerated` in step 4. To build the serializer and settings yourself instead,
+    see the [JSON guide](../serialization/json.md#build-the-options-yourself).
 
-**2. Describe the body format.** Put `Body` on the one parameter that supplies the body.
-The form input appears below.
+2. **Describe the body format.** Put `Body` on the one parameter that supplies the body.
+    The form input appears below.
 
-```csharp
-internal interface IBodyApi
-{
-    [Post("/body/json")]
-    Task<Person> JsonAsync([Body] Person person);
+    ```csharp
+    internal interface IBodyApi
+    {
+        [Post("/body/json")]
+        Task<Person> JsonAsync([Body] Person person);
 
-    [Post("/body/text")]
-    Task<Person> TextAsync([Body] string text);
+        [Post("/body/text")]
+        Task<Person> TextAsync([Body] string text);
 
-    [Post("/body/quoted")]
-    Task<Person> QuotedAsync([Body(BodySerializationMethod.Serialized)] string text);
+        [Post("/body/quoted")]
+        Task<Person> QuotedAsync([Body(BodySerializationMethod.Serialized)] string text);
 
-    [Post("/body/stream")]
-    Task<Person> StreamAsync([Body] Stream stream);
+        [Post("/body/stream")]
+        Task<Person> StreamAsync([Body] Stream stream);
 
-    [Post("/body/content")]
-    Task<Person> ContentAsync([Body] HttpContent content);
+        [Post("/body/content")]
+        Task<Person> ContentAsync([Body] HttpContent content);
 
-    [Post("/body/form")]
-    Task<Person> FormAsync([Body(BodySerializationMethod.UrlEncoded)] ContactForm form);
+        [Post("/body/form")]
+        Task<Person> FormAsync([Body(BodySerializationMethod.UrlEncoded)] ContactForm form);
 
-    [Post("/body/lines")]
-    Task<Person> LinesAsync([Body(BodySerializationMethod.JsonLines)] IEnumerable<Person> people);
+        [Post("/body/lines")]
+        Task<Person> LinesAsync([Body(BodySerializationMethod.JsonLines)] IEnumerable<Person> people);
 
-    [Post("/body/gzip")]
-    Task<Person> GzipAsync([Body(
-        BodySerializationMethod.Serialized,
-        true,
-        Compression = RequestCompression.GZip,
-        CompressionLevel = CompressionLevel.Fastest)] Person person);
-}
-```
+        [Post("/body/gzip")]
+        Task<Person> GzipAsync([Body(
+            BodySerializationMethod.Serialized,
+            true,
+            Compression = RequestCompression.GZip,
+            CompressionLevel = CompressionLevel.Fastest)] Person person);
+    }
+    ```
 
-**3. Describe form fields.** `AliasAs` changes a field name. `Multi` repeats the key for each item.
-`SerializeNull` sends an empty value instead of omitting a null property.
+3. **Describe form fields.** `AliasAs` changes a field name. `Multi` repeats the key for each item.
+    `SerializeNull` sends an empty value instead of omitting a null property.
 
-```csharp
-internal sealed class ContactForm
-{
-    [AliasAs("name")]
-    public string FullName { get; init; } = "Ada Lovelace";
+    ```csharp
+    internal sealed class ContactForm
+    {
+        [AliasAs("name")]
+        public string FullName { get; init; } = "Ada Lovelace";
 
-    [Query(CollectionFormat.Multi)]
-    public string[] Tags { get; init; } = ["math", "code"];
+        [Query(CollectionFormat.Multi)]
+        public string[] Tags { get; init; } = ["math", "code"];
 
-    [Query(SerializeNull = true)]
-    public string? Note { get; init; }
-}
-```
+        [Query(SerializeNull = true)]
+        public string? Note { get; init; }
+    }
+    ```
 
-**4. Send the requests.** `httpClient` is the shared HTTP client from the
-[first-request example](../index.md). The client takes the generated JSON context above.
+4. **Send the requests.** `httpClient` is the shared HTTP client from the
+    [first-request example](../index.md). The client takes the generated JSON context above.
 
-```csharp
-IBodyApi api = RestService.ForGenerated<IBodyApi>(httpClient, SampleJsonContext.Default);
-Person saved = await api.JsonAsync(new(1, "Ada"));
-await api.TextAsync("hello");
-await api.QuotedAsync("quoted");
+    ```csharp
+    IBodyApi api = RestService.ForGenerated<IBodyApi>(httpClient, SampleJsonContext.Default);
+    Person saved = await api.JsonAsync(new(1, "Ada"));
+    await api.TextAsync("hello");
+    await api.QuotedAsync("quoted");
 
-await using MemoryStream stream = new("stream text"u8.ToArray());
-await api.StreamAsync(stream);
-Console.WriteLine(stream.CanRead); // True: the caller still owns the stream.
+    await using MemoryStream stream = new("stream text"u8.ToArray());
+    await api.StreamAsync(stream);
+    Console.WriteLine(stream.CanRead); // True: the caller still owns the stream.
 
-using StringContent content = new("content text");
-await api.ContentAsync(content);
-await api.FormAsync(new());
-await api.LinesAsync([new(1, "Ada"), new(2, "Grace")]);
-await api.GzipAsync(new(1, "Ada"));
-Console.WriteLine(saved.Name); // Ada
-```
+    using StringContent content = new("content text");
+    await api.ContentAsync(content);
+    await api.FormAsync(new());
+    await api.LinesAsync([new(1, "Ada"), new(2, "Grace")]);
+    await api.GzipAsync(new(1, "Ada"));
+    Console.WriteLine(saved.Name); // Ada
+    ```
 
-The source example checks the actual bytes received by each local route.
-It also decompresses the gzip body and checks the restored JSON.
-For an `IEnumerable<T>` body, JSON Lines puts a newline between the items and none after the last one.
-An `IAsyncEnumerable<T>` upload ends every line, as [upload many records](#upload-many-records-as-json-lines) explains.
-See: the complete [body example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Bodies/Bodies.cs).
+    The source example checks the actual bytes received by each local route.
+    It also decompresses the gzip body and checks the restored JSON.
+    For an `IEnumerable<T>` body, JSON Lines puts a newline between the items and none after the last one.
+    An `IAsyncEnumerable<T>` upload ends every line, as [upload many records](#upload-many-records-as-json-lines) explains.
+    See: the complete [body example](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Bodies/Bodies.cs).
 
-To pass settings that you built yourself, hand them to the same call. `JsonOptions` holds options
-that use the context as their `TypeInfoResolver`, built as in
-[pass settings instead of a context](../index.md#pass-settings-instead-of-a-context).
-The examples below build their settings from the same options.
+    To pass settings that you built yourself, hand them to the same call. `JsonOptions` holds options
+    that use the context as their `TypeInfoResolver`, built as in
+    [pass settings instead of a context](../index.md#pass-settings-instead-of-a-context).
+    The examples below build their settings from the same options.
 
-```csharp
-RefitSettings settings = new(new SystemTextJsonContentSerializer(JsonOptions));
-IBodyApi withSettings = RestService.ForGenerated<IBodyApi>(httpClient, settings);
-Person savedWithSettings = await withSettings.JsonAsync(new(1, "Ada"));
-```
+    ```csharp
+    RefitSettings settings = new(new SystemTextJsonContentSerializer(JsonOptions));
+    IBodyApi withSettings = RestService.ForGenerated<IBodyApi>(httpClient, settings);
+    Person savedWithSettings = await withSettings.JsonAsync(new(1, "Ada"));
+    ```
+///
 
 ## Write the body with explicit metadata
 
@@ -172,49 +174,51 @@ a list of all of them.
 **JSON Lines** fits this job. Each record is one JSON object on its own line, so the server can read and
 handle one record at a time.
 
-**1. Declare the method.** Mark the body with `[Body(BodySerializationMethod.JsonLines)]`, the same attribute
-as any JSON Lines body. Make the parameter an `IAsyncEnumerable<T>`, and add a `CancellationToken`.
-This interface is in [`IJsonLinesUploadApi.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Bodies/IJsonLinesUploadApi.cs).
+/// steps
+1. **Declare the method.** Mark the body with `[Body(BodySerializationMethod.JsonLines)]`, the same attribute
+    as any JSON Lines body. Make the parameter an `IAsyncEnumerable<T>`, and add a `CancellationToken`.
+    This interface is in [`IJsonLinesUploadApi.cs`](https://github.com/reactiveui/refit/blob/main/src/examples/Documentation/Bodies/IJsonLinesUploadApi.cs).
 
-```csharp
-[Post("/imports/records")]
-Task ImportRecordsAsync(
-    [Body(BodySerializationMethod.JsonLines)] IAsyncEnumerable<ImportRecord> records,
-    CancellationToken cancellationToken);
-```
+    ```csharp
+    [Post("/imports/records")]
+    Task ImportRecordsAsync(
+        [Body(BodySerializationMethod.JsonLines)] IAsyncEnumerable<ImportRecord> records,
+        CancellationToken cancellationToken);
+    ```
 
-**2. Write a producer.** An async iterator method makes a good producer: it hands over each record with
-`yield return` as soon as the record is ready. A real producer reads rows from a database or a file.
-This one makes up two records. Mark its `CancellationToken` parameter with `[EnumeratorCancellation]`,
-so that cancelling the upload also stops the producer.
+2. **Write a producer.** An async iterator method makes a good producer: it hands over each record with
+    `yield return` as soon as the record is ready. A real producer reads rows from a database or a file.
+    This one makes up two records. Mark its `CancellationToken` parameter with `[EnumeratorCancellation]`,
+    so that cancelling the upload also stops the producer.
 
-```csharp
-private static async IAsyncEnumerable<ImportRecord> ProduceRecordsAsync(
-    [EnumeratorCancellation] CancellationToken cancellationToken = default)
-{
-    for (int id = 1; id <= 2; id++)
+    ```csharp
+    private static async IAsyncEnumerable<ImportRecord> ProduceRecordsAsync(
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        await Task.Delay(10, cancellationToken); // Pretend the next row takes a moment to read.
-        yield return new ImportRecord(id, $"SKU-{id}", id * 10);
+        for (int id = 1; id <= 2; id++)
+        {
+            await Task.Delay(10, cancellationToken); // Pretend the next row takes a moment to read.
+            yield return new ImportRecord(id, $"SKU-{id}", id * 10);
+        }
     }
-}
-```
+    ```
 
-**3. Send the records.** Pass the producer to the method. `api` is a generated `IJsonLinesUploadApi`.
+3. **Send the records.** Pass the producer to the method. `api` is a generated `IJsonLinesUploadApi`.
 
-```csharp
-using CancellationTokenSource cancellation = new(TimeSpan.FromSeconds(30));
+    ```csharp
+    using CancellationTokenSource cancellation = new(TimeSpan.FromSeconds(30));
 
-// Refit writes each record as the producer yields it. Nothing is collected into a list first.
-await api.ImportRecordsAsync(ProduceRecordsAsync(), cancellation.Token);
-```
+    // Refit writes each record as the producer yields it. Nothing is collected into a list first.
+    await api.ImportRecordsAsync(ProduceRecordsAsync(), cancellation.Token);
+    ```
 
-The server receives one line per record:
+    The server receives one line per record:
 
-```text
-{"id":1,"sku":"SKU-1","quantity":10}
-{"id":2,"sku":"SKU-2","quantity":20}
-```
+    ```text
+    {"id":1,"sku":"SKU-1","quantity":10}
+    {"id":2,"sku":"SKU-2","quantity":20}
+    ```
+///
 
 ### How an async upload behaves
 

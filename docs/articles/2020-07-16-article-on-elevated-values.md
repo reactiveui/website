@@ -14,7 +14,7 @@ You know what you don't get when you work with Enumerables and Observables?
   
 This.  
   
-<img src ="https://i.stack.imgur.com/zD45E.png" align="center" alt="img"/>  
+![Visual Studio stopped on a NullReferenceException: object reference not set to an instance of an object](https://i.stack.imgur.com/zD45E.png "Visual Studio stopped on a NullReferenceException: object reference not set to an instance of an object")
   
 
 I hate NullReferenceExceptions.  There's a very simple reason why you don't get them, of course, and that's because both IEnumerable and IObservable are a sort of a collection, and a collection is special in LINQ and Functional Programming terms because of how you _apply_ functions to it.  Let's take a simple `predicate` lambda, for example.  

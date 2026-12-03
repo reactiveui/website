@@ -19,23 +19,25 @@ can both use `Announcement` without one hearing the other's messages.
 
 ## Create a bus, listen, and send
 
-**1. Create a `MessageBus`.** Each instance keeps its own messages, separate from every other bus.
+/// steps
+1. **Create a `MessageBus`.** Each instance keeps its own messages, separate from every other bus.
 
-**2. Listen for a message type.** `Listen<Announcement>()` returns a stream of every `Announcement` sent on this
-bus from now on. Subscribing runs the lambda for each one.
+2. **Listen for a message type.** `Listen<Announcement>()` returns a stream of every `Announcement` sent on this
+    bus from now on. Subscribing runs the lambda for each one.
 
-**3. Send a message.** `SendMessage` delivers it to every current subscriber of that type.
+3. **Send a message.** `SendMessage` delivers it to every current subscriber of that type.
 
-```csharp
-MessageBus office = new MessageBus();
-using IDisposable subscription = office.Listen<Announcement>().Subscribe(static announcement => Console.WriteLine(announcement.Text));
+    ```csharp
+    MessageBus office = new MessageBus();
+    using IDisposable subscription = office.Listen<Announcement>().Subscribe(static announcement => Console.WriteLine(announcement.Text));
 
-office.SendMessage(new Announcement("Sports day starts at 9am"));
-```
+    office.SendMessage(new Announcement("Sports day starts at 9am"));
+    ```
 
-```text
-Sports day starts at 9am
-```
+    ```text
+    Sports day starts at 9am
+    ```
+///
 
 `Listen<T>()` never delivers a message sent before you subscribed; a subscriber sees only what happens next.
 [Replay the latest message for a listener that joins late](#replay-the-latest-message-for-a-listener-that-joins-late)

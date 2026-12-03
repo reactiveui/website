@@ -25,78 +25,80 @@ Every call takes its property paths as lambdas written inline, so the generator 
 
 `BindOneWay` copies a property of a source object to a property of a target object. The value arrives when you create the binding and again after each change. The examples use an issue board: `IssueBoardViewModel` lists issues and holds the selected one, and `IssueBoardView` holds the controls.
 
-**1. Name the two properties.** The first lambda names the source property and the second names the target property. A lambda can be a **property path**, a chain of properties ([Observing](observing.md#follow-a-path-of-properties) covers paths). This path passes through `SelectedIssue`, which is `null` until the user picks an issue. The binding follows each link. While a link is `null` the label's `Text` stays `null`, and when `SelectedIssue` changes the binding moves to the new issue. `OpenIssueBoardAsync` loads the view model from the in-memory GitHub server.
+/// steps
+1. **Name the two properties.** The first lambda names the source property and the second names the target property. A lambda can be a **property path**, a chain of properties ([Observing](observing.md#follow-a-path-of-properties) covers paths). This path passes through `SelectedIssue`, which is `null` until the user picks an issue. The binding follows each link. While a link is `null` the label's `Text` stays `null`, and when `SelectedIssue` changes the binding moves to the new issue. `OpenIssueBoardAsync` loads the view model from the in-memory GitHub server.
 
-```csharp
-IssueBoardViewModel board = await OpenIssueBoardAsync();
-IssueBoardView view = new();
+    ```csharp
+    IssueBoardViewModel board = await OpenIssueBoardAsync();
+    IssueBoardView view = new();
 
-using (board.BindOneWay(view, x => x.SelectedIssue!.Title, v => v.IssueTitleLabel.Text))
-{
-    // The path passes through SelectedIssue, which is null until the user picks an issue.
-    Console.WriteLine(view.IssueTitleLabel.Text ?? NothingSelectedText);
+    using (board.BindOneWay(view, x => x.SelectedIssue!.Title, v => v.IssueTitleLabel.Text))
+    {
+        // The path passes through SelectedIssue, which is null until the user picks an issue.
+        Console.WriteLine(view.IssueTitleLabel.Text ?? NothingSelectedText);
 
-    board.SelectedIssue = board.Issues[CheckoutIssueIndex];
-    Console.WriteLine(view.IssueTitleLabel.Text);
+        board.SelectedIssue = board.Issues[CheckoutIssueIndex];
+        Console.WriteLine(view.IssueTitleLabel.Text);
 
-    board.SelectedIssue = board.Issues[0];
-    Console.WriteLine(view.IssueTitleLabel.Text);
-}
-```
+        board.SelectedIssue = board.Issues[0];
+        Console.WriteLine(view.IssueTitleLabel.Text);
+    }
+    ```
 
-```text
-nothing selected
-Checkout button unresponsive on Safari
-Add gift-card support
-```
+    ```text
+    nothing selected
+    Checkout button unresponsive on Safari
+    Add gift-card support
+    ```
 
-**2. Convert when the types differ.** The plain overload needs the same type on both sides. When the types differ, pass a conversion function after the two lambdas. To show an enum in a `string` label, the function turns each state into text. Mark a function `static` when it uses nothing from the method around it.
+2. **Convert when the types differ.** The plain overload needs the same type on both sides. When the types differ, pass a conversion function after the two lambdas. To show an enum in a `string` label, the function turns each state into text. Mark a function `static` when it uses nothing from the method around it.
 
-```csharp
-IssueBoardViewModel board = await OpenIssueBoardAsync();
-IssueBoardView view = new();
+    ```csharp
+    IssueBoardViewModel board = await OpenIssueBoardAsync();
+    IssueBoardView view = new();
 
-using (board.BindOneWay(view, x => x.SelectedIssue!.State, v => v.StateLabel.Text, static state => state == IssueState.Open ? OpenText : ClosedText))
-{
-    board.SelectedIssue = board.Issues[CheckoutIssueIndex];
-    Console.WriteLine(view.StateLabel.Text);
+    using (board.BindOneWay(view, x => x.SelectedIssue!.State, v => v.StateLabel.Text, static state => state == IssueState.Open ? OpenText : ClosedText))
+    {
+        board.SelectedIssue = board.Issues[CheckoutIssueIndex];
+        Console.WriteLine(view.StateLabel.Text);
 
-    board.SelectedIssue.State = IssueState.Closed;
-    Console.WriteLine(view.StateLabel.Text);
-}
-```
+        board.SelectedIssue.State = IssueState.Closed;
+        Console.WriteLine(view.StateLabel.Text);
+    }
+    ```
 
-```text
-Open
-Closed
-```
+    ```text
+    Open
+    Closed
+    ```
 
-**3. Stop the binding.** `BindOneWay` returns an `IDisposable`. Dispose it when the view goes away. After that the label keeps the last text it was given. Dispose every binding you create: a live binding holds both objects in memory.
+3. **Stop the binding.** `BindOneWay` returns an `IDisposable`. Dispose it when the view goes away. After that the label keeps the last text it was given. Dispose every binding you create: a live binding holds both objects in memory.
 
-```csharp
-TodoListViewModel list = await OpenTodoListAsync();
-TodoView view = new();
+    ```csharp
+    TodoListViewModel list = await OpenTodoListAsync();
+    TodoView view = new();
 
-using (list.BindOneWay(view, x => x.RemainingCount, v => v.RemainingLabel.Text, static count => count.ToString(CultureInfo.InvariantCulture)))
-{
-    Console.WriteLine(view.RemainingLabel.Text);
+    using (list.BindOneWay(view, x => x.RemainingCount, v => v.RemainingLabel.Text, static count => count.ToString(CultureInfo.InvariantCulture)))
+    {
+        Console.WriteLine(view.RemainingLabel.Text);
 
-    list.SelectedItem = list.Items[0];
+        list.SelectedItem = list.Items[0];
+        await list.CompleteAsync();
+        Console.WriteLine(view.RemainingLabel.Text);
+    }
+
+    // Disposing the binding disconnects it: the label keeps the last text it was given.
+    list.SelectedItem = list.Items[CheckoutIssueIndex];
     await list.CompleteAsync();
     Console.WriteLine(view.RemainingLabel.Text);
-}
+    ```
 
-// Disposing the binding disconnects it: the label keeps the last text it was given.
-list.SelectedItem = list.Items[CheckoutIssueIndex];
-await list.CompleteAsync();
-Console.WriteLine(view.RemainingLabel.Text);
-```
-
-```text
-3
-2
-2
-```
+    ```text
+    3
+    2
+    2
+    ```
+///
 
 ## Bind from the view
 

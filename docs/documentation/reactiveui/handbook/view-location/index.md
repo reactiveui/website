@@ -36,30 +36,32 @@ The locator matches on the view model's type and, optionally, a contract, and it
 
 ## Ask the locator for a view
 
-**1. Get the locator the app registered.** `ViewLocator.GetCurrent()` returns the `IViewLocator` an app's
-builder set up. Call it once you know the app has finished starting.
+/// steps
+1. **Get the locator the app registered.** `ViewLocator.GetCurrent()` returns the `IViewLocator` an app's
+    builder set up. Call it once you know the app has finished starting.
 
-**2. Resolve the view.** `ResolveView` takes the view model and returns its view, with `ViewModel` already set
-to the object you passed.
+2. **Resolve the view.** `ResolveView` takes the view model and returns its view, with `ViewModel` already set
+    to the object you passed.
 
-```csharp
-using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
+    ```csharp
+    using TodoListViewModel viewModel = new(InMemoryTodoStore.CreateSeeded());
 
-IViewFor? view = ViewLocator.GetCurrent().ResolveView(viewModel);
+    IViewFor? view = ViewLocator.GetCurrent().ResolveView(viewModel);
 
-Console.WriteLine(view?.GetType().Name);
-Console.WriteLine(ReferenceEquals(view?.ViewModel, viewModel));
-```
+    Console.WriteLine(view?.GetType().Name);
+    Console.WriteLine(ReferenceEquals(view?.ViewModel, viewModel));
+    ```
 
-```text
-TodoListView
-True
-```
+    ```text
+    TodoListView
+    True
+    ```
 
-**3. Read the result.** The example registered no mapping for `TodoListViewModel`. `ReactiveUI.Binding`'s
-source generator found `TodoListView` while the project built and added it to the lookup, so the call above
-needed no setup. `ResolveView` returns `null` when nothing matches; a router checks for that before it shows a
-screen.
+3. **Read the result.** The example registered no mapping for `TodoListViewModel`. `ReactiveUI.Binding`'s
+    source generator found `TodoListView` while the project built and added it to the lookup, so the call above
+    needed no setup. `ResolveView` returns `null` when nothing matches; a router checks for that before it shows a
+    screen.
+///
 
 `ResolveView` has a generic overload, `ResolveView<TViewModel>(viewModel, contract)`, that reads the view
 model's type at compile time, and it also has `ResolveView(object?, contract)` for a navigation stack that

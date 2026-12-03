@@ -13,13 +13,14 @@ using NuStreamDocs.Blog;
 using NuStreamDocs.Building;
 using NuStreamDocs.CSharpApiGenerator;
 using NuStreamDocs.Common;
+using NuStreamDocs.Components;
 using NuStreamDocs.Emoji;
+using NuStreamDocs.ExternalLinks;
 using NuStreamDocs.Feed;
+using NuStreamDocs.Feedback;
 using NuStreamDocs.GitInfo;
 using NuStreamDocs.Glossary;
 using NuStreamDocs.Highlight;
-using NuStreamDocs.Icons.FontAwesome;
-using NuStreamDocs.Icons.Material;
 using NuStreamDocs.Icons.MaterialDesign;
 using NuStreamDocs.Images;
 using NuStreamDocs.Keys;
@@ -31,6 +32,7 @@ using NuStreamDocs.MagicLink;
 using NuStreamDocs.MarkdownExtensions;
 using NuStreamDocs.Mermaid;
 using NuStreamDocs.Nav;
+using NuStreamDocs.Optimize;
 using NuStreamDocs.Search.Pagefind;
 using NuStreamDocs.Serve;
 using NuStreamDocs.Sitemap;
@@ -38,9 +40,11 @@ using NuStreamDocs.SmartSymbols;
 using NuStreamDocs.Snippets;
 using NuStreamDocs.Social;
 using NuStreamDocs.SuperFences;
+using NuStreamDocs.TableSort;
 using NuStreamDocs.Tags;
 using NuStreamDocs.Theme.Material3;
 using NuStreamDocs.Toc;
+using NuStreamDocs.Videos;
 using NuStreamDocs.Xrefs;
 
 namespace ReactiveUI.Web;
@@ -238,18 +242,23 @@ internal static class Program
                     .WithSectionScopedFooter(true),
                 new MdiIconResolver());
 
-        return ConfigureContent(builder, strict);
+        return ConfigureBlogs(ConfigureContent(builder, strict));
     }
 
-    /// <summary>Configures content plugins, validation, and feeds.</summary>
+    /// <summary>Configures content plugins and validation.</summary>
     /// <param name="builder">The builder to configure.</param>
     /// <param name="strict">Whether broken internal links produce errors.</param>
     /// <returns>The configured builder.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static DocBuilder ConfigureContent(DocBuilder builder, bool strict) =>
-        builder.UseFontAwesome()
-            .UseMaterialIcons()
-            .UseNav(static opts => (opts with { Tabs = true, Prune = true }).AddExcludes((GlobPattern)"404.md"))
+        ConfigureSite(ConfigureMarkdown(ConfigureRendering(builder)), strict);
+
+    /// <summary>Configures navigation, rendering and content-enrichment plugins.</summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <returns>The configured builder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static DocBuilder ConfigureRendering(DocBuilder builder) =>
+        builder.UseNav(static opts => (opts with { Tabs = true, Prune = true }).AddExcludes((GlobPattern)"404.md"))
             .UseAutorefs()
             .UseXrefs()
             .UseToc()
@@ -272,15 +281,48 @@ internal static class Program
             .UseEmoji()
             .UseLightbox()
             .UseImages()
+            .UseVideos()
+            .UseComponents()
+            .UseFeedback(FeedbackOptions.Default with
+            {
+                NotHelpfulLinkTemplate = [.. "https://github.com/reactiveui/website/issues/new?title=Docs%20feedback%3A%20{title}&body={url}"u8],
+            })
             .UseGlossary()
             .UseKeys()
             .UseSmartSymbols()
             .UseSnippets()
             .UseTags()
-            .UseMagicLink(new MagicLinkOptions { DefaultRepo = "reactiveui/ReactiveUI"u8.ToArray(), ExpandUserMentions = true, })
-            .UseCommonMarkdownExtensions()
+            .UseMagicLink(new MagicLinkOptions { DefaultRepo = "reactiveui/ReactiveUI"u8.ToArray(), ExpandUserMentions = true, });
+
+    /// <summary>Registers the Markdown extensions, with linked tabs so a Before or After choice carries across a page, and link and table handling.</summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <returns>The configured builder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static DocBuilder ConfigureMarkdown(DocBuilder builder) =>
+        builder.UseAdmonitions()
+            .UseDetails()
+            .UseTabs(static options => options with { LinkTabs = true })
+            .UseCheckLists()
+            .UseMark()
+            .UseCaretTilde()
+            .UseCriticMarkup()
+            .UseMarkdownInHtml()
+            .UseDefinitionLists()
+            .UseFootnotes()
+            .UseTables()
+            .UseAttrList()
+            .UseAbbreviations()
             .UseMarkdownLinks()
-            .UsePagefindSearch(static opts =>
+            .UseExternalLinks()
+            .UseTableSort();
+
+    /// <summary>Configures search, site-wide outputs and validation.</summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <param name="strict">Whether broken internal links produce errors.</param>
+    /// <returns>The configured builder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static DocBuilder ConfigureSite(DocBuilder builder, bool strict) =>
+        builder.UsePagefindSearch(static opts =>
 
                 // API search fragments would exceed Cloudflare Pages' 20,000-file deployment limit.
                 opts.WithSectionPriorities("documentation/:80,articles/:40,Announcements/:40,api/:-200"u8)
@@ -297,8 +339,15 @@ internal static class Program
                 .WithSiteSummary(LlmsSiteSummary)
                 .WithEmitFullText(false)
                 .WithEmitHeadLink(false))
-            .UseLinkValidator(LinkValidatorOptions.Default with { StrictInternal = strict }, _logging.For<LinkValidatorPlugin>())
-            .UseWyamBlog(new((PathSegment)AnnouncementsFolder, "Announcements"u8.ToArray()))
+            .UseHtmlMinify()
+            .UseLinkValidator(LinkValidatorOptions.Default with { StrictInternal = strict }, _logging.For<LinkValidatorPlugin>());
+
+    /// <summary>Configures the announcement and article blogs and their feeds.</summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <returns>The configured builder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static DocBuilder ConfigureBlogs(DocBuilder builder) =>
+        builder.UseWyamBlog(new((PathSegment)AnnouncementsFolder, "Announcements"u8.ToArray()))
             .UseWyamBlog(new((PathSegment)"articles", "Articles"u8.ToArray()))
             .UseFeed(new(
                 [.. SiteUrl],

@@ -45,7 +45,9 @@ Sextant follows ReactiveUI platform minimums:
 - **.NET MAUI**: .NET 8.0+
 - **Avalonia**: .NET 8.0+
 
-> **Migration Note**: Coming from a legacy Xamarin.Forms codebase? See the [Xamarin to MAUI Migration Guide](reactiveui/upgrading/xamarin-to-maui.md).
+!!! note "Migration note"
+
+    Coming from a legacy Xamarin.Forms codebase? See the [Xamarin to MAUI Migration Guide](reactiveui/upgrading/xamarin-to-maui.md).
 
 ## Getting Started
 

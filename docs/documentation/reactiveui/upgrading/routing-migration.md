@@ -50,38 +50,38 @@ An app that references DynamicData itself still gets System.Reactive, and the cl
 
 ## Watch the stack instead of decoding change sets
 
-**Before**
+=== "Before"
 
-```csharp
-using IDisposable subscription = shell.Router.NavigationChanges.Subscribe(static changeSet =>
-{
-    foreach (ReactiveChange<IRoutableViewModel> change in changeSet)
+    ```csharp
+    using IDisposable subscription = shell.Router.NavigationChanges.Subscribe(static changeSet =>
     {
-        Console.WriteLine($"{change.Reason}: {change.Current.UrlPathSegment}");
-    }
-});
-```
+        foreach (ReactiveChange<IRoutableViewModel> change in changeSet)
+        {
+            Console.WriteLine($"{change.Reason}: {change.Current.UrlPathSegment}");
+        }
+    });
+    ```
 
-**After**
+=== "After"
 
-Most code wanted the stack itself. `NavigationStackChanged` hands you a read-only copy of it after each change, oldest
-page first:
+    Most code wanted the stack itself. `NavigationStackChanged` hands you a read-only copy of it after each change, oldest
+    page first:
 
-```csharp
-AppShell shell = new();
-using IDisposable subscription = shell.Router.NavigationStackChanged
-    .Subscribe(static stack => Console.WriteLine(string.Join(" > ", stack.Select(static page => page.UrlPathSegment))));
+    ```csharp
+    AppShell shell = new();
+    using IDisposable subscription = shell.Router.NavigationStackChanged
+        .Subscribe(static stack => Console.WriteLine(string.Join(" > ", stack.Select(static page => page.UrlPathSegment))));
 
-TodoListPage list = await OpenListAsync(shell);
-_ = await list.Open.Execute(list.Items[0]);
-_ = await shell.Router.NavigateBack.Execute();
-```
+    TodoListPage list = await OpenListAsync(shell);
+    _ = await list.Open.Execute(list.Items[0]);
+    _ = await shell.Router.NavigateBack.Execute();
+    ```
 
-```text
-todos
-todos > todos/1
-todos
-```
+    ```text
+    todos
+    todos > todos/1
+    todos
+    ```
 
 Code that really needs each add and remove calls `ToReactiveChangeSet()` on `NavigationStack`. `NavigationStack` is an
 `ObservableCollection<IRoutableViewModel>`, and `NavigationChanges` was built the same way:
@@ -105,179 +105,179 @@ Remove at 1: todos/1
 
 ## Animate a push or a pop
 
-**Before**
+=== "Before"
 
-```csharp
-using IDisposable subscription = shell.Router.NavigationChanges.Subscribe(changeSet =>
-{
-    foreach (ReactiveChange<IRoutableViewModel> change in changeSet)
+    ```csharp
+    using IDisposable subscription = shell.Router.NavigationChanges.Subscribe(changeSet =>
     {
-        if (change.Reason == ReactiveChangeReason.Add)
+        foreach (ReactiveChange<IRoutableViewModel> change in changeSet)
         {
-            SlideIn(change.Current);
+            if (change.Reason == ReactiveChangeReason.Add)
+            {
+                SlideIn(change.Current);
+            }
+            else if (change.Reason == ReactiveChangeReason.Remove)
+            {
+                SlideOut(change.Current);
+            }
         }
-        else if (change.Reason == ReactiveChangeReason.Remove)
-        {
-            SlideOut(change.Current);
-        }
-    }
-});
-```
+    });
+    ```
 
-**After**
+=== "After"
 
-Compare the size of each copy of the stack with the one before it. A bigger stack is a push, a smaller one is a pop,
-and `NavigateAndReset` shows up as an empty stack followed by a push:
+    Compare the size of each copy of the stack with the one before it. A bigger stack is a push, a smaller one is a pop,
+    and `NavigateAndReset` shows up as an empty stack followed by a push:
 
-```csharp
-AppShell shell = new();
-int previousCount = shell.Router.NavigationStack.Count;
-using IDisposable subscription = shell.Router.NavigationStackChanged.Subscribe(stack =>
-{
-    string change = stack.Count switch
+    ```csharp
+    AppShell shell = new();
+    int previousCount = shell.Router.NavigationStack.Count;
+    using IDisposable subscription = shell.Router.NavigationStackChanged.Subscribe(stack =>
     {
-        0 => "Cleared",
-        int count when count > previousCount => $"Slide in {stack[^1].UrlPathSegment}",
-        _ => $"Slide back to {stack[^1].UrlPathSegment}",
-    };
+        string change = stack.Count switch
+        {
+            0 => "Cleared",
+            int count when count > previousCount => $"Slide in {stack[^1].UrlPathSegment}",
+            _ => $"Slide back to {stack[^1].UrlPathSegment}",
+        };
 
-    previousCount = stack.Count;
-    Console.WriteLine(change);
-});
-```
+        previousCount = stack.Count;
+        Console.WriteLine(change);
+    });
+    ```
 
-```text
-Slide in todos
-Slide in todos/1
-Slide back to todos
-Cleared
-Slide in todos
-```
+    ```text
+    Slide in todos
+    Slide in todos/1
+    Slide back to todos
+    Cleared
+    Slide in todos
+    ```
 
 ## Enable a back button
 
-**Before**
+=== "Before"
 
-```csharp
-IObservable<bool> canGoBack = router.NavigationChanges
-    .WhenCountChanged()
-    .Select(_ => router.NavigationStack.Count > 1);
-```
+    ```csharp
+    IObservable<bool> canGoBack = router.NavigationChanges
+        .WhenCountChanged()
+        .Select(_ => router.NavigationStack.Count > 1);
+    ```
 
-**After**
+=== "After"
 
-`CanNavigateBack` delivers the answer when you subscribe, then again only when it changes. It is the same stream
-`NavigateBack` uses for its `CanExecute`:
+    `CanNavigateBack` delivers the answer when you subscribe, then again only when it changes. It is the same stream
+    `NavigateBack` uses for its `CanExecute`:
 
-```csharp
-AppShell shell = new();
-using IDisposable subscription = shell.Router.CanNavigateBack.Subscribe(Console.WriteLine);
+    ```csharp
+    AppShell shell = new();
+    using IDisposable subscription = shell.Router.CanNavigateBack.Subscribe(Console.WriteLine);
 
-TodoListPage list = await OpenListAsync(shell);
-_ = await list.Open.Execute(list.Items[0]);
-_ = await shell.Router.NavigateBack.Execute();
-_ = await list.Open.Execute(list.Items[1]);
-```
+    TodoListPage list = await OpenListAsync(shell);
+    _ = await list.Open.Execute(list.Items[0]);
+    _ = await shell.Router.NavigateBack.Execute();
+    _ = await list.Open.Execute(list.Items[1]);
+    ```
 
-```text
-False
-True
-False
-True
-```
+    ```text
+    False
+    True
+    False
+    True
+    ```
 
 ## Handle a null current page
 
 `CurrentViewModel` always delivered `null` while the stack was empty. Its type now says so. With nullable reference
 types turned on, the compiler warns (CS8604) where your code passes the value on without a check.
 
-**Before**
+=== "Before"
 
-```csharp
-using IDisposable host = shell.Router.CurrentViewModel
-    .Select(page => locator.ResolveView<object>(page, null))
-    .Subscribe(view => Show(view));
-```
+    ```csharp
+    using IDisposable host = shell.Router.CurrentViewModel
+        .Select(page => locator.ResolveView<object>(page, null))
+        .Subscribe(view => Show(view));
+    ```
 
-**After**
+=== "After"
 
-```csharp
-AppShell shell = new();
-IViewLocator locator = ViewLocator.GetCurrent();
-using IDisposable host = shell.Router.CurrentViewModel
-    .Select(page => page is null ? null : locator.ResolveView<object>(page, null))
-    .Subscribe(static view => Console.WriteLine(view?.GetType().Name ?? "(default content)"));
-```
+    ```csharp
+    AppShell shell = new();
+    IViewLocator locator = ViewLocator.GetCurrent();
+    using IDisposable host = shell.Router.CurrentViewModel
+        .Select(page => page is null ? null : locator.ResolveView<object>(page, null))
+        .Subscribe(static view => Console.WriteLine(view?.GetType().Name ?? "(default content)"));
+    ```
 
-```text
-(default content)
-TodoListPageView
-TodoDetailPageView
-TodoListPageView
-```
+    ```text
+    (default content)
+    TodoListPageView
+    TodoDetailPageView
+    TodoListPageView
+    ```
 
 ## Filter change sets by count
 
-**Before**
+=== "Before"
 
-```csharp
-using IDisposable subscription = router.NavigationChanged()
-    .CountChanged()
-    .SubscribePrimitives(batch => Console.WriteLine(batch.HasCountChanged()));
-```
+    ```csharp
+    using IDisposable subscription = router.NavigationChanged()
+        .CountChanged()
+        .SubscribePrimitives(batch => Console.WriteLine(batch.HasCountChanged()));
+    ```
 
-**After**
+=== "After"
 
-For the navigation stack, `NavigationStackChanged` already delivers once per change, and each copy carries its
-`Count`. For any other collection, `WhenCountChanged()` on `ToReactiveChangeSet()` passes on only the batches that add
-or remove an item, and `CountHasChanged()` asks one batch the same question:
+    For the navigation stack, `NavigationStackChanged` already delivers once per change, and each copy carries its
+    `Count`. For any other collection, `WhenCountChanged()` on `ToReactiveChangeSet()` passes on only the batches that add
+    or remove an item, and `CountHasChanged()` asks one batch the same question:
 
-```csharp
-ObservableCollection<Product> inventory = [new Product("Kettle", 4)];
-List<IReactiveChangeSet<Product>> countChangingBatches = [];
-using IDisposable subscription = inventory.ToReactiveChangeSet().WhenCountChanged().Subscribe(countChangingBatches.Add);
-```
+    ```csharp
+    ObservableCollection<Product> inventory = [new Product("Kettle", 4)];
+    List<IReactiveChangeSet<Product>> countChangingBatches = [];
+    using IDisposable subscription = inventory.ToReactiveChangeSet().WhenCountChanged().Subscribe(countChangingBatches.Add);
+    ```
 
-```csharp
-foreach (IReactiveChangeSet<Product> batch in allBatches)
-{
-    Console.WriteLine(batch.CountHasChanged());
-}
-```
+    ```csharp
+    foreach (IReactiveChangeSet<Product> batch in allBatches)
+    {
+        Console.WriteLine(batch.CountHasChanged());
+    }
+    ```
 
 [Collections](../handbook/collections.md#watch-for-a-count-change) covers both.
 
 ## Act on every page in the stack
 
-**Before**
+=== "Before"
 
-```csharp
-using IDisposable subscription = router.NavigationChanged().ActOnEveryObject(
-    page => log.Add($"enter {page.UrlPathSegment}"),
-    page => log.Add($"leave {page.UrlPathSegment}"));
-```
+    ```csharp
+    using IDisposable subscription = router.NavigationChanged().ActOnEveryObject(
+        page => log.Add($"enter {page.UrlPathSegment}"),
+        page => log.Add($"leave {page.UrlPathSegment}"));
+    ```
 
-**After**
+=== "After"
 
-Call `ActOnEveryObject` on `NavigationStack` itself:
+    Call `ActOnEveryObject` on `NavigationStack` itself:
 
-```csharp
-AppShell shell = new();
-using IDisposable subscription = shell.Router.NavigationStack.ActOnEveryObject(
-    static page => Console.WriteLine($"enter {page.UrlPathSegment}"),
-    static page => Console.WriteLine($"leave {page.UrlPathSegment}"));
+    ```csharp
+    AppShell shell = new();
+    using IDisposable subscription = shell.Router.NavigationStack.ActOnEveryObject(
+        static page => Console.WriteLine($"enter {page.UrlPathSegment}"),
+        static page => Console.WriteLine($"leave {page.UrlPathSegment}"));
 
-TodoListPage list = await OpenListAsync(shell);
-_ = await list.Open.Execute(list.Items[0]);
-_ = await shell.Router.NavigateBack.Execute();
-```
+    TodoListPage list = await OpenListAsync(shell);
+    _ = await list.Open.Execute(list.Items[0]);
+    _ = await shell.Router.NavigateBack.Execute();
+    ```
 
-```text
-enter todos
-enter todos/1
-leave todos/1
-leave todos
-```
+    ```text
+    enter todos
+    enter todos/1
+    leave todos/1
+    leave todos
+    ```
 
 The collection overload calls the leave method for every page still on the stack when you dispose the subscription.
 That is the last line above. The DynamicData overload did not do that. If you want the old behaviour, call
