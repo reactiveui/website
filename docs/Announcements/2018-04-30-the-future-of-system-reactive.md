@@ -15,7 +15,9 @@ One of the most frustrating aspects of the backstory of System.Reactive on .NET 
 
 It has always perplexed the reactive community as to why System.Reactive hasn't been invested into when [the financial sector](https://channel9.msdn.com/Events/TechEd/Australia/Tech-Ed-Australia-2011/ARC-MID206) is [built](https://github.com/AdaptiveConsulting/ReactiveTrader) upon [this technology](https://github.com/RolandPheasant/DynamicData). They use ReactiveUI + System.Reactive to [build their desktop applications](https://github.com/RolandPheasant/TailBlazer). Customers use System.Reactive as their [backbone for their event processing backends](https://medium.com/netflix-techblog/reactive-programming-at-netflix-b944d49874d2). Investing in Rx/Ix is an easy way and fast way to light up even more Azure consumption. 
 
-<pre>¯\_(ツ)_/¯</pre>
+```
+¯\_(ツ)_/¯
+```
 
 Okay, so enough backstory - over the last week many folks in the community responded to [the call to action on Twitter](https://twitter.com/GeoffreyHuntley/status/986163246724861952) and here's what we think the next steps should be:
 

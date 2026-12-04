@@ -176,3 +176,19 @@
 .md-typeset .nd-card__link:hover {
   color: var(--rxui-blue);
 }
+
+/* Sponsor wordmarks use a wide box rather than a square icon tile. */
+.md-typeset .rxui-sponsors .nd-card__icon[data-image] {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  border: 0;
+  background: transparent;
+}
+
+.md-typeset .rxui-sponsors .nd-badge__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 15 / 4;
+}
