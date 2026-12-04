@@ -17,7 +17,6 @@ using NuStreamDocs.Components;
 using NuStreamDocs.Emoji;
 using NuStreamDocs.ExternalLinks;
 using NuStreamDocs.Feed;
-using NuStreamDocs.Feedback;
 using NuStreamDocs.GitInfo;
 using NuStreamDocs.Glossary;
 using NuStreamDocs.Highlight;
@@ -283,10 +282,6 @@ internal static class Program
             .UseImages()
             .UseVideos()
             .UseComponents()
-            .UseFeedback(FeedbackOptions.Default with
-            {
-                NotHelpfulLinkTemplate = [.. "https://github.com/reactiveui/website/issues/new?title=Docs%20feedback%3A%20{title}&body={url}"u8],
-            })
             .UseGlossary()
             .UseKeys()
             .UseSmartSymbols()
