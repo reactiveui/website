@@ -9,9 +9,8 @@ We actively use AI coding tools across ReactiveUI and encourage contributors to 
 
 Most ReactiveUI repositories include agent instruction files that give AI tools context about the project:
 
-- **`agent.md`** — the single source of truth for AI assistance in each repo. Contains build commands, architecture context, coding standards, and AOT guidance.
-- **`CLAUDE.md`** — points Claude Code to `agent.md`.
-- **`.github/copilot-instructions.md`** — points GitHub Copilot to `agent.md`.
+- **`AGENTS.md`**: the single source of truth for AI assistance in each repo. It holds build and test commands, architecture context, coding standards, and AOT guidance.
+- **`.github/copilot-instructions.md`**: in some repos, points GitHub Copilot to `AGENTS.md`.
 
 If you use Claude Code or Copilot, these files are picked up automatically. They help the AI follow our conventions, use the right build commands, and understand the project structure.
 
@@ -25,20 +24,24 @@ If you use Claude Code or Copilot, these files are picked up automatically. They
 
 ## When to be careful
 
-- **Public API design** — AI tools can generate plausible APIs that don't fit the framework's conventions. API changes should always be discussed with maintainers first.
+- **Public API design** — AI tools can generate plausible APIs that don't fit the framework's conventions. Open an issue and agree on API changes with the maintainers before you write code. See [start with an issue](pull-requests.md#start-with-an-issue).
 - **AOT/trimming** — the AI may introduce reflection patterns that break AOT compatibility. Review generated code for `DynamicallyAccessedMembers`, `UnconditionalSuppressMessage`, and similar attributes.
 - **Platform-specific code** — generated code may not account for multi-targeting constraints.
 - **Complex Rx pipelines** — AI-generated observable chains can have subtle subscription lifecycle issues. Test thoroughly.
 
-## Disclosure
+## You own what you submit
 
-If your contribution was substantially AI-generated or AI-assisted, please mention it in the PR description. This is not a gate or a judgement — it helps reviewers understand the context and focus their review appropriately. A one-liner like "AI-assisted with Claude Code" or "Copilot helped scaffold the tests" is plenty.
+A human must check all work before it is submitted. Read every line the AI wrote, understand it, and run the build and tests yourself before you open a pull request.
+
+We treat every contribution as your own work, however it was produced. If there is a problem with the code, it is your problem to explain and fix, not the tool's. You do not need to say whether you used AI, and you do not need to add AI attribution to commits or pull requests.
 
 ## Writing good prompts for ReactiveUI work
 
-Point the AI at the `agent.md` file in the repo you are working on. Beyond that:
+Point the AI at the `AGENTS.md` file in the repo you are working on. Beyond that:
 
-- Ask it to follow the `.editorconfig` and StyleCop rules
+- Ask it to follow the `.editorconfig`, the analyser rules and the [coding rules](software-style-guide/coding-rules.md)
+- Tell it never to suppress an analyser warning. AI tools often reach for `#pragma` or `NoWarn` to get a clean build.
+- Ask it to run the build and tests and report what it ran. Do not accept "it should pass".
 - Specify TUnit (not xUnit/NUnit) for new tests
 - Mention AOT compatibility requirements when working on core libraries
 - Reference existing patterns — "follow the same style as `ReactiveCommand.CreateFromTask`" works well

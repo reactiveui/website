@@ -42,7 +42,17 @@ An optional **scope** can be added in parentheses: `fix(bindings): resolve nulla
 
 ## Body
 
-Optional. Use it to explain **why** the change was made and how it differs from previous behaviour. Same tense rules as the subject.
+Optional. Leave it out for small changes. When you write one:
+
+- Use `-` bullets, one change or reason per bullet.
+- Keep each bullet to one or two short sentences.
+- Explain **why** when the diff does not make it obvious.
+- Describe the state the commit leaves, in the same tense as the subject. Avoid "now", "previously" and "no longer".
+- Do not walk through the tests you ran. The diff shows them.
+
+## One change per commit
+
+Each commit does one thing. If the subject needs "and", it is probably two commits. Keep formatting sweeps in their own `style:` commit, apart from behaviour changes.
 
 ## Footer
 

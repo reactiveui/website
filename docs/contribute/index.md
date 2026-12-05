@@ -9,9 +9,9 @@ ReactiveUI is a collection of around 15 actively maintained projects under the [
 
 /// steps
 1. Find something to work on — check [issues labelled `help wanted`](https://github.com/search?q=org%3Areactiveui+label%3A%22help+wanted%22+state%3Aopen&type=issues) across the org
-2. **For anything beyond a trivial fix, open an issue or discussion first** — see [pull requests](pull-requests.md) for why this matters
+2. **For anything beyond a trivial fix, open a good issue first and wait for a maintainer to agree.** See [start with an issue](pull-requests.md#start-with-an-issue) for what to include and why it matters.
 3. Read the [building & testing](building-and-testing.md) guide to get a repo compiling locally
-4. Follow the [code style](software-style-guide/code-style.md) and [commit conventions](software-style-guide/commit-message-convention.md)
+4. Follow the [code style](software-style-guide/code-style.md), [coding rules](software-style-guide/coding-rules.md) and [commit conventions](software-style-guide/commit-message-convention.md). For documentation, follow [writing documentation](writing-docs.md).
 5. Open a [pull request](pull-requests.md)
 ///
 
@@ -41,4 +41,4 @@ All participants are expected to follow our [Code of Conduct](../code-of-conduct
 
 ## License
 
-ReactiveUI projects are released under the [MIT license](https://github.com/reactiveui/ReactiveUI/blob/main/LICENSE). All new source files must include the license header — StyleCop will fail the build if it is missing.
+ReactiveUI projects are released under the [MIT license](https://github.com/reactiveui/ReactiveUI/blob/main/LICENSE). All new source files must include the license header for that project. The header differs between repositories, so use the `file_header_template` in the repository's `.editorconfig`. Most IDEs add it automatically, and the analysers fail the build if it is missing.
