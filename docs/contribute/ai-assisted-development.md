@@ -9,9 +9,8 @@ We actively use AI coding tools across ReactiveUI and encourage contributors to 
 
 Most ReactiveUI repositories include agent instruction files that give AI tools context about the project:
 
-- **`agent.md`** — the single source of truth for AI assistance in each repo. Contains build commands, architecture context, coding standards, and AOT guidance.
-- **`CLAUDE.md`** — points Claude Code to `agent.md`.
-- **`.github/copilot-instructions.md`** — points GitHub Copilot to `agent.md`.
+- **`AGENTS.md`**: the single source of truth for AI assistance in each repo. It holds build and test commands, architecture context, coding standards, and AOT guidance.
+- **`.github/copilot-instructions.md`**: in some repos, points GitHub Copilot to `AGENTS.md`.
 
 If you use Claude Code or Copilot, these files are picked up automatically. They help the AI follow our conventions, use the right build commands, and understand the project structure.
 
@@ -38,7 +37,9 @@ If your contribution was substantially AI-generated or AI-assisted, please menti
 
 Point the AI at the `AGENTS.md` file in the repo you are working on. Beyond that:
 
-- Ask it to follow the `.editorconfig` and analyser rules
+- Ask it to follow the `.editorconfig`, the analyser rules and the [coding rules](software-style-guide/coding-rules.md)
+- Tell it never to suppress an analyser warning. AI tools often reach for `#pragma` or `NoWarn` to get a clean build.
+- Ask it to run the build and tests and report what it ran. Do not accept "it should pass".
 - Specify TUnit (not xUnit/NUnit) for new tests
 - Mention AOT compatibility requirements when working on core libraries
 - Reference existing patterns — "follow the same style as `ReactiveCommand.CreateFromTask`" works well

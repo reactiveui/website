@@ -42,101 +42,52 @@ The general rule we follow is "use Visual Studio defaults".
 35. Employ collection expressions (`[...]`) for concise initialization of arrays, lists, and spans, with spread elements (`..`).
 36. Add default parameters to lambda expressions to reduce the need for overloads in functional code.
 
-We have provided an analyzer ruleset (`.editorconfig`) at the root of the reactiveui repository, enabling C# auto-formatting conforming to the above guidelines. Update the ruleset as needed to enforce newer features like nullable reference types.
+Each repository's `.editorconfig` enforces these guidelines through the analysers. Your IDE formats code to match. Never lower a rule's severity in `.editorconfig` to get a clean build. See [Coding Rules](coding-rules.md) for how library code should behave.
 
-### Example File:
+### Example file
 
-``ObservableLinkedList`1.cs:``
+``ObservableLinkedList{T}.cs:``
 
 ```C#
-using System;
-using System.Collections;
-using System.Collections.Generic;
+// Copyright (c) .NET Foundation and Contributors. All rights reserved.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
 using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Diagnostics;
-using Microsoft.Win32;
 
-namespace System.Collections.Generic
+namespace ReactiveUI.Collections;
+
+/// <summary>A linked list that raises change notifications.</summary>
+/// <typeparam name="T">The type of item in the list.</typeparam>
+public sealed partial class ObservableLinkedList<T> : INotifyCollectionChanged
 {
-    public partial class ObservableLinkedList<T> : INotifyCollectionChanged, INotifyPropertyChanged
+    private readonly LinkedList<T> _items = new();
+
+    /// <summary>Initializes a new instance of the <see cref="ObservableLinkedList{T}"/> class.</summary>
+    /// <param name="items">The items to add, in order.</param>
+    public ObservableLinkedList(IEnumerable<T> items)
     {
-        private ObservableLinkedListNode<T> _head;
-        private int _count;
+        ArgumentNullException.ThrowIfNull(items);
 
-        public ObservableLinkedList(IEnumerable<T> items)
+        foreach (var item in items)
         {
-            if (items == null)
-                throw new ArgumentNullException(nameof(items));
-
-            foreach (T item in items)
-            {
-                AddLast(item);
-            }
+            _items.AddLast(item);
         }
-
-        public event NotifyCollectionChangedEventHandler CollectionChanged;
-
-        public int Count
-        {
-            get { return _count; }
-        }
-
-        public ObservableLinkedListNode AddLast(T value) 
-        {
-            var newNode = new LinkedListNode<T>(this, value);
-
-            InsertNodeBefore(_head, node);
-        }
-
-        protected virtual void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
-        {
-            NotifyCollectionChangedEventHandler handler = CollectionChanged;
-            if (handler != null)
-            {
-                handler(this, e);
-            }
-        }
-
-        private void InsertNodeBefore(LinkedListNode<T> node, LinkedListNode<T> newNode)
-        {
-           ...
-        }
-
-        ...
     }
-}
-```
 
-``ObservableLinkedList`1.ObservableLinkedListNode.cs:``
+    /// <inheritdoc/>
+    public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
-```C#
-using System;
+    /// <summary>Gets the number of items in the list.</summary>
+    public int Count => _items.Count;
 
-namespace System.Collections.Generics
-{
-    partial class ObservableLinkedList<T>
+    /// <summary>Adds an item to the end of the list.</summary>
+    /// <param name="value">The item to add.</param>
+    public void AddLast(T value)
     {
-        public class ObservableLinkedListNode
-        {
-            private readonly ObservableLinkedList<T> _parent;
-            private readonly T _value;
-
-            internal ObservableLinkedListNode(ObservableLinkedList<T> parent, T value)
-            {
-                Debug.Assert(parent != null);
-
-                _parent = parent;
-                _value = value;
-            }
-
-            public T Value
-            {
-               get { return _value; }
-            }
-        }
-
-        ...
+        _items.AddLast(value);
+        CollectionChanged?.Invoke(this, new(NotifyCollectionChangedAction.Add, value, _items.Count - 1));
     }
 }
 ```

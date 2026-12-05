@@ -41,7 +41,7 @@ Most contributors will work from a fork. There are three ways to get started:
 
 !!! info
 
-    Use a full recursive clone. Shallow clones can fail because build and versioning depend on git history. If you already have a shallow clone, run `git fetch --unshallow`.
+    Use a full clone, not a shallow one. The version comes from git tags, so the build needs the history. If you already have a shallow clone, run `git fetch --unshallow`.
 
 ## Keeping your fork up to date
 
@@ -62,9 +62,10 @@ Or use the **Sync fork** button on your fork's GitHub page — see [GitHub's syn
     ```
 
 2. Make your changes:
-    - Follow the [code style guide](software-style-guide/code-style.md)
+    - Follow the [code style guide](software-style-guide/code-style.md) and the [coding rules](software-style-guide/coding-rules.md)
     - Include tests for new behaviour or bug fixes
-    - Ensure the build and all tests pass locally (`dotnet build && dotnet test` from `src/`)
+    - Keep the change to what the pull request is about. Leave unrelated clean-ups for their own pull request.
+    - Ensure the build and all tests pass locally. See [before you open a pull request](building-and-testing.md#before-you-open-a-pull-request).
 
 3. Commit using [conventional commits](software-style-guide/commit-message-convention.md):
 

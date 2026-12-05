@@ -41,6 +41,24 @@ Key differences from VSTest:
 - Do **not** use `--no-build`. Always build before testing.
 - Detailed output: `dotnet test --project <TestProject>/<TestProject>.csproj -- --output Detailed`
 
+### Writing tests
+
+- Make every test `public async Task` and `await` every assertion. A TUnit assertion that is not awaited checks nothing, and the test passes anyway.
+- Name the test class after the production class it tests: `ReactiveCommandTests` tests `ReactiveCommand`. Do not name test files after why they exist, such as `CoverageTests` or `EdgeCaseTests`.
+- Split a test class into `partial` files only when it has clearly separate areas, such as `RoutingStateTests.Navigation.cs`.
+- Give every test a one-line `<summary>` that states the behaviour under test. Document data-driven parameters with `<param>`.
+- Never block on a task or sleep in a test. For time-based Rx code, use a virtual-time scheduler and advance it. For other background work, wait for the condition with a bounded timeout.
+- Assert, do not print. A `Console.WriteLine` in a test checks nothing.
+- A bug fix comes with a test that fails before the fix and passes after it.
+- Keep state that is shared across tests out of static fields. Use a TUnit test executor to set it up and restore it for each test.
+
+### Before you open a pull request
+
+- Build every target framework you can, not just one. Code often passes on one framework and fails on another.
+- Fix every analyser warning. A green build with warnings is not finished.
+- Run the full test suite when you change shared code.
+- Say in the pull request what you ran and what passed.
+
 ### Public API baselines
 
 Every shipping library checks in its public API surface as `PublicAPI/<tfm>/PublicAPI.txt`, one file per target framework. [PublicApiSharp](https://www.nuget.org/packages/PublicApiSharp.Analyzers) fails the build when the public API changes and the baseline does not match.
@@ -69,7 +87,7 @@ The `.editorconfig` at the repository root configures all formatting rules and r
 
 !!! note
 
-    **Zero pragma policy**: do not use `#pragma warning disable` in production code. Analyser warnings must be fixed, not suppressed. CA warnings may use `[SuppressMessage]` with justification as a last resort only.
+    **Zero pragma policy**: do not use `#pragma warning disable`, `NoWarn` or `.editorconfig` severity changes. Analyser warnings must be fixed, not suppressed. A `[SuppressMessage]` with a justification is a last resort and needs a maintainer's agreement first. See [Coding Rules](software-style-guide/coding-rules.md#analyser-warnings).
 
 ## Multi-targeting
 
