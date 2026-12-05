@@ -41,4 +41,4 @@ All participants are expected to follow our [Code of Conduct](../code-of-conduct
 
 ## License
 
-ReactiveUI projects are released under the [MIT license](https://github.com/reactiveui/ReactiveUI/blob/main/LICENSE). All new source files must include the license header — StyleCop will fail the build if it is missing.
+ReactiveUI projects are released under the [MIT license](https://github.com/reactiveui/ReactiveUI/blob/main/LICENSE). All new source files must include the license header. StyleSharp fails the build if it is missing, and most IDEs add it automatically from the `file_header_template` in `.editorconfig`.

@@ -36,9 +36,9 @@ If your contribution was substantially AI-generated or AI-assisted, please menti
 
 ## Writing good prompts for ReactiveUI work
 
-Point the AI at the `agent.md` file in the repo you are working on. Beyond that:
+Point the AI at the `AGENTS.md` file in the repo you are working on. Beyond that:
 
-- Ask it to follow the `.editorconfig` and StyleCop rules
+- Ask it to follow the `.editorconfig` and analyser rules
 - Specify TUnit (not xUnit/NUnit) for new tests
 - Mention AOT compatibility requirements when working on core libraries
 - Reference existing patterns — "follow the same style as `ReactiveCommand.CreateFromTask`" works well

@@ -30,7 +30,7 @@ Most contributors will work from a fork. There are three ways to get started:
     2. Clone your fork:
 
         ```shell
-        git clone --recursive https://github.com/<your-username>/<repo-name>.git
+        git clone https://github.com/<your-username>/<repo-name>.git
         cd <repo-name>
         git remote add upstream https://github.com/reactiveui/<repo-name>.git
         ```
@@ -89,4 +89,4 @@ Or use the **Sync fork** button on your fork's GitHub page — see [GitHub's syn
 
 ## API surface changes
 
-If your change modifies the public API, approval test files will need updating. See [building & testing](building-and-testing.md#approval-tests) for details. Include the updated `*.approved.txt` files in your PR.
+If your change modifies the public API, regenerate the public API baselines. See [building & testing](building-and-testing.md#public-api-baselines) for details. Include the updated `PublicAPI.txt` files in your PR.
