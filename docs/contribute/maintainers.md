@@ -18,7 +18,7 @@ This page covers the day-to-day processes for ReactiveUI maintainers.
 
 - Label new issues appropriately. Use `help wanted` for issues suitable for external contributors.
 - Close stale issues that have no activity and no clear reproduction. The repos use auto-close bots for this.
-- For proposals or non-trivial feature requests, ask the author to open a GitHub Discussion first.
+- For proposals or non-trivial feature requests, ask the author to open an issue that follows [start with an issue](pull-requests.md#start-with-an-issue), and agree on the approach before they write code.
 
 ## Creating a release
 

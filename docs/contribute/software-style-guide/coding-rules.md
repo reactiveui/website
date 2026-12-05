@@ -3,9 +3,9 @@ Order: 1
 ---
 # Coding Rules
 
-The [style guide](code-style.md) covers layout and naming. This page covers how library code behaves: errors, async work, threads, collections, trimming and comments. The analysers enforce many of these rules, and reviewers check the rest.
+The [style guide](code-style.md) covers layout and naming. This page collects the common patterns we use across our repositories: errors, async work, threads, collections, trimming and comments. You do not need to memorise it before your first contribution. Our analysers enforce many of these rules and tell you at build time, and reviewers point out the rest.
 
-Each repository's `AGENTS.md` can add stricter rules for that repository. Where the two differ, the repository's rules win.
+Each repository's `AGENTS.md` can add more rules for that repository. Where the two differ, the repository's rules win.
 
 ## Analyser warnings
 
@@ -87,7 +87,7 @@ public void Add(string key, int count)
 - Use `TryGetValue` instead of `ContainsKey` followed by the indexer.
 - Use concrete types such as `List<T>` and `Dictionary<TKey, TValue>` for fields, locals and internal returns. `foreach` over a concrete type does not allocate an enumerator.
 - Mark lambdas `static` when they capture nothing. Pass state through a `TState` parameter instead of capturing it.
-- Keep LINQ out of hot paths. Some repositories ban LINQ from all shipping code, so check `AGENTS.md`.
+- Do not use LINQ in production code. The analysers enforce this. Use plain loops instead. LINQ is fine in test projects.
 - Measure with BenchmarkDotNet before claiming a change is faster.
 
 ## Trimming and Native AOT

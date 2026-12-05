@@ -46,14 +46,11 @@ Each repository's `.editorconfig` enforces these guidelines through the analyser
 
 ### Example file
 
+Start every source file with the license header for the project you are working in. The header differs between repositories, so copy it from the `file_header_template` in that repository's `.editorconfig`. The analysers flag a missing or wrong header. The example below leaves the header out.
+
 ``ObservableLinkedList{T}.cs:``
 
 ```C#
-// Copyright (c) .NET Foundation and Contributors. All rights reserved.
-// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-// See the LICENSE file in the project root for full license information.
-
 using System.Collections.Specialized;
 
 namespace ReactiveUI.Collections;

@@ -24,14 +24,16 @@ If you use Claude Code or Copilot, these files are picked up automatically. They
 
 ## When to be careful
 
-- **Public API design** — AI tools can generate plausible APIs that don't fit the framework's conventions. API changes should always be discussed with maintainers first.
+- **Public API design** — AI tools can generate plausible APIs that don't fit the framework's conventions. Open an issue and agree on API changes with the maintainers before you write code. See [start with an issue](pull-requests.md#start-with-an-issue).
 - **AOT/trimming** — the AI may introduce reflection patterns that break AOT compatibility. Review generated code for `DynamicallyAccessedMembers`, `UnconditionalSuppressMessage`, and similar attributes.
 - **Platform-specific code** — generated code may not account for multi-targeting constraints.
 - **Complex Rx pipelines** — AI-generated observable chains can have subtle subscription lifecycle issues. Test thoroughly.
 
-## Disclosure
+## You own what you submit
 
-If your contribution was substantially AI-generated or AI-assisted, please mention it in the PR description. This is not a gate or a judgement — it helps reviewers understand the context and focus their review appropriately. A one-liner like "AI-assisted with Claude Code" or "Copilot helped scaffold the tests" is plenty.
+A human must check all work before it is submitted. Read every line the AI wrote, understand it, and run the build and tests yourself before you open a pull request.
+
+We treat every contribution as your own work, however it was produced. If there is a problem with the code, it is your problem to explain and fix, not the tool's. You do not need to say whether you used AI, and you do not need to add AI attribution to commits or pull requests.
 
 ## Writing good prompts for ReactiveUI work
 
