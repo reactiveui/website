@@ -76,7 +76,7 @@ The `.editorconfig` at the repository root configures all formatting rules and r
 ReactiveUI projects multi-target extensively. A typical project may target:
 
 - `net10.0`, `net11.0`
-- `net47`, `net471`, `net472`, `net48`, `net481` (.NET Framework)
+- `net47` to `net481` (.NET Framework) for Windows builds
 - Windows TFMs such as `net10.0-windows10.0.19041.0` for WPF, WinForms and WinUI
 - Android and Apple TFMs (iOS, tvOS, macOS, Mac Catalyst)
 
