@@ -3,11 +3,26 @@ Order: 3
 ---
 # Pull Requests
 
-## Before you start
+## Start with an issue
 
-- **Trivial fixes** (typos, small bug fixes, one-liner corrections) — go ahead and open a PR directly. These are the most likely to be accepted quickly.
-- **Anything non-trivial** (new features, API changes, refactors, large additions) — **open an issue or [GitHub Discussion](https://github.com/reactiveui/ReactiveUI/discussions) first** and get agreement from a maintainer before writing code. This is important. We have had to decline well-intentioned PRs that conflicted with ongoing work or didn't align with the project's direction, and that is a bad experience for everyone. A quick conversation upfront saves you from investing time on something that may not be merged.
-- Search [existing PRs](https://github.com/reactiveui/reactiveui/pulls) and issues to avoid duplicate effort.
+For anything beyond a trivial fix, open a good issue first and wait for a maintainer to agree before you write code. This is the most important step.
+
+We have had to decline well-meant pull requests that did not fit the project's direction or clashed with other work. We hate doing that. It wastes your time and it is a bad experience for everyone. A short conversation in an issue first avoids it.
+
+A good issue:
+
+- **Says what you want to change and why.** Describe the problem you hit, not only the fix you have in mind.
+- **Shows the use case.** A short code sample of how you would use the feature, or a small repro of the bug.
+- **Sketches your plan.** Which types or APIs you expect to add or change, and whether anything breaks.
+- **Lists the alternatives** you thought about, including doing nothing.
+
+Wait until a maintainer agrees with the approach, then link the issue from your pull request.
+
+You can still open a pull request without an issue, and we do accept good ones. Just know that you take the risk: if the change does not fit where the project is heading, we may have to decline it, however well it is written.
+
+- **Trivial fixes** (typos, small bug fixes, one-line corrections) do not need an issue. Open a pull request directly.
+- **Questions and open-ended ideas** fit better in [GitHub Discussions](https://github.com/reactiveui/ReactiveUI/discussions).
+- Search [existing pull requests](https://github.com/reactiveui/reactiveui/pulls) and issues first to avoid duplicate effort.
 
 ## Forking and cloning
 
@@ -30,7 +45,7 @@ Most contributors will work from a fork. There are three ways to get started:
     2. Clone your fork:
 
         ```shell
-        git clone --recursive https://github.com/<your-username>/<repo-name>.git
+        git clone https://github.com/<your-username>/<repo-name>.git
         cd <repo-name>
         git remote add upstream https://github.com/reactiveui/<repo-name>.git
         ```
@@ -41,7 +56,7 @@ Most contributors will work from a fork. There are three ways to get started:
 
 !!! info
 
-    Use a full recursive clone. Shallow clones can fail because build and versioning depend on git history. If you already have a shallow clone, run `git fetch --unshallow`.
+    Use a full clone, not a shallow one. The version comes from git tags, so the build needs the history. If you already have a shallow clone, run `git fetch --unshallow`.
 
 ## Keeping your fork up to date
 
@@ -62,9 +77,10 @@ Or use the **Sync fork** button on your fork's GitHub page — see [GitHub's syn
     ```
 
 2. Make your changes:
-    - Follow the [code style guide](software-style-guide/code-style.md)
+    - Follow the [code style guide](software-style-guide/code-style.md) and the [coding rules](software-style-guide/coding-rules.md)
     - Include tests for new behaviour or bug fixes
-    - Ensure the build and all tests pass locally (`dotnet build && dotnet test` from `src/`)
+    - Keep the change to what the pull request is about. Leave unrelated clean-ups for their own pull request.
+    - Ensure the build and all tests pass locally. See [before you open a pull request](building-and-testing.md#before-you-open-a-pull-request).
 
 3. Commit using [conventional commits](software-style-guide/commit-message-convention.md):
 
@@ -89,4 +105,4 @@ Or use the **Sync fork** button on your fork's GitHub page — see [GitHub's syn
 
 ## API surface changes
 
-If your change modifies the public API, approval test files will need updating. See [building & testing](building-and-testing.md#approval-tests) for details. Include the updated `*.approved.txt` files in your PR.
+If your change modifies the public API, regenerate the public API baselines. See [building & testing](building-and-testing.md#public-api-baselines) for details. Include the updated `PublicAPI.txt` files in your PR.

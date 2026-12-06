@@ -1,34 +1,30 @@
 # Digital Signature Details
 
-## Issuer
-```
-CN = DigiCert SHA2 Assured ID Code Signing CA
-OU = www.digicert.com
-O = DigiCert Inc
-C = US
+ReactiveUI NuGet packages are author-signed with a Certum code signing certificate. NuGet.org also adds its own repository signature. Use the details below to check that a package came from the ReactiveUI release pipeline.
+
+## Check a package
+
+```shell
+dotnet nuget verify --all <package>.nupkg -v detailed
 ```
 
-## Serial Number
-```
-06 7e 0e bd ca b8 99 ab 9d 1d 07 13 b4 33 9b dc
-```
+The output should show an `Author` signature whose certificate matches the SHA-256 fingerprint below.
 
-## Authority Key Identifier
-```
-KeyID=5a c4 b9 7b 2a 0a a3 a5 ea 71 03 c0 60 f9 2d f6 65 75 0e 58
-```
+## Signing certificate
 
-## Subject Key Identifier
-```
-41 58 9d a5 1c 6b 8e b1 c9 87 f0 42 72 74 ca 46 a2 62 50 0c
-```
+| Field | Value |
+|---|---|
+| Subject | `CN=Glenn Andrew Watson, O=Glenn Andrew Watson, C=AU` |
+| Issuer | `CN=Certum Code Signing 2021 CA, O=Asseco Data Systems S.A., C=PL` |
+| Valid from | 23 May 2026 |
+| Valid to | 25 August 2027 |
+| SHA-256 fingerprint | `4D2DDD563BC0ECF5C9B438E1CE32E3FCC69DAADAFC2D1BD9CF858FD9E755CFB9` |
+| SHA-1 fingerprint | `9605F50C096AC0387DDFFF0259E520D3FAD3A3DB` |
 
-## Algorithm
-```
-SHA
-```
+## Timestamp
 
-## Thumbprint
-```
-9e 6d 21 2c a6 26 ae 15 71 39 21 2a e3 cc 92 03 09 aa 03 2a
-```
+Signatures are timestamped by Certum's RFC 3161 timestamp service at `http://time.certum.pl`. The timestamp keeps a signature valid after the certificate expires.
+
+## Reporting a vulnerability
+
+See the [security policy](https://github.com/reactiveui/ReactiveUI/security/policy) for how to report a vulnerability privately.
