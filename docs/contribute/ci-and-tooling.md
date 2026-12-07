@@ -9,12 +9,10 @@ ReactiveUI maintains consistent build infrastructure across all repositories thr
 
 The [actions-common](https://github.com/reactiveui/actions-common) repository contains reusable GitHub Actions workflows that all ReactiveUI projects reference:
 
-- **`workflow-common-setup-and-build.yml`**: the main build workflow. Handles restore, build, test, and code coverage collection. Highly parameterised to support different project types.
+- **`workflow-common-setup-and-build.yml`**: the main build workflow. Handles restore, build, test, code coverage, CodeQL, Snyk and SonarCloud. Highly parameterised to support different project types.
 - **`workflow-common-release.yml`**: works out the release version, builds and packs, then signs the packages with the Certum certificate.
 - **`workflow-common-create-release.yml`**: creates the release tag and the GitHub Release with generated notes.
-- **`workflow-common-codeql.yml`**: CodeQL security scanning.
 - **`workflow-common-scorecard.yml`**: OpenSSF Scorecard supply-chain checks.
-- **`workflow-common-sonarcloud.yml`**: SonarCloud analysis.
 - **`workflow-common-benchmarks.yml`** and **`workflow-common-benchmarks-ab.yml`**: BenchmarkDotNet runs, including A/B comparisons.
 
 Shared workflows are referenced by full commit SHA, and Renovate keeps the pins up to date.

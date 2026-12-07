@@ -7,57 +7,41 @@ ReactiveUI uses GitHub's built-in security features across the organisation to c
 
 ## CodeQL
 
-[CodeQL](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql) performs static analysis to find security vulnerabilities and coding errors. We use a shared reusable workflow from [actions-common](https://github.com/reactiveui/actions-common) so all repos run the same analysis configuration.
+[CodeQL](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql) performs static analysis to find security vulnerabilities and coding errors. It runs as a job inside the standard build, `workflow-common-setup-and-build.yml` from [actions-common](https://github.com/reactiveui/actions-common), so every repo runs the same analysis with no workflow of its own.
 
 ### What gets scanned
 
 | Language | Runner | Notes |
 |---|---|---|
-| C# | Windows | Manual build mode — the workflow builds the solution first, then analyses the compiled output |
+| C# | Linux, or Windows when the solution has Windows targets | Manual build mode: the workflow builds the solution, then analyses the compiled output |
 | GitHub Actions | Linux | Scans workflow YAML files for injection, permission, and secret exposure issues |
-| JavaScript/TypeScript | Linux | Opt-in per repo, for repos that include JS/TS content |
+| JavaScript/TypeScript | Linux | Opt-in per repo with `analyzeJavaScript: true`, for repos that include JS/TS content |
 
 All analyses use the **`security-extended`** query suite, which includes more rules than the default set.
 
 ### When it runs
 
-- On every **push to `main`**
-- On every **pull request targeting `main`**
-- **Weekly on a schedule** — catches issues from newly discovered vulnerability patterns even when code has not changed
+On every **push to `main`** and every **pull request targeting `main`**, whatever files changed. Code scanning merge protection needs a result for every commit.
 
 ### Onboarding a repo
 
-Add a workflow file like this (using ReactiveUI as the example):
+The standard build already runs CodeQL. The build job only needs to grant the permissions the shared jobs use:
 
 ```yaml
-name: "CodeQL Advanced"
-
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-  schedule:
-    - cron: '0 6 * * 1'
-
-permissions:
-  security-events: write
-  contents: read
-  packages: read
-  actions: read
-
 jobs:
-  codeql:
-    uses: reactiveui/actions-common/.github/workflows/workflow-common-codeql.yml@main
+  build:
+    permissions:
+      contents: read # check out the code to build, test and analyse
+      actions: write # delete the per-OS coverage artifacts after the merge
+      pull-requests: write # post the Snyk summary comment
+      security-events: write # upload the CodeQL results
+    uses: reactiveui/actions-common/.github/workflows/workflow-common-setup-and-build.yml@<sha> # main
     with:
-      srcFolder: src
       solutionFile: reactiveui.slnx
       installWorkloads: true
-      analyzeCSharp: true
-      analyzeActions: true
 ```
 
-The shared workflow handles .NET SDK setup, workload restore, building, and running the CodeQL analysis. You just pass in your solution details.
+The same job runs Snyk and, when `sonarProjectKey` and the `SONAR_TOKEN` secret are set, SonarCloud.
 
 ### Viewing results
 
