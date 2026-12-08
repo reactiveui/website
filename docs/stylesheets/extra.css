@@ -192,3 +192,131 @@
   height: auto;
   aspect-ratio: 15 / 4;
 }
+
+/* Keep the reference treatment inside the API tab, including on narrow screens. */
+.md-container:has(.md-tabs__item--active > a[href="/api/"]) .md-typeset {
+  --rxui-api-accent: var(--rxui-blue-dark);
+  --rxui-api-border: var(--md-sys-color-outline-variant);
+  --rxui-api-panel: var(--md-sys-color-surface-container-lowest);
+  --rxui-api-tint: color-mix(in srgb, var(--rxui-api-accent) 8%, var(--rxui-api-panel));
+
+  overflow-wrap: anywhere;
+
+  & h1 {
+    padding-block-end: 0.8rem;
+    border-block-end: 3px solid var(--rxui-api-accent);
+    font-size: clamp(1.85rem, 3.5vw, 2.65rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  & h2 {
+    margin-block-start: 2.25rem;
+    padding-block-end: 0.4rem;
+    border-block-end: 1px solid var(--rxui-api-border);
+    font-size: 1.4rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  & a {
+    color: var(--rxui-api-accent);
+  }
+
+  & a:not(.headerlink):hover {
+    text-decoration: underline;
+  }
+
+  & a:focus-visible,
+  & summary:focus-visible {
+    outline: 2px solid var(--rxui-api-accent);
+    outline-offset: 2px;
+  }
+
+  & a > code {
+    color: inherit;
+  }
+
+  & .admonition:is(.info, .tip) {
+    border: 1px solid var(--rxui-api-border);
+    border-inline-start: 3px solid var(--rxui-api-accent);
+    border-radius: 0.6rem;
+    background: var(--rxui-api-tint);
+  }
+
+  & table {
+    background: var(--rxui-api-panel);
+    font-size: 0.925rem;
+    line-height: 1.55;
+  }
+
+  & :is(th, td) {
+    padding: 0.55rem 0.75rem;
+    vertical-align: top;
+  }
+
+  & th {
+    background: var(--rxui-api-tint);
+  }
+
+  & tbody tr:focus-within {
+    background: var(--rxui-api-tint);
+  }
+
+  & details {
+    margin: 0.65rem 0;
+    padding: 0 0.85rem;
+    border: 1px solid var(--rxui-api-border);
+    border-radius: 0.6rem;
+    background: var(--rxui-api-panel);
+  }
+
+  & details > summary {
+    padding: 0.65rem 0.25rem;
+    border-radius: 0.35rem;
+    font-weight: 600;
+  }
+
+  & details > summary::before {
+    color: var(--rxui-api-accent);
+  }
+
+  & details > summary:hover {
+    background: var(--rxui-api-tint);
+  }
+
+  & details[open] > summary {
+    margin-block-end: 0.85rem;
+    border-block-end: 1px solid var(--rxui-api-border);
+  }
+
+  /* SourceDoc places the link targets just before each expandable member. */
+  & p:has(> a[id]:empty):not(:has(> :not(a[id]:empty))) {
+    margin: 0;
+
+    & > a[id] {
+      display: block;
+      scroll-margin-block-start: 5rem;
+      visibility: hidden;
+    }
+  }
+
+  & p:has(> a[id]:target) + details.info {
+    border-color: var(--rxui-api-accent);
+    background: var(--rxui-api-tint);
+  }
+
+  & details.info > summary {
+    font-family: var(--md-code-font, ui-monospace, monospace);
+    font-size: 0.9rem;
+  }
+
+  & pre {
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+[data-md-color-scheme="slate"] .md-container:has(.md-tabs__item--active > a[href="/api/"]) .md-typeset {
+  --rxui-api-accent: var(--rxui-blue-light);
+}
