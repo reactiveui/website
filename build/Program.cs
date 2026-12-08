@@ -45,6 +45,7 @@ using NuStreamDocs.Theme.Material3;
 using NuStreamDocs.Toc;
 using NuStreamDocs.Videos;
 using NuStreamDocs.Xrefs;
+using SourceDocParser.Zensical.Options;
 
 namespace ReactiveUI.Web;
 
@@ -83,9 +84,8 @@ internal static class Program
 
     /// <summary>Gets the long-form intro shown on the API reference landing page.</summary>
     private static ReadOnlySpan<byte> ApiIndexIntroduction =>
-        "Browse the public surface of the ReactiveUI ecosystem: ReactiveUI itself, ReactiveUI.Validation, Akavache, Splat, "u8
-        + "Fusillade, Punchclock, Sextant, Refit, and the platform integrations. Pages are generated from the published NuGet "u8
-        + "packages on every site deploy; pick a namespace to dive in."u8;
+        "Choose a package and namespace to find a type. Open a member on the type page to see its signature, "u8
+        + "overloads, and documentation. This reference is generated from published NuGet packages."u8;
 
     /// <summary>Gets the one-line site summary written under the title in <c>llms.txt</c>.</summary>
     private static ReadOnlySpan<byte> LlmsSiteSummary =>
@@ -225,6 +225,8 @@ internal static class Program
             .UseCSharpApiGenerator(
                 CSharpApiGeneratorOptions.FromManifest(RootDirectory.Value, ApiCachePath.Value) with
                 {
+                    Layout = ZensicalPageLayout.TypePages,
+                    InlineMemberStyle = ZensicalInlineMemberStyle.Collapsible,
                     IndexTitle = "API Reference"u8.ToArray(),
                     IndexIntroduction = ApiIndexIntroduction.ToArray(),
                     IndexOrder = ApiSectionNavOrder,
