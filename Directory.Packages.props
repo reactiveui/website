@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <NuStreamDocsVersion>2.5.0</NuStreamDocsVersion>
-    <RoslynCommonAnalyzersVersion>5.6.0</RoslynCommonAnalyzersVersion>
+    <RoslynCommonAnalyzersVersion>5.6.1</RoslynCommonAnalyzersVersion>
   </PropertyGroup>
 
   <ItemGroup>
