@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
   </ItemGroup>
 
   <!-- NuStreamDocs libraries (published from glennawatson/SourceMkDoc). -->
