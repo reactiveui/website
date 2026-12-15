@@ -166,6 +166,111 @@
   background-color: #fff;
 }
 
+/* ---- Book landing page ---- */
+.md-typeset .rxui-book {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+
+.md-typeset .rxui-book-hero {
+  --rxui-book-action: var(--rxui-blue-dark);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-block: 0 1.75rem;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-block-start: 4px solid var(--rxui-book-action);
+  border-radius: 0.75rem;
+  color: var(--md-sys-color-on-surface);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rxui-book-hero {
+  --rxui-book-action: var(--rxui-blue-light);
+}
+
+.md-typeset .rxui-book-hero h1 {
+  max-inline-size: 24ch;
+  margin-block: 0 0.65rem;
+  color: inherit;
+  font-size: clamp(1.65rem, 3.5vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.md-typeset .rxui-book-hero p {
+  max-inline-size: 52ch;
+}
+
+.md-typeset .rxui-book-hero img {
+  display: block;
+  inline-size: min(100%, clamp(11rem, 19vw, 16rem));
+  block-size: auto;
+  margin-inline: auto;
+  border-radius: 0.25rem 0.6rem 0.6rem 0.25rem;
+  box-shadow: 0.2rem 0.5rem 1.25rem rgb(0 0 0 / 25%);
+}
+
+.md-typeset .rxui-book-hero .nd-button {
+  min-block-size: 44px;
+}
+
+.md-typeset .rxui-book-hero .nd-button:not(.nd-button--primary) {
+  border-color: var(--rxui-book-action);
+  color: var(--rxui-book-action);
+}
+
+.md-typeset .rxui-book-hero .nd-button--primary {
+  background: var(--rxui-book-action);
+  border-color: var(--rxui-book-action);
+  color: #fff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rxui-book-hero .nd-button--primary {
+  color: #0b2447;
+}
+
+.md-typeset .rxui-book-hero .nd-button:hover {
+  text-decoration: underline;
+}
+
+.md-typeset .rxui-book-hero a:focus-visible,
+.md-typeset .rxui-book-classic a:focus-visible {
+  outline: 2px solid var(--rxui-book-action, currentColor);
+  outline-offset: 4px;
+}
+
+.md-typeset .rxui-book-topics .nd-card {
+  min-inline-size: 0;
+}
+
+.md-typeset .rxui-book-topics .nd-card p {
+  font-size: 0.9rem;
+}
+
+.md-typeset .rxui-book-classic {
+  margin-block-start: 1.75rem;
+  padding: 1.25rem clamp(1rem, 4vw, 2rem);
+  background: var(--md-sys-color-surface-container-low);
+  border-inline-start: 3px solid var(--md-sys-color-outline-variant);
+  border-radius: 0.35rem;
+}
+
+.md-typeset .rxui-book-classic h2 {
+  margin-block-start: 0;
+}
+
+.md-typeset .rxui-book-classic a {
+  color: var(--rxui-blue-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rxui-book-classic a {
+  color: var(--rxui-blue-light);
+}
+
 /* ---- Project cards: compact text and code so a short sample fits two columns. ---- */
 .md-typeset .nd-card p { font-size: 0.78rem; line-height: 1.5; }
 
