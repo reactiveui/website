@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2013-03-05
 ---
 
+# ReactiveUI v4.4.3 released
+
 ## [What's New](https://github.com/reactiveui/reactiveui/compare/4.4.2...4.4.3)
 - Fix a bug with certain service locators on WP7 (#197)
 - Fix a bug related to sorting in CreateDerivedCollection (#195)

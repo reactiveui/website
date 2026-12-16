@@ -2,6 +2,8 @@
 NoTitle: true
 Order: 7
 ---
+# Android Data Binding
+
 .NET for Android gives a view no built-in way to raise a change notification, so a binding has nothing to
 subscribe to unless the view raises one itself. To bind a view to a view model, implement `IViewFor<TViewModel>`
 on the view. ReactiveUI's Android base classes already do this: `ReactiveActivity<TViewModel>` and

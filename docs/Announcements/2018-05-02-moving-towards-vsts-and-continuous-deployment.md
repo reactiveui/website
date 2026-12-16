@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2018-05-02
 ---
 
+# Moving towards VSTS and continuous deployment
+
 Howdy folks,
 
 It took us eight months to ship ReactiveUI 8.0.0 and to be frank that was way too long. It caused an immeasurable amount of stress that I don't want to ever experience again. It also lost us many users and new contributors/maintainers who could have helped out.  We need to make releases an everyday thing with reduced risk and not a once in a blue moon thing with excessive risk. 

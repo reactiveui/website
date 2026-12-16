@@ -7,6 +7,8 @@ Author: Glenn Watson
 Published: 2018-12-04
 ---
 
+# ReactiveUI v9.4.1 released
+
 Release 9.4.1 of ReactiveUI is available!
 
 This is just a minor maintenance release with a bug fix.

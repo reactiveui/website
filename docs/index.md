@@ -1,5 +1,6 @@
 ---
 title: Home
+description: A family of open-source .NET libraries for building reactive, testable apps across desktop, mobile and web.
 hide:
   - navigation
   - toc

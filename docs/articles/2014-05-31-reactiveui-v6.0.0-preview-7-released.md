@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2014-05-31
 ---
 
+# ReactiveUI v6.0.0 Preview 7 released
+
 
 ## [What's New](https://github.com/reactiveui/ReactiveUI/compare/5.99.5...5.99.6)
 

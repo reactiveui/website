@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2016-11-12
 ---
 
+# ReactiveUI v7.0.0 released
+
 _Oh, hai!_
 
 ![](https://media.giphy.com/media/nrYqOTU8hoAeY/giphy.gif)
@@ -56,8 +58,6 @@ We are working on it; this release was for us. Next release is for you.  For now
 **Rx is hard**
 
 No, it's not. Learning Rx is one of the best things you can do to improve yourself as a software engineer. Unit testing was hard, so was dependency injection at first. The principals you learn during your journey will forever change you and best of all the knowledge is implementation and language agnostic. We have designed ReactiveUI so you can slowly transition from an async/await codebase at a pace that feels comfortable to you.
-
-<!--excerpt-->
 
 ## Highlights
 

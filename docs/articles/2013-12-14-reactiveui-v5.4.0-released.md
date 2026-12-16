@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2013-12-14
 ---
 
+# ReactiveUI v5.4.0 released
+
 ## [What's New](https://github.com/reactiveui/ReactiveUI/compare/5.3.0...5.4.0)
 
 Since some of these fixes change behavior (such as the NLog fix), this is a minor release - however, most of these changes _shouldn't_ affect existing programs

@@ -14,7 +14,7 @@ Published: August 25, 2025
 
 ---
 
-# Akavache V11 — The Caching Evolution for the Modern .NET Era 🚀
+## Akavache V11 — The Caching Evolution for the Modern .NET Era 🚀
 
 If you’ve ever wrestled with persistent data storage, tried to optimise offline scenarios, or wanted caching that felt **native**, **fast**, and **future-proof**, Akavache has probably been on your radar.  
 

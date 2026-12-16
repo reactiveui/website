@@ -5,7 +5,7 @@
 /*
   # Don't let browsers MIME-sniff a response into something executable.
   X-Content-Type-Options: nosniff
-  # This is a docs site — it should never be framed by anyone.
+  # This is a docs site - it should never be framed by anyone.
   X-Frame-Options: DENY
   # Send the origin (not the full path) on cross-origin navigations; full
   # referrer same-origin.
@@ -15,11 +15,28 @@
   # Belt to X-Frame-Options' suspenders for browsers that prefer CSP.
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
 
+# Revalidate stylesheets and scripts on deploy so browsers never render fresh
+# HTML against an older cached stylesheet.
+/assets/stylesheets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/extensions/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/javascripts/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/extra/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # A full Content-Security-Policy is intentionally left commented out: this
 # site loads inline theme scripts, an inline pagefind module loader,
 # cdn.jsdelivr.net assets, and YouTube embeds, so a strict policy needs
 # verification against an actual preview deploy before going live. Starting
-# point if/when you want it — test on a *.rxui.pages.dev preview first, then
+# point if/when you want it - test on a *.rxui.pages.dev preview first, then
 # move it into the /* block above:
 #
 #   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https:; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'

@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2014-08-20
 ---
 
+# ReactiveUI v6.0.5 released
+
 ## [What's New](https://github.com/reactiveui/ReactiveUI/compare/6.0.4...6.0.5)
 
 ### ToProperty and ReactiveCommand are no longer lazy in a test runner

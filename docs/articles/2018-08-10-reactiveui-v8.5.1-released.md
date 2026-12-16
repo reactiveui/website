@@ -7,6 +7,8 @@ Author: Rodney Littles, II
 Published: 2018-08-10
 ---
 
+# ReactiveUI v8.5.1 released
+
 Release 8.5.1 of ReactiveUI is available!
 
 As part of this release we had [4 commits](https://github.com/ReactiveUI/ReactiveUI/compare/8.4.4...8.5.1) which resulted in [3 issues](https://github.com/reactiveui/ReactiveUI/issues?milestone=13&state=closed) being closed.

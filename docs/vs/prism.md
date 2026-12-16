@@ -3,13 +3,13 @@ NoTitle: true
 Title: PRISM
 Order: 2
 ---
-## Prism vs. (and alongside) ReactiveUI
+# Prism vs. (and alongside) ReactiveUI
 
 [Prism](https://github.com/PrismLibrary/Prism) is a mature MVVM framework focused on **navigation, modularity, and region management**. It supports WPF, MAUI, Uno, and Avalonia (via community packages), and ships its own container abstraction (DryIoc by default, with adapters for Unity, MSDI, etc.).
 
 This is not an either/or comparison: **Prism and ReactiveUI are commonly used together**. The interesting question is "which library owns which concern", not "which library wins".
 
-### What Prism is good at
+## What Prism is good at
 
 - **Region navigation**: declarative `RegionManager`, named regions in XAML, navigation journals, and `INavigationAware` for parameter passing. Especially strong on WPF where region-based composition is the dominant pattern.
 - **`DelegateCommand` / `AsyncDelegateCommand`** with `ObservesProperty` and `ObservesCanExecute` for declarative re-evaluation against `INotifyPropertyChanged`.
@@ -18,7 +18,7 @@ This is not an either/or comparison: **Prism and ReactiveUI are commonly used to
 - **Container abstraction** (`IContainerProvider` / `IContainerRegistry`) so module code stays container-agnostic.
 - **Prism.Maui** for navigation that's more flexible than raw Shell (modal stacks, complex back-stack manipulation).
 
-### What ReactiveUI is good at
+## What ReactiveUI is good at
 
 - **Reactive composition** built on Rx — `WhenAnyValue`, `Throttle`, `CombineLatest`, async coordination.
 - **`ReactiveCommand`** with `IsExecuting`, `ThrownExceptions`, `CanExecute` exposed as observables (not just an `ICommand`).
@@ -26,7 +26,7 @@ This is not an either/or comparison: **Prism and ReactiveUI are commonly used to
 - **Strongly-typed bindings** (`this.Bind`, `BindCommand`) that survive renames.
 - **Optional view-model-first router** (`IScreen` + `RoutingState`, or [Sextant](../documentation/sextant.md)).
 
-### Using them together
+## Using them together
 
 A very common combination is **Prism for navigation + ReactiveUI for view-model logic**. Prism's `INavigationAware` / `IRegionManager` / `IDestructible` lifecycle plays nicely with `ReactiveObject` view-models:
 
@@ -70,13 +70,13 @@ public partial class MainViewModel : ReactiveObject, INavigationAware
 }
 ```
 
-### When you might pick one without the other
+## When you might pick one without the other
 
 - **Prism only** — if you want a fully prescribed application shell (regions, modules, region adapters) and your view-models are simple enough that you don't miss reactive composition.
 - **ReactiveUI only** — if you want minimal opinions about app structure, want Rx-based view-model logic, and either don't need navigation or are happy with `RoutingState` / Sextant.
 - **Both** — if you want Prism's navigation/modularity story and ReactiveUI's reactive composition + async commands. This is the most common combination on serious WPF apps.
 
-### Overlap to watch for
+## Overlap to watch for
 
 Prism and ReactiveUI both have opinions about a few things — pick one as the owner per row:
 

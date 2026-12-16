@@ -7,6 +7,8 @@ Author: Glenn Watson
 Published: 2018-12-26
 ---
 
+# ReactiveUI v9.5.1 released
+
 Release 9.5.1 of ReactiveUI is available!
 
 This is just a minor maintenance release with some updated event frameworks and internal housekeeping items.

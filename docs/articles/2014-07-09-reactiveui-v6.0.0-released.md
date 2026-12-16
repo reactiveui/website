@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2014-07-09
 ---
 
+# ReactiveUI v6.0.0 released
+
 ## Welcome to ReactiveUI 6.0
 
 After 8 months of work, 878 commits, and 1032 files changed, ReactiveUI 6.0 is finally released, the biggest RxUI release ever! A huge thanks to our contributers for this release:

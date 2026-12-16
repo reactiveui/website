@@ -26,7 +26,7 @@ flowchart LR
 
 Notice that the view model never touches the view directly. It only exposes properties and commands, and ReactiveUI wires them up for you.
 
-### An example: search as you type
+## An example: search as you type
 
 Say you have a text field. You want to search a service each time the user types. Your designer wants the search to fire automatically as the user types. Your operations team wants only one search request in flight at a time. They also want no more than one request roughly every second.
 
@@ -38,7 +38,7 @@ An imperative solution to the search box above needs a timer. It also needs a fl
 
 Code is communication between people. It also happens to run on a computer. When you write code for the next person to read, your project stays healthier over time. [Reactive streams let you express a feature's idea in one readable place](https://www.youtube.com/watch?v=5DZ8nC0ENdg). That is what makes them worth learning.
 
-### A better way: reactive streams
+## A better way: reactive streams
 
 ReactiveUI models the text field's input as a stream. A stream is a sequence of values that arrive over time. You can filter, delay and combine a stream with operators. This works the same way you filter and combine a collection with LINQ. It keeps the feature's logic in one readable place, including the delay and the one-request-at-a-time rule.
 
@@ -54,7 +54,7 @@ That is reactive programming. A change in one place propagates automatically to 
 
 [Watch "Functional Reactive Programming" on YouTube](https://www.youtube.com/watch?v=DYEbUF4xs1Q)
 
-### History
+## History
 
 Anaïs Betts started ReactiveUI in 2009. The project is the father of the popular [ReactiveCocoa](https://github.com/ReactiveCocoa/) framework. It has matured over the years. Today it is a stable, solid choice for your next application.
 

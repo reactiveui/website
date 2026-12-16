@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2014-09-17
 ---
 
+# ReactiveUI v6.0.7 released
+
 ## [What's New](https://github.com/reactiveui/ReactiveUI/compare/6.0.6...6.0.7)
 
 ## Android Scheduler improvements

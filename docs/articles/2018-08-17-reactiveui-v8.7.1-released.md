@@ -7,6 +7,8 @@ Author: Rodney Littles, II
 Published: 2018-08-17
 ---
 
+# ReactiveUI v8.7.1 released
+
 Release 8.7.1 of ReactiveUI is available!
 
 ## What's Changed

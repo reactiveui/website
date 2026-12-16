@@ -25,6 +25,6 @@ A collection of blog posts about ReactiveUI and related topics.
 
 ## Eightbot
 
-> In Reactive vocabulary, a hen is like an IObservable<Egg>.  She lays eggs periodically – we don't know how often, or how many total eggs, or for how long.
+> In Reactive vocabulary, a hen is like an `IObservable<Egg>`.  She lays eggs periodically – we don't know how often, or how many total eggs, or for how long.
 
-* [Merging IObservable<Egg>](https://www.eightbot.com/single-post/2017/08/10/Merging-IObservableEgg)
+* [Merging `IObservable<Egg>`](https://www.eightbot.com/single-post/2017/08/10/Merging-IObservableEgg)

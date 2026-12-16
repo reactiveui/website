@@ -3,11 +3,11 @@ NoTitle: true
 Title: Avalonia
 Order: 7
 ---
-## ReactiveUI alongside Avalonia
+# ReactiveUI alongside Avalonia
 
 [Avalonia](https://avaloniaui.net) is a cross-platform XAML UI framework — Windows / macOS / Linux / browser (WASM) / iOS / Android. Like MAUI, it is a UI toolkit, not an MVVM library, and ReactiveUI runs on top of it through the [`ReactiveUI.Avalonia`](https://github.com/reactiveui/ReactiveUI.Avalonia) package.
 
-### What Avalonia provides on its own
+## What Avalonia provides on its own
 
 - **Avalonia XAML and code-first views** (`Window`, `UserControl`, `Control`).
 - **Bindings** based on `DataContext` / `INotifyPropertyChanged`, with compiled bindings (`x:CompileBindings="True"`) for refactor safety.
@@ -18,7 +18,7 @@ Order: 7
 
 If your app is small and your view-models are mostly properties + commands, Avalonia + `CommunityToolkit.Mvvm` is a complete, supported stack.
 
-### What adding ReactiveUI on top gives you
+## What adding ReactiveUI on top gives you
 
 - **`ReactiveWindow<TViewModel>` / `ReactiveUserControl<TViewModel>`** base classes that already implement `IViewFor<TViewModel>` and give you `WhenActivated` for setup/teardown.
 - **`.UseReactiveUI()` AppBuilder extension** that integrates with the modern `RxAppBuilder` to register views, view-models, schedulers and Avalonia-specific services in one place.
@@ -26,7 +26,7 @@ If your app is small and your view-models are mostly properties + commands, Aval
 - **Reactive composition** — Avalonia bindings are very capable on their own, but they don't help once you need to throttle a property, merge two observables, or react to async results without piping them back through INPC properties.
 - **Async-aware commands** — `ReactiveCommand` with `IsExecuting` / `ThrownExceptions` / `CanExecute` composed as observables.
 
-### How they layer
+## How they layer
 
 ```text
    View (AXAML / code)             <- Avalonia controls, layouts, styling
@@ -43,13 +43,13 @@ If your app is small and your view-models are mostly properties + commands, Aval
    Platform services                <- Avalonia.Themes.Fluent, Avalonia.Controls, .NET libraries
 ```
 
-### Partial adoption patterns
+## Partial adoption patterns
 
 - **Just the view-models**: use `ReactiveObject` (and source generators) but stick with vanilla Avalonia `Window`s and the platform's `DataContext` bindings.
 - **Just the navigation**: keep your CT.Mvvm view-models, but use `RoutedViewHost` + `IScreen` to manage the navigation stack.
 - **Everything**: `.UseReactiveUI()` + `ReactiveWindow<T>` / `ReactiveUserControl<T>` + `ReactiveCommand` + `RoutingState`.
 
-### When to add ReactiveUI to an Avalonia app
+## When to add ReactiveUI to an Avalonia app
 
 Add it when you have any of:
 
@@ -60,7 +60,7 @@ Add it when you have any of:
 
 Skip it on small apps where Avalonia bindings + `CommunityToolkit.Mvvm` already cover what you need.
 
-### Templates and samples
+## Templates and samples
 
 The Avalonia team ships ReactiveUI variants in the official templates:
 
