@@ -21,8 +21,8 @@ This article provides an extensive, in-depth technical exploration of ReactiveUI
 ## Table of Contents
 
 1. [Introduction to ReactiveUI.Extensions](#introduction)
-2. [Understanding IObservableAsync<T> vs IObservable<T>](#observable-comparison)
-3. [Understanding IObserverAsync<T> vs IObserver<T>](#observer-comparison)
+2. [Understanding `IObservableAsync<T>` vs `IObservable<T>`](#observable-comparison)
+3. [Understanding `IObserverAsync<T>` vs `IObserver<T>`](#observer-comparison)
 4. [Core Async Interfaces and Types](#core-interfaces)
 5. [Factory Methods and Observable Creation](#factory-methods)
 6. [Transformation Operators](#transformation-operators)
@@ -70,9 +70,9 @@ dotnet add package ReactiveUI.Extensions
 
 ---
 
-## 2. Understanding IObservableAsync<T> vs IObservable<T> { #observable-comparison }
+## 2. Understanding `IObservableAsync<T>` vs `IObservable<T>` { #observable-comparison }
 
-### IObservable<T> (Traditional Rx.NET)
+### `IObservable<T>` (Traditional Rx.NET)
 
 ```csharp
 public interface IObservable<out T>
@@ -88,7 +88,7 @@ public interface IObservable<out T>
 - No built-in cancellation support
 - Can block threads during async operations
 
-### IObservableAsync<T> (ReactiveUI.Extensions)
+### `IObservableAsync<T>` (ReactiveUI.Extensions)
 
 ```csharp
 public interface IObservableAsync<T>
@@ -108,7 +108,7 @@ public interface IObservableAsync<T>
 
 ### Key Differences Table
 
-| Feature | IObservable<T> | IObservableAsync<T> |
+| Feature | `IObservable<T>` | `IObservableAsync<T>` |
 |---------|---------------|---------------------|
 | Subscription | Synchronous | Asynchronous (`ValueTask`) |
 | Disposal | `IDisposable` | `IAsyncDisposable` |
@@ -121,14 +121,14 @@ public interface IObservableAsync<T>
 
 ### When to Use Each
 
-**Use IObservableAsync<T> when**:
+**Use `IObservableAsync<T>` when**:
 - Building new async-first applications
 - Working with I/O-bound operations (network, database, file system)
 - Needing proper cancellation support
 - Requiring async resource cleanup
 - Targeting .NET 8 or later
 
-**Use IObservable<T> when**:
+**Use `IObservable<T>` when**:
 - Maintaining legacy code
 - Working with CPU-bound operations
 - Interoperating with existing Rx.NET libraries
@@ -136,9 +136,9 @@ public interface IObservableAsync<T>
 
 ---
 
-## 3. Understanding IObserverAsync<T> vs IObserver<T> { #observer-comparison }
+## 3. Understanding `IObserverAsync<T>` vs `IObserver<T>` { #observer-comparison }
 
-### IObserver<T> (Traditional)
+### `IObserver<T>` (Traditional)
 
 ```csharp
 public interface IObserver<in T>
@@ -155,7 +155,7 @@ public interface IObserver<in T>
 3. **Resource Cleanup**: No async disposal mechanism
 4. **Backpressure**: Difficult to implement async backpressure
 
-### IObserverAsync<T> (ReactiveUI.Extensions)
+### `IObserverAsync<T>` (ReactiveUI.Extensions)
 
 ```csharp
 public interface IObserverAsync<in T> : IAsyncDisposable
@@ -274,7 +274,7 @@ public class ResilientObserver : ObserverAsync<int>
 
 ## 4. Core Async Interfaces and Types { #core-interfaces }
 
-### IObservableAsync<T>
+### `IObservableAsync<T>`
 
 ```csharp
 public interface IObservableAsync<out T>
@@ -293,7 +293,7 @@ public interface IObservableAsync<out T>
 - Supports cancellation via `CancellationToken`
 - Thread-safe for concurrent subscriptions
 
-### IObserverAsync<T>
+### `IObserverAsync<T>`
 
 ```csharp
 public interface IObserverAsync<in T> : IAsyncDisposable
@@ -312,7 +312,7 @@ public interface IObserverAsync<in T> : IAsyncDisposable
 - `OnErrorResumeAsync` allows error recovery
 - `Result` parameter indicates completion status
 
-### ObservableAsync<T> (Abstract Base Class)
+### `ObservableAsync<T>` (Abstract Base Class)
 
 ```csharp
 public abstract class ObservableAsync<T> : IObservableAsync<T>
@@ -386,7 +386,7 @@ await using var subscription = await ticks.SubscribeAsync(
     CancellationToken.None);
 ```
 
-### ConnectableObservableAsync<T>
+### `ConnectableObservableAsync<T>`
 
 ```csharp
 public class ConnectableObservableAsync<T> : ObservableAsync<T>
@@ -1499,7 +1499,7 @@ public static class SubjectAsync
 }
 ```
 
-### ISubjectAsync<T>
+### `ISubjectAsync<T>`
 
 ```csharp
 public interface ISubjectAsync<T> : IObservableAsync<T>, IObserverAsync<T>

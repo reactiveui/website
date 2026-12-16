@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2013-10-12
 ---
 
+# ReactiveUI v5.2.0 released
+
 ## [What's New](https://github.com/reactiveui/ReactiveUI/compare/5.1.2...5.2.0)
 
 ### iOS Improvements

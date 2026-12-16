@@ -4,6 +4,8 @@ Title: ReactiveCompositeCollections
 Order: 4
 ---
 
+# ReactiveCompositeCollections
+
 !!! warning "Obsolete / historical"
 
     Preserved for context. `ReactiveCompositeCollections` is a third-party project, not

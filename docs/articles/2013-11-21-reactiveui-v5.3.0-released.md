@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2013-11-21
 ---
 
+# ReactiveUI v5.3.0 released
+
 ## [What's New](https://github.com/reactiveui/ReactiveUI/compare/5.2.0...5.3.0)
 
 ### Improved iOS Table View / Collection View support

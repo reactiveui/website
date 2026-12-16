@@ -4,6 +4,8 @@ Title: ReactiveList
 Order: 3
 ---
 
+# ReactiveList
+
 !!! warning "Obsolete"
 
     `ReactiveList` was removed in ReactiveUI 9. Use [DynamicData](../../collections.md) for reactive

@@ -2373,7 +2373,7 @@ Types: `ReactiveUI.Binding.BindingTypeConverter<TFrom, TTo>`, `ReactiveUI.Bindin
 
 | Declaration | Description | Parameters | Returns |
 | --- | --- | --- | --- |
-| `protected BindingTypeConverter()` | Initializes a new instance of the BindingTypeConverter<TFrom, TTo> class. | None. | — |
+| `protected BindingTypeConverter()` | Initializes a new instance of the `BindingTypeConverter<TFrom, TTo>` class. | None. | — |
 
 **Methods**
 
@@ -3369,7 +3369,7 @@ Types: `ReactiveUI.Binding.IViewThreadInvoker`, `ReactiveUI.Binding.SequencerVie
 
 | Declaration | Description | Parameters | Returns |
 | --- | --- | --- | --- |
-| `protected SequencerViewThreadInvoker()` | Initializes a new instance of the SequencerViewThreadInvoker<TTarget, TSequencer> class. | None. | — |
+| `protected SequencerViewThreadInvoker()` | Initializes a new instance of the `SequencerViewThreadInvoker<TTarget, TSequencer>` class. | None. | — |
 
 **Methods**
 

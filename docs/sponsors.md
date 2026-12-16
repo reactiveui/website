@@ -1,5 +1,6 @@
 ---
 title: Sponsors
+description: Companies and open-source programmes supporting ReactiveUI and its maintainers.
 Order: 7
 ---
 # Sponsors

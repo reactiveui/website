@@ -7,6 +7,8 @@ Author: Rich Bryant
 Published: 2020-07-12
 ---
 
+# ReactiveUI On The Web with Blazor
+
 ## ReactiveUI On The Web With Blazor!  
 ## It really works, honest.  
   

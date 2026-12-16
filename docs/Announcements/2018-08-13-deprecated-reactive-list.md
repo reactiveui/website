@@ -7,6 +7,8 @@ Author: Rodney Littles, II
 Published: 2018-08-13
 ---
 
+# Deprecating ReactiveList
+
 ## ReactiveUI is deprecating `ReactiveList`
 
 With the coming 8.6.1 release, `ReactiveList` will be marked as deprecated.  ReactiveList is being replaced by Roland Pheasants [Dynamic Data](https://github.com/reactivemarbles/DynamicData)

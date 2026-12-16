@@ -44,7 +44,7 @@ The general rule we follow is "use Visual Studio defaults".
 
 Each repository's `.editorconfig` enforces these guidelines through the analysers. Your IDE formats code to match. Never lower a rule's severity in `.editorconfig` to get a clean build. See [Coding Rules](coding-rules.md) for how library code should behave.
 
-### Example file
+## Example file
 
 Start every source file with the license header for the project you are working in. The header differs between repositories, so copy it from the `file_header_template` in that repository's `.editorconfig`. The analysers flag a missing or wrong header. The example below leaves the header out.
 

@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2018-05-15
 ---
 
+# Memory Leak Detection
+
 Moments ago we merged [a contribution](https://github.com/reactiveui/ReactiveUI/pull/1527) by [Grzegorz Kotfis](https://twitter.com/gkotfis) that adds another layer of protection before the project moves towards [automated continuous delivery](https://reactiveui.net/blog/2018/05/moving-towards-vsts-and-continuous-deployment). The pull-request added a new project called `ReactiveUI.LeakTests` which allows the maintainers to specify tests that can determine memory leaks by checking memory usage for objects of a particular type, or tests that track memory traffic and fail in case the traffic exceeds some threshold. 
 
 In other words, the ReactiveUI unit testing harness now includes a memory profiler. We are using the free [dotMemory Unit by JetBrains](https://www.jetbrains.com/help/dotmemory-unit/Introduction.html). It sounds complicated, but it's not. dotMemory Unit works with almost all of the unit-testing frameworks on the market including our testing framework of choice [xUnit.net](https://xunit.github.io/). 

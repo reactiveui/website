@@ -1,6 +1,8 @@
 ---
 NoTitle: true
 ---
+# WireUpControls
+
 .NET for Android has no built-in way to generate a property for each control in a layout. `WireUpControls` fills
 that gap. Call it once, and it finds every eligible property on your `Activity`, `Fragment`, `View` or
 `ILayoutViewHost`. It assigns each one the control with the matching resource ID, instead of a `FindViewById`

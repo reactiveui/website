@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2017-09-13
 ---
 
+# Run a meetup? Are you looking for presenters?
+
 Announcing something pretty special today; I'm not sure if anyone has done this before so here we go.
 
 

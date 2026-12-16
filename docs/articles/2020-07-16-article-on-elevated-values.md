@@ -1,4 +1,4 @@
-﻿---
+---
 NoTitle: true
 IsBlog: true
 Title: In Praise of Elevated Values 
@@ -6,6 +6,8 @@ Tags: Article
 Author: Rich Bryant
 Published: 2020-07-16
 ---
+
+# In Praise of Elevated Values
 
 ## In Praise of Elevated Values
 ## Always Wear Protection

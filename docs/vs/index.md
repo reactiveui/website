@@ -5,6 +5,8 @@ Title: ReactiveUI vs.
 Order: 5
 ---
 
+# ReactiveUI vs.
+
 ## Where ReactiveUI fits
 
 ReactiveUI is an MVVM library built on top of **System.Reactive** (Rx.NET). It deliberately does *not* ship its own UI toolkit and is not a host or bootstrapper. Instead, it slots **alongside** the UI stack you already use:

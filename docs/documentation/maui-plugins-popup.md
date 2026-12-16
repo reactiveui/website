@@ -8,7 +8,7 @@ Order: 7
 ## Overview
 
 This package wraps Mopups with ReactiveUI-specific features:
-- **ReactivePopupPage<TViewModel>**: Strongly-typed popup pages
+- **`ReactivePopupPage<TViewModel>`**: Strongly-typed popup pages
 - **Reactive Navigation Extensions**: Observable-based popup navigation
 - **Event Observables**: Hot observables for popup lifecycle events
 - **WhenActivated Support**: Proper subscription management
@@ -591,7 +591,7 @@ public partial class GenericPopup : ReactivePopupPage
 }
 ```
 
-### ReactivePopupPage<TViewModel>
+### `ReactivePopupPage<TViewModel>`
 
 Strongly-typed popup page with compile-time safety:
 
@@ -691,7 +691,7 @@ using Microsoft.Maui.Hosting;
 
 **Problem**: Data binding doesn't work
 
-**Solution**: Ensure you're using ReactivePopupPage<TViewModel>:
+**Solution**: Ensure you're using `ReactivePopupPage<TViewModel>`:
 
 ```csharp
 // Wrong ?

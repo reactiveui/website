@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2018-05-07
 ---
 
+# .NET Core 3 and ReactiveUI
+
 At Microsoft Build Live today, Microsoft [shared a first look at their plans](
 https://blogs.msdn.microsoft.com/dotnet/2018/05/07/net-core-3-and-support-for-windows-desktop-applications/
 ) for .NET Core 3. The highlight of .NET Core 3 is support for Windows desktop applications, specifically Windows Forms, Windows Presentation Framework (WPF), and UWP XAML. Soon you will be able to run new and existing Windows desktop applications on .NET Core and enjoy all the benefits that .NET Core has to offer.

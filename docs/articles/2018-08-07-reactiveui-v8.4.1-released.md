@@ -7,6 +7,8 @@ Author: Rodney Littles, II
 Published: 2018-08-07
 ---
 
+# ReactiveUI v8.4.1 released
+
 Release 8.4.1 of ReactiveUI is available!
 
 Thank You to Sebastian Richter for fixing a bug that resolve issues for a number of users.
@@ -66,5 +68,5 @@ __Documentation__
 - [__#1708__](https://github.com/reactiveui/ReactiveUI/pull/1708) housekeeping: Fix typos and broken links in readme
 
 
-### Where to get it
+## Where to get it
 You can download this release from [nuget.org](https://www.nuget.org/packages/reactiveui/8.4.1)

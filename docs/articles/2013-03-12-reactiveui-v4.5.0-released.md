@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2013-03-12
 ---
 
+# ReactiveUI v4.5.0 released
+
 ## [What's New](https://github.com/reactiveui/reactiveui/compare/4.4.3...4.5.0)
 
 ## Xamarin.iOS and Xamarin.Mac support

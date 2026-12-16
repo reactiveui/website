@@ -7,6 +7,8 @@ Author: Rodney Littles, II
 Published: 2018-05-14
 ---
 
+# ReactiveUI Succession
+
 OSS project maintainers have a serious load on their shoulders.  They are responsible for authoring and maintaining tools that enable developers to deliver business value faster and easier.  Gone are the days where a developer has to start every project by defining their own IO, data structures and sub routines.  Modern developers rely on frameworks, third party libraries and other niceties that use to take hundreds of developer man hours before writing any business logic.  Being a maintainer, and focusing that level of effort is a labour of love, but a labour not the less.
 
 We as .NET developers shouldn't rely solely on Microsoft to provide tooling.  We shouldn't be naive in thinking that the latest update to a NuGet package just magically materializes from the ethers.  These things happen [because our peers make them happen](https://www.youtube.com/watch?v=0t85TyH-h04).  They provide time, talent, and capacity.  This is time they could be spending with their kids, learning to play guitar or preparing for the next 5K.  Developers that consume these tools can change the narrative.  We can get involved.

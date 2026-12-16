@@ -7,7 +7,7 @@ Author: Geoffrey Huntley
 Published: 2017-05-04
 ---
 
-<!--excerpt-->
+# ReactiveUI v7.3.0 released
 
 As part of this release we had [17 commits](https://github.com/reactiveui/reactiveui/compare/7.2.0...7.3.0) which resulted in [17 issues](https://github.com/reactiveui/ReactiveUI/issues?milestone=7&state=closed) being closed.
 
@@ -44,5 +44,5 @@ __Documentation__
 - [__#1307__](https://github.com/reactiveui/ReactiveUI/pull/1307) chore: tidy up xml comment
 - [__#1309__](https://github.com/reactiveui/ReactiveUI/pull/1309) chore: fix xml doc referencing type with generic arguments
 
-### Where to get it
+## Where to get it
 You can download this release from [nuget.org](https://www.nuget.org/packages/reactiveui/7.3.0)

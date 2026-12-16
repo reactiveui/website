@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2017-09-07
 ---
 
+# The public API surface of ReactiveUI is now protected by API approval tests
+
 When reviewing pull requests the maintainers used to manually eyeball the changes proposed in a pull-request to determine if there was a change to the public API surface. We now have new tests, one per platform that trip when the public API surface changes for that platform.
 
 ![](https://cloud.githubusercontent.com/assets/127353/22617686/3a113e4c-eb1f-11e6-9416-19c39085ef61.png)

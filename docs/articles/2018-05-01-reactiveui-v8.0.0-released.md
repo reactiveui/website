@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2018-05-01
 ---
 
+# ReactiveUI v8.0.0 released
+
 Hello ;-)
 
 We never want to do a release this big ever again. A lot of time and effort went into this release from dedicated folks in the community.
@@ -59,7 +61,7 @@ Thank-you to every single person who shipped a pull-request into this release.
 
 If you can't (or won't) help out financially, then please donate your time. Join the conversation over at https://reactiveui.net/slack and ask how you can help. Thanks for any support you can offer if you decide to - Geoffrey Huntley
 
-### New Features
+## New Features
 
 We kept getting reports from folks who want to contribute to the project but their employer has a restrictive list of pre-approved licenses and MSPL isn't on that list.  So what if we enabled those to help us? It would be much easier than making them go through internal corporate bs. So that's what we have done - ReactiveUI is now available under the MIT licence. This means we are now fully compatible with the GPL and are in alignment with .NET Core, CoreCLR, CoreFX, Roslyn and Xamarin Forms.
 

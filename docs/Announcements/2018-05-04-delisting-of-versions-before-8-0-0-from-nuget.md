@@ -7,6 +7,8 @@ Author: Geoffrey Huntley
 Published: 2018-05-04
 ---
 
+# Delisting of versions before 8.0.0 from NuGet
+
 As part of the v8.0.0 release, ReactiveUI changed the field separator used in our package names from dashes to periods which is the standard convention used in dotnet. It was a breaking change, and our documentation was updated as part of the release to provide you [with instructions of which package is needed](https://reactiveui.net/docs/getting-started/installation/nuget-packages/) for every platform.
 
 ![2018-05-06_18-12-13](https://user-images.githubusercontent.com/127353/39672598-a216ffaa-5170-11e8-98ac-3bddb1016918.png)

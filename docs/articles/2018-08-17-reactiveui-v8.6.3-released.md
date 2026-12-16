@@ -7,6 +7,8 @@ Author: Glenn Watson
 Published: 2018-08-17
 ---
 
+# ReactiveUI v8.6.3 released
+
 Release 8.6.3 of ReactiveUI is available!
 
 ## What's Changed

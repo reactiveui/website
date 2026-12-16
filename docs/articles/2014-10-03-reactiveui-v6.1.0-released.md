@@ -7,6 +7,8 @@ Author: Anaïs Betts
 Published: 2014-10-03
 ---
 
+# ReactiveUI v6.1.0 released
+
 ## [What's New](https://github.com/reactiveui/ReactiveUI/compare/6.0.7...6.1.0)
 
 ### ViewModel-based Routing for Xamarin.Forms Apps (#724)
