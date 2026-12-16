@@ -55,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Fail when a job failed or was cancelled
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1
+      - name: Require every job
+        uses: reactiveui/actions-common/.github/actions/ci-result@b0b7d3adde77638ea74da362abcaeda81acf11ed # main
+        with:
+          needs: ${{ toJSON(needs) }}
