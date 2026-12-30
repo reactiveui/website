@@ -17,4 +17,4 @@ jobs:
       contents: read
       id-token: write
       security-events: write
-    uses: reactiveui/actions-common/.github/workflows/workflow-common-scorecard.yml@91b86380c04ea702e905ea2fb9febe990d2b0e4f # main
+    uses: reactiveui/actions-common/.github/workflows/workflow-common-scorecard.yml@4ea7df98a1017b265a6b32927ee7ca2f99a818fe # main
