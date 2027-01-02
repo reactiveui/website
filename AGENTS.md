@@ -40,3 +40,4 @@
 - Async factories use `SignalAsync`; operators/terminals use `SignalAsyncExtensions`; RxVoid/AsyncContext uses `SignalAsyncReactiveExtensions`. Async subject factories live on `Signal` in `ReactiveUI.Primitives.Async.Signals`. Async baselines match across frameworks.
 - Platform sequencers cover WPF, WinForms, WinUI, Avalonia, MAUI, Blazor, Android (`HandlerSequencer`), and Apple (`NSRunloopSequencer`). Check platform-specific baselines for Android and Apple.
 - Primitives, Disposables, and Extensions are excluded from generated API docs to fit hosting limits. Their reference is under `docs/documentation/primitives/`; never link their types into `/api/`.
+- RPF packages are excluded too. They repeat the whole WPF API, and nuget.org has an incomplete set. Their guides are under `docs/documentation/reactive-presentation-foundation/`; link to the RPF repository for type reference.

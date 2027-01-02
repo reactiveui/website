@@ -90,6 +90,22 @@ await viewStack.PopPage();
 ```
 ///
 
+/// card | Reactive Presentation Foundation
+    href: documentation/reactive-presentation-foundation/index.md
+    image: https://raw.githubusercontent.com/reactiveui/ReactivePresentationFoundation/main/assets/branding/rpf-icon.png
+    links:
+      - [:material-arrow-right: Docs](documentation/reactive-presentation-foundation/index.md)
+      - [:material-github: GitHub](https://github.com/reactiveui/ReactivePresentationFoundation)
+The WPF API on Windows, Linux and macOS, as a development preview. Each public property and event of a
+control is also a stream.
+
+```csharp
+// The greeting follows the text box.
+using var greeting = NameBox.ObserveText()
+    .Subscribe(name => Greeting.Text = $"Hello, {name}");
+```
+///
+
 ////
 
 ## Foundations
