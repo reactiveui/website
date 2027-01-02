@@ -72,10 +72,12 @@ Reactive popup pages for .NET MAUI.
 
 /// card | Reactive Presentation Foundation
     href: reactive-presentation-foundation/index.md
+    image: https://raw.githubusercontent.com/reactiveui/ReactivePresentationFoundation/main/assets/branding/rpf-icon.png
     links:
       - [:material-arrow-right: Docs](reactive-presentation-foundation/index.md)
+      - [:material-download: Install](reactive-presentation-foundation/installation.md)
       - [:material-github: GitHub](https://github.com/reactiveui/ReactivePresentationFoundation)
-Runs supported WPF views and controls on a portable desktop backend.
+The WPF API on Windows, Linux and macOS, with a stream for each property and event. A development preview.
 ///
 
 ////

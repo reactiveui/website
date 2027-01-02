@@ -47,6 +47,7 @@
     "ReactiveUI.Primitives",
     "ReactiveUI.SourceGenerators",
     "Refit",
+    "RPF.",
     "SextantSample.",
     "System.Reactive.Wasm",
     "Splat.DependencyInjection."
