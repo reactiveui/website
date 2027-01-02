@@ -56,6 +56,6 @@ jobs:
     permissions: {}
     steps:
       - name: Require every job
-        uses: reactiveui/actions-common/.github/actions/ci-result@4b9228be72dacbf00a4648cafa4946b92f9fa853 # main
+        uses: reactiveui/actions-common/.github/actions/ci-result@afb821077b7af86f588aef5cfa0a82239e3c7f03 # main
         with:
           needs: ${{ toJSON(needs) }}
